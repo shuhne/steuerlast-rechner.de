@@ -79,6 +79,7 @@ export default function Home() {
             <Link href="#ergebnis" className="inline-flex min-h-11 items-center rounded-lg bg-indigo-600 px-3 text-sm font-semibold text-white">Zum Ergebnis</Link>
         </div>}
         <CalculatorLayout
+            ueberschrift={<>Brutto-Netto-Rechner {PAP_META.jahr}: Dein Netto. Deine Arbeitszeit. Dein Blick auf morgen.</>}
             sidebar={<EingabePanel {...r} />}
             results={
                 <div className="space-y-5 sm:space-y-6">

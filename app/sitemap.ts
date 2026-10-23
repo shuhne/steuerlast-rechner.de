@@ -1,18 +1,23 @@
 import { MetadataRoute } from 'next';
+import { SEITE, absolut } from '../lib/seite';
 
+/**
+ * Wird beim Build statisch erzeugt; `lastModified` ist damit der Stand des
+ * Deployments. Das Impressum fehlt absichtlich, es steht auf noindex.
+ */
 export default function sitemap(): MetadataRoute.Sitemap {
-    const baseUrl = 'https://steuerlast-rechner.de';
+    const stand = new Date();
 
     return [
         {
-            url: baseUrl,
-            lastModified: new Date(),
+            url: SEITE.url,
+            lastModified: stand,
             changeFrequency: 'weekly',
             priority: 1,
         },
         {
-            url: `${baseUrl}/faq`,
-            lastModified: new Date(),
+            url: absolut('/faq'),
+            lastModified: stand,
             changeFrequency: 'monthly',
             priority: 0.8,
         },

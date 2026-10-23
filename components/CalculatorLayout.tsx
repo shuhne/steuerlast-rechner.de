@@ -9,9 +9,16 @@ interface CalculatorLayoutProps {
     sidebar: React.ReactNode;
     results: React.ReactNode;
     content?: React.ReactNode;
+    /**
+     * Hauptüberschrift im Seitenkopf. Nur die Startseite setzt sie; FAQ und
+     * Impressum tragen ihre H1 im Inhalt. Vorher war der Domainname auf jeder
+     * Seite die H1 - Unterseiten hatten damit zwei, die Startseite keine, die
+     * sagt, worum es geht.
+     */
+    ueberschrift?: React.ReactNode;
 }
 
-export function CalculatorLayout({ sidebar, results, content }: CalculatorLayoutProps) {
+export function CalculatorLayout({ sidebar, results, content, ueberschrift }: CalculatorLayoutProps) {
     const [isPrivacyOpen, setIsPrivacyOpen] = useState(false);
     const { ref: sidebarRef, klassen: stickyKlassen, stil: stickyStil } = useStickyWennPasst();
     const privacyButtonRef = useRef<HTMLButtonElement>(null);
@@ -60,12 +67,16 @@ export function CalculatorLayout({ sidebar, results, content }: CalculatorLayout
             <div className="mx-auto max-w-7xl">
                 <header className="mb-6 flex flex-wrap items-start justify-between gap-4 border-b border-slate-800/60 pb-5 sm:mb-8 sm:pb-6">
                     <div className="min-w-0 space-y-2">
-                        <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
+                        <p className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
                             <Link href="/" className="hover:text-indigo-400 transition-colors">steuerlast-rechner.de</Link>
-                        </h1>
-                        <p className="text-sm leading-relaxed text-slate-400">
-                            Dein Netto. Deine Arbeitszeit. Dein Blick auf morgen.
                         </p>
+                        {ueberschrift ? (
+                            <h1 className="text-sm leading-relaxed text-slate-400">{ueberschrift}</h1>
+                        ) : (
+                            <p className="text-sm leading-relaxed text-slate-400">
+                                Dein Netto. Deine Arbeitszeit. Dein Blick auf morgen.
+                            </p>
+                        )}
                     </div>
 
                     {/* Privacy Button & Overlay */}
@@ -145,7 +156,7 @@ export function CalculatorLayout({ sidebar, results, content }: CalculatorLayout
             <footer className="mx-auto max-w-7xl mt-12 pt-8 border-t border-slate-800 flex flex-col md:flex-row justify-between items-center gap-6 text-slate-400 text-sm">
                 <div className="flex flex-col md:flex-row items-center gap-4 md:gap-8">
                     <span>&copy; 2026 steuerlast-rechner.de</span>
-                    <nav className="flex gap-6">
+                    <nav className="flex flex-wrap justify-center gap-x-6 gap-y-2">
                         <Link href="/impressum" className="hover:text-slate-300 transition-colors">Impressum</Link>
                         <Link href="/faq" className="hover:text-slate-300 transition-colors">FAQ</Link>
                         <button onClick={handleFooterPrivacyClick} className="hover:text-slate-300 transition-colors">Datenschutz</button>

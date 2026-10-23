@@ -3,6 +3,8 @@ import { StructuredData } from "../components/StructuredData";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { RechnerProvider } from "../components/rechner/useRechner";
+import { SEITE } from "../lib/seite";
+import { PAP_META } from "../lib/tax";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -14,33 +16,39 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const JAHR = PAP_META.jahr;
+
 export const metadata: Metadata = {
   title: {
-    template: '%s | Steuerlast-Rechner.de',
-    default: 'Steuerlast Rechner 2026 - Brutto Netto Rechner & Prognose',
+    template: `%s | ${SEITE.name}`,
+    default: `Brutto-Netto-Rechner ${JAHR}: Netto, Teilzeit & Prognose | ${SEITE.name}`,
   },
-  description: 'Berechne dein Netto-Gehalt für 2026 und simuliere zukünftige Abgabenlasten. Kostenloser Lohnsteuerrechner mit Szenario-Analyse für Renten- und Krankenkassenbeiträge.',
-  metadataBase: new URL('https://steuerlast-rechner.de'),
+  description: `Netto ${JAHR} nach dem amtlichen Verfahren des Bundesfinanzministeriums berechnen – mit Teilzeitanalyse, Grenzbelastung und Szenarien. Kostenlos, ohne Tracking, im Browser.`,
+  metadataBase: new URL(SEITE.url),
+  // './' wird je Seite gegen deren eigenen Pfad aufgelöst. Unterseiten, die
+  // einen eigenen Wert setzen, müssen absolute Pfade ('/faq') verwenden -
+  // ein relativer Wert './faq' ergab auf /faq das Canonical /faq/faq.
   alternates: {
     canonical: './',
   },
+  // Ohne og:url, damit Unterseiten nicht die Adresse der Startseite erben.
   openGraph: {
-    title: 'Steuerlast Rechner 2026 - Was bleibt vom Brutto?',
-    description: 'Berechne dein Netto-Gehalt und simuliere die Steuerlast der Zukunft. Kostenlos & Anonym.',
-    url: 'https://steuerlast-rechner.de',
-    siteName: 'Steuerlast-Rechner.de',
+    title: `Brutto-Netto-Rechner ${JAHR} – Was bleibt vom Brutto?`,
+    description: 'Netto nach dem amtlichen Verfahren berechnen und die Abgabenlast der kommenden Jahre durchspielen. Kostenlos und anonym.',
+    siteName: SEITE.name,
     locale: 'de_DE',
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Steuerlast Rechner 2026',
-    description: 'Was bleibt vom Brutto? Simuliere jetzt deine Steuerlast.',
+    title: `Brutto-Netto-Rechner ${JAHR}`,
+    description: 'Was bleibt vom Brutto? Nach dem amtlichen Verfahren gerechnet.',
   },
   robots: {
     index: true,
     follow: true,
   },
+  authors: [{ name: SEITE.betreiber.name, url: SEITE.betreiber.url }],
 };
 
 export default function RootLayout({

@@ -3,7 +3,6 @@
 import React, { useState, useMemo } from 'react';
 import { CalculatorLayout } from './CalculatorLayout';
 import { Search, ChevronRight, HelpCircle } from 'lucide-react';
-import { StructuredData } from './StructuredData';
 
 import { FAQ_ITEMS } from '../data/faq';
 
@@ -77,7 +76,6 @@ export function FAQClient() {
 
     const results = (
         <div className="space-y-6">
-            <StructuredData />
             <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 sm:p-8 shadow-xl min-h-[500px]">
                 <div className="flex justify-between items-end mb-8 border-b border-slate-800 pb-6">
                     <div>

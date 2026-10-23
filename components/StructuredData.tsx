@@ -1,4 +1,6 @@
 import React from 'react';
+import { SEITE, absolut } from '../lib/seite';
+import { PAP_META } from '../lib/tax';
 
 interface StructuredDataProps {
     /**
@@ -10,22 +12,60 @@ interface StructuredDataProps {
     data?: Record<string, unknown>;
 }
 
-export function StructuredData({ data }: StructuredDataProps) {
-    const defaultData = {
-        "@context": "https://schema.org",
-        "@type": "WebApplication",
-        "name": "Steuerlast Rechner 2026",
-        "url": "https://steuerlast-rechner.de",
-        "applicationCategory": "FinanceApplication",
-        "operatingSystem": "Web",
-        "offers": {
-            "@type": "Offer",
-            "price": "0",
-            "priceCurrency": "EUR"
+/**
+ * Website, Betreiber und Anwendung als ein verknüpfter Graph. Suchmaschinen
+ * und KI-Systeme erkennen daran, wer die Zahlen verantwortet und dass es eine
+ * maschinell nutzbare Schnittstelle gibt.
+ */
+const STANDARD_GRAPH = {
+    "@context": "https://schema.org",
+    "@graph": [
+        {
+            "@type": "WebSite",
+            "@id": absolut('/#website'),
+            "url": SEITE.url,
+            "name": SEITE.name,
+            "inLanguage": SEITE.sprache,
+            "publisher": { "@id": absolut('/#betreiber') },
         },
-        "featureList": "Brutto Netto Rechner, Steuerlast Prognose, Sozialabgaben Rechner",
-        "description": "Kostenloser Brutto-Netto-Rechner für 2026 mit Prognose-Funktion für zukünftige Sozialabgaben und Steuerlasten."
-    };
+        {
+            "@type": "Person",
+            "@id": absolut('/#betreiber'),
+            "name": SEITE.betreiber.name,
+            "url": SEITE.betreiber.url,
+        },
+        {
+            "@type": "WebApplication",
+            "@id": absolut('/#rechner'),
+            "name": `Brutto-Netto-Rechner ${PAP_META.jahr}`,
+            "url": SEITE.url,
+            "applicationCategory": "FinanceApplication",
+            "operatingSystem": "Web",
+            "inLanguage": SEITE.sprache,
+            "isAccessibleForFree": true,
+            "offers": {
+                "@type": "Offer",
+                "price": "0",
+                "priceCurrency": "EUR",
+            },
+            "author": { "@id": absolut('/#betreiber') },
+            "publisher": { "@id": absolut('/#betreiber') },
+            "featureList": [
+                `Lohnsteuer nach dem amtlichen Programmablaufplan ${PAP_META.jahr} des BMF`,
+                "Sozialabgaben mit Arbeitgeberanteilen",
+                "Teilzeitanalyse und Grenzabgabenquote",
+                "Szenarien künftiger Beitragssätze mit ausgewiesenem Rechtsstatus",
+            ],
+            "description": `Kostenloser Brutto-Netto-Rechner für ${PAP_META.jahr}. Die Lohnsteuer folgt dem amtlichen Programmablaufplan des Bundesfinanzministeriums und wird gegen die amtlichen Prüftabellen getestet.`,
+            // Fundstelle laut docs/wissensspeicher/quellenregister.md.
+            "isBasedOn": "https://www.bundesfinanzministerium.de/Web/DE/Themen/Steuern/Steuerarten/Lohnsteuer/Programmablaufplan/programmablaufplan.html",
+            "sameAs": [SEITE.quellcode],
+        },
+    ],
+};
+
+export function StructuredData({ data }: StructuredDataProps) {
+    const defaultData = STANDARD_GRAPH;
 
     const structuredData = data || defaultData;
 
