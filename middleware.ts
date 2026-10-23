@@ -4,8 +4,10 @@ import { NextRequest, NextResponse } from 'next/server';
  * Einfache Missbrauchsbremse fuer die oeffentliche Rechen-API.
  *
  * GELTUNGSBEREICH
- * Die Oberflaeche selbst rechnet im Browser und ruft diese Route nicht auf.
- * Betroffen sind ausschliesslich Zugriffe Dritter auf /api/calculate.
+ * Die Oberflaeche selbst rechnet im Browser und ruft diese Routen nicht auf.
+ * Betroffen sind ausschliesslich Zugriffe Dritter auf /api/calculate und
+ * /api/brutto-netto. Antworten von /api/brutto-netto sind cachebar; Treffer
+ * aus dem CDN-Cache erreichen diese Bremse gar nicht erst.
  *
  * BEKANNTE GRENZE
  * Der Zaehler liegt im Arbeitsspeicher der jeweiligen Instanz. In einer
@@ -80,5 +82,5 @@ export function middleware(request: NextRequest): NextResponse {
 }
 
 export const config = {
-    matcher: ['/api/calculate'],
+    matcher: ['/api/:path*'],
 };

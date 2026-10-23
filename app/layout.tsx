@@ -3,6 +3,7 @@ import { StructuredData } from "../components/StructuredData";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { RechnerProvider } from "../components/rechner/useRechner";
+import { WebMcpWerkzeug } from "../components/WebMcpWerkzeug";
 import { SEITE } from "../lib/seite";
 import { PAP_META } from "../lib/tax";
 
@@ -61,7 +62,10 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
+        {/* Maschinenlesbare Beschreibung der Rechenschnittstelle (RFC 8631). */}
+        <link rel="service-desc" type="application/json" href="/openapi.json" />
         <StructuredData />
+        <WebMcpWerkzeug />
         <RechnerProvider>{children}</RechnerProvider>
       </body>
     </html>

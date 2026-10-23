@@ -159,6 +159,7 @@ export function CalculatorLayout({ sidebar, results, content, ueberschrift }: Ca
                     <nav className="flex flex-wrap justify-center gap-x-6 gap-y-2">
                         <Link href="/impressum" className="hover:text-slate-300 transition-colors">Impressum</Link>
                         <Link href="/faq" className="hover:text-slate-300 transition-colors">FAQ</Link>
+                        <a href="/llms.txt" className="hover:text-slate-300 transition-colors">Für KI-Agenten</a>
                         <button onClick={handleFooterPrivacyClick} className="hover:text-slate-300 transition-colors">Datenschutz</button>
                     </nav>
                 </div>

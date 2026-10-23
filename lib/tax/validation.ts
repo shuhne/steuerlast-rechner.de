@@ -49,4 +49,22 @@ export const Eingabe1958Schema = z.object({
     bundesland: z.enum(BUNDESLAENDER),
 });
 
+/**
+ * Anfrage an POST /api/calculate. Liegt hier statt in der Route, damit die
+ * OpenAPI-Beschreibung dasselbe Schema ausgibt, das die Route prüft.
+ */
+export const RechenAnfrageSchema = z.discriminatedUnion('modus', [
+    z.object({
+        modus: z.literal('aktuell'),
+        eingabe: RechnerEingabeSchema,
+        analysen: z
+            .object({
+                teilzeit: z.object({ wochenstunden: z.number().min(1).max(80) }).optional(),
+                kurve: z.boolean().optional(),
+            })
+            .optional(),
+    }),
+    z.object({ modus: z.literal('historisch'), eingabe: Eingabe1958Schema }),
+]);
+
 export type ValidierteEingabe = z.infer<typeof RechnerEingabeSchema>;

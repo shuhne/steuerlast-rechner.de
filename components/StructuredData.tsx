@@ -55,6 +55,7 @@ const STANDARD_GRAPH = {
                 "Sozialabgaben mit Arbeitgeberanteilen",
                 "Teilzeitanalyse und Grenzabgabenquote",
                 "Szenarien künftiger Beitragssätze mit ausgewiesenem Rechtsstatus",
+                "Öffentliche Rechenschnittstelle (OpenAPI) für Software-Agenten",
             ],
             "description": `Kostenloser Brutto-Netto-Rechner für ${PAP_META.jahr}. Die Lohnsteuer folgt dem amtlichen Programmablaufplan des Bundesfinanzministeriums und wird gegen die amtlichen Prüftabellen getestet.`,
             // Fundstelle laut docs/wissensspeicher/quellenregister.md.
