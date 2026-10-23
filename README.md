@@ -48,6 +48,9 @@ Angaben verlassen das Gerät nicht.
 - Kaufkraftentwicklung
 - Steuerklassenvergleich für Paare
 - Zeitreise: Vergleich mit dem Steuerrecht von 1958
+- Brutto-Netto-Tabelle mit serverseitig gerechneten Werten für typische Gehälter
+- Zugang für KI-Agenten: `GET /api/brutto-netto`, [`/openapi.json`](https://steuerlast-rechner.de/openapi.json),
+  [`/llms.txt`](https://steuerlast-rechner.de/llms.txt) und ein WebMCP-Werkzeug, das im Browser rechnet
 
 ## Entwicklung
 

@@ -8,7 +8,10 @@ liegt in `lib/` und ist frei von Framework-Abhängigkeiten.
 ```
 app/
   page.tsx              Einstieg, verdrahtet Zustand und Panels
-  api/calculate/        öffentliche Schnittstelle für Dritte
+  api/calculate/        öffentliche Schnittstelle für Dritte (POST, vollständige Eingabe)
+  api/brutto-netto/     Schnittstelle für Agenten (GET, Standardwerte)
+  brutto-netto-tabelle/ serverseitig gerechnete Werte für typische Gehälter
+  llms.txt/, openapi.json/  Beschreibungen für Sprachmodelle und Werkzeugaufrufe
   faq/, impressum/
 
 components/
@@ -26,6 +29,8 @@ components/
 lib/
   tax/                  siehe lib/tax/AGENTS.md
   statistik/            siehe lib/statistik/AGENTS.md
+  schnittstelle/        Agentenabfrage, OpenAPI, llms.txt - dünne Schicht über berechne()
+  seite.ts              Domain, Name, Betreiber an einer Stelle
 
 tools/lohnsteuer/       Generator und amtliche XML
 
@@ -116,6 +121,8 @@ Beitragssätze haben höchstens sechs.
 | `lib/tax/__tests__/rechner.test.ts` | Sozialabgaben, Übergangsbereich, PKV, Szenarien |
 | `lib/tax/__tests__/jahr1958.test.ts` | historischer Tarif, Splitting, Datenherkunft |
 | `lib/statistik/__tests__/statistik.test.ts` | Verteilung und Kaufkraftreihe |
+| `lib/schnittstelle/__tests__/schnittstelle.test.ts` | Agentenabfrage rechnet wie die Oberfläche, Zahlenformat, OpenAPI und llms.txt |
+| `components/__tests__/WebMcpWerkzeug.test.ts` | Anmeldung des WebMCP-Werkzeugs |
 
 Mehrere Tests sind ausdrücklich als Regressionstests gegen konkrete frühere
 Fehler formuliert und im Code als solche kommentiert.
@@ -141,3 +148,44 @@ Dezember/ganzjährige reguläre Beschäftigung. `bonusModellUnterstuetzt` sicher
 API, Hauptrechnung und Varianten ab. Die beitragspflichtige Jahresbasis ist
 je Zweig `min(laufendes Jahresbrutto + Dezemberbonus, BBG)`. Der generierte PAP
 und die amtlichen Prüfwerte bleiben unverändert.
+
+## Suchmaschinen und KI-Agenten (Oktober 2026)
+
+Für Suchmaschinen, KI-Crawler und Agenten war keine neue Architektur nötig. Der
+Rechenkern in `lib/tax` ist frameworkfrei und läuft im Browser wie auf dem
+Server. Agenten bekommen deshalb nur zusätzliche, dünne Zugänge zu derselben
+Funktion `berechne()`:
+
+| Zugang | Für wen | Rechnet wo |
+|---|---|---|
+| `/brutto-netto-tabelle` | Suchmaschinen, KI-Crawler ohne JavaScript | beim Build |
+| `/llms.txt` | Sprachmodelle: Zweck, Aufruf, Rechengrößen mit Quellen | beim Build |
+| `GET /api/brutto-netto` | Agenten, die nur URLs abrufen können | Server |
+| `/openapi.json` | Function Calling, Tool Use, Actions | beim Build |
+| WebMCP `brutto_netto_berechnen` | Agenten im Browser | Browser |
+| `POST /api/calculate` | Integrationen mit vollständiger Eingabe | Server |
+
+Alle Zahlen dieser Zugänge stammen aus `berechne()` bzw. aus `parameter/` und
+sind damit durch den Prüftabellen-Test gedeckt. OpenAPI-Beschreibung und
+WebMCP-Eingabeschema werden aus demselben Zod-Schema erzeugt, mit dem die
+Route prüft (`lib/schnittstelle/nettoabfrage.ts`).
+
+**Warum die Startseite nicht reicht:** Sie rechnet erst nach einer Eingabe.
+Crawler, die kein JavaScript ausführen, sahen dort bis Oktober 2026 keine
+einzige konkrete Zahl und als H1 nur den Domainnamen.
+
+**Datenschutz bleibt getrennt:** Die Oberfläche ruft keine dieser Routen auf.
+Das WebMCP-Werkzeug rechnet lokal. Nur wer die API selbst aufruft, schickt
+Angaben an den Server; bei GET stehen sie in der URL und damit in
+Zugriffsprotokollen. Darauf weisen `llms.txt` und die OpenAPI-Beschreibung hin.
+
+**Mehrdeutige Zahlen werden abgelehnt.** `bruttoJahr=60.000` wurde in der
+ersten Fassung als 60 Euro gelesen und lieferte ein plausibel aussehendes
+Minijob-Ergebnis. Drei Ziffern nach Punkt oder Komma gelten jetzt als
+Tausendertrennung und werden mit Hinweis abgewiesen.
+
+**Grenzen:** Die Ratenbremse in `middleware.ts` wirkt nur je Instanz.
+GET-Antworten sind eine Stunde cachebar; Treffer aus dem CDN erreichen den
+Server nicht. Bei spürbarem Agentenverkehr gehört die Begrenzung in das CDN.
+WebMCP ist im Oktober 2026 noch experimentell (Chrome Origin Trial); ohne die
+Schnittstelle passiert nichts und das Rechenmodul wird gar nicht erst geladen.
