@@ -60,6 +60,17 @@ export default function Home() {
                 &bdquo;Stand und Quellen&ldquo; bis zur Fundstelle zurückverfolgen.
             </p>
             <p className="mb-6 leading-relaxed text-slate-400">
+                Fertig gerechnete Werte für typische Gehälter stehen in der{' '}
+                <Link href="/brutto-netto-tabelle" className="text-indigo-300 underline decoration-indigo-400/40 hover:text-white">
+                    Brutto-Netto-Tabelle {PAP_META.jahr}
+                </Link>
+                . Software und KI-Agenten können den Rechner über eine{' '}
+                <a href="/llms.txt" className="text-indigo-300 underline decoration-indigo-400/40 hover:text-white">
+                    dokumentierte Schnittstelle
+                </a>{' '}
+                direkt nutzen.
+            </p>
+            <p className="mb-6 leading-relaxed text-slate-400">
                 Was der Rechner nicht leisten kann: Er bildet den laufenden Lohnsteuerabzug ab.
                 Die endgültige Steuer ergibt sich erst aus deiner Einkommensteuererklärung.
                 Betriebliche Altersvorsorge, Dienstwagen und das Faktorverfahren bleiben außen vor.

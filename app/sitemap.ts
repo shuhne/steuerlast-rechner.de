@@ -16,6 +16,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
             priority: 1,
         },
         {
+            url: absolut('/brutto-netto-tabelle'),
+            lastModified: stand,
+            changeFrequency: 'monthly',
+            priority: 0.9,
+        },
+        {
             url: absolut('/faq'),
             lastModified: stand,
             changeFrequency: 'monthly',
