@@ -1,0 +1,18 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "de.steuerlast-rechner/brutto-netto",
+  "title": "Steuerlast-Rechner.de Brutto-Netto",
+  "description": "Brutto-Netto-Rechner für Deutschland (Lohnsteuer, Sozialabgaben) nach amtlichem BMF-Ablaufplan.",
+  "websiteUrl": "https://steuerlast-rechner.de",
+  "repository": {
+    "url": "https://github.com/shuhne/steuerlast-rechner.de",
+    "source": "github"
+  },
+  "version": "1.0.0",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://steuerlast-rechner.de/mcp"
+    }
+  ]
+}

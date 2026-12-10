@@ -9,6 +9,8 @@
 export const SEITE = {
     url: 'https://steuerlast-rechner.de',
     name: 'Steuerlast-Rechner.de',
+    /** Version des MCP-Servers (Schnittstelle, nicht Rechenkern). */
+    mcpVersion: '1.0.0',
     sprache: 'de-DE',
     betreiber: {
         name: 'Sascha Huhne',

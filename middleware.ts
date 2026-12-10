@@ -5,8 +5,8 @@ import { NextRequest, NextResponse } from 'next/server';
  *
  * GELTUNGSBEREICH
  * Die Oberflaeche selbst rechnet im Browser und ruft diese Routen nicht auf.
- * Betroffen sind ausschliesslich Zugriffe Dritter auf /api/calculate und
- * /api/brutto-netto. Antworten von /api/brutto-netto sind cachebar; Treffer
+ * Betroffen sind ausschliesslich Zugriffe Dritter auf /api/calculate,
+ * /api/brutto-netto und den MCP-Server unter /mcp. Antworten von /api/brutto-netto sind cachebar; Treffer
  * aus dem CDN-Cache erreichen diese Bremse gar nicht erst.
  *
  * BEKANNTE GRENZE
@@ -82,5 +82,5 @@ export function middleware(request: NextRequest): NextResponse {
 }
 
 export const config = {
-    matcher: ['/api/:path*'],
+    matcher: ['/api/:path*', '/mcp'],
 };

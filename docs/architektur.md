@@ -163,6 +163,7 @@ Funktion `berechne()`:
 | `GET /api/brutto-netto` | Agenten, die nur URLs abrufen können | Server |
 | `/openapi.json` | Function Calling, Tool Use, Actions | beim Build |
 | WebMCP `brutto_netto_berechnen` | Agenten im Browser | Browser |
+| `/mcp` (MCP, Streamable HTTP) | Claude, ChatGPT & Co. als Connector | Server |
 | `POST /api/calculate` | Integrationen mit vollständiger Eingabe | Server |
 
 Alle Zahlen dieser Zugänge stammen aus `berechne()` bzw. aus `parameter/` und
@@ -178,6 +179,16 @@ einzige konkrete Zahl und als H1 nur den Domainnamen.
 Das WebMCP-Werkzeug rechnet lokal. Nur wer die API selbst aufruft, schickt
 Angaben an den Server; bei GET stehen sie in der URL und damit in
 Zugriffsprotokollen. Darauf weisen `llms.txt` und die OpenAPI-Beschreibung hin.
+
+**MCP-Server (`app/mcp/route.ts`, `lib/schnittstelle/mcp.ts`).** Offizielles SDK
+`@modelcontextprotocol/sdk`, Streamable HTTP über den Web-Standard-Transport,
+zustandslos (frischer Server je Anfrage, keine Sitzungen, JSON statt SSE), ohne
+Anmeldung. Werkzeuge: `brutto_netto_berechnen` (Eingabeschema = `NettoAbfrageSchema.shape`,
+Ergebnis wie `GET /api/brutto-netto`) und `rechengroessen_abrufen` (aus `llms.ts`).
+GET/DELETE antworten 405. Die Ratenbremse der Middleware gilt auch hier;
+Eingaben werden nicht protokolliert. `server.json` beschreibt den Server für die
+offizielle MCP Registry (Namensraum `de.steuerlast-rechner`, Eintrag erfordert
+DNS- oder HTTP-Nachweis der Domain und ist noch nicht erfolgt).
 
 **Mehrdeutige Zahlen werden abgelehnt.** `bruttoJahr=60.000` wurde in der
 ersten Fassung als 60 Euro gelesen und lieferte ein plausibel aussehendes

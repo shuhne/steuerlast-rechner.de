@@ -13,6 +13,7 @@
     "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "big.js": "^6.2.2",
     "clsx": "^2.1.1",
     "lucide-react": "^0.563.0",

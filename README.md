@@ -51,6 +51,20 @@ Angaben verlassen das Gerät nicht.
 - Brutto-Netto-Tabelle mit serverseitig gerechneten Werten für typische Gehälter
 - Zugang für KI-Agenten: `GET /api/brutto-netto`, [`/openapi.json`](https://steuerlast-rechner.de/openapi.json),
   [`/llms.txt`](https://steuerlast-rechner.de/llms.txt) und ein WebMCP-Werkzeug, das im Browser rechnet
+- Öffentlicher MCP-Server unter `https://steuerlast-rechner.de/mcp` (siehe unten)
+
+### Als Connector in Claude oder ChatGPT
+
+Der Server ist ein Remote-MCP-Server (Streamable HTTP, ohne Anmeldung).
+
+- **Claude:** Einstellungen, Konnektoren, „Benutzerdefinierten Konnektor hinzufügen“,
+  URL `https://steuerlast-rechner.de/mcp` eintragen, Auth leer lassen.
+- **ChatGPT:** Einstellungen, Apps/Connectors, Entwicklermodus aktivieren, neuen
+  Connector mit dieser URL anlegen, Authentifizierung „keine“.
+- **Claude Code:** `claude mcp add --transport http steuerlast https://steuerlast-rechner.de/mcp`
+
+Werkzeuge: `brutto_netto_berechnen`, `rechengroessen_abrufen`. Die Angaben gehen
+vom Client an den Server (anders als beim Rechner im Browser).
 
 ## Entwicklung
 

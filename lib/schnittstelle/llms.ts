@@ -50,6 +50,20 @@ const RECHENGROESSEN: Array<[string, Parameter<number>]> = [
     ['Gesetzlicher Mindestlohn', SV_2026.mindestlohn],
 ];
 
+/** Rechengrößen mit Wert und Quelle als Daten, für das MCP-Werkzeug `rechengroessen_abrufen`. */
+export function rechengroessenListe() {
+    return RECHENGROESSEN.map(([bezeichnung, p]) => ({
+        bezeichnung,
+        wert: wertText(p),
+        rechtsstatus: p.rechtsstatus,
+        rechtsstatusText: RECHTSSTATUS_LABEL[p.rechtsstatus],
+        belastbarkeit: p.belastbarkeit,
+        gueltigAb: p.gueltigAb,
+        quelle: p.quelle.fundstelle ? `${p.quelle.titel}, ${p.quelle.fundstelle}` : p.quelle.titel,
+        quelleUrl: p.quelle.url ?? null,
+    }));
+}
+
 /** Kurzliste für Agenten; vollständig in docs/wissensspeicher/offene-punkte.md. */
 const GRENZEN = [
     'Abgebildet ist der laufende Lohnsteuerabzug, nicht die Einkommensteuerveranlagung; Erstattungen oder Nachzahlungen aus der Steuererklärung sind nicht enthalten.',
@@ -113,6 +127,7 @@ ${parameterListe()}
 ${ZAHLENFORMAT_HINWEIS}
 
 - [OpenAPI-Beschreibung](${absolut('/openapi.json')}): für Function Calling und Tool Use, enthält auch POST /api/calculate mit Teilzeitanalyse und Gehaltskurve
+- MCP-Server (Streamable HTTP, ohne Anmeldung): ${absolut('/mcp')} mit den Werkzeugen \`brutto_netto_berechnen\` und \`rechengroessen_abrufen\`, als Connector in Claude oder ChatGPT eintragbar
 - Im Browser: WebMCP-Werkzeug \`brutto_netto_berechnen\` auf jeder Seite; es rechnet lokal, ohne Datenübertragung
 
 Bei GET stehen die Angaben in der URL und können in Zugriffsprotokollen erscheinen. Wer das vermeiden will, nutzt POST /api/calculate.
