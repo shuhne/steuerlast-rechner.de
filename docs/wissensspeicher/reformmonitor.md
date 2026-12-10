@@ -39,40 +39,68 @@ vorgesehen. Wer sie ergänzen will: Der PAP kennt dafür keinen Merker; sie wär
 ## B — Veröffentlichte Entwürfe
 
 Im Rechner als Szenario `2027-entwurf` abgebildet, gekennzeichnet als
-`referentenentwurf`.
+`regierungsentwurf` (Stand 10.12.2026; Parametersatz `SV_2027`).
 
 ### Sozialversicherungsrechengrößen-Verordnung 2027
 
-[BMAS-Veröffentlichung vom 21.09.2026](https://www.bmas.de/DE/Service/Presse/Meldungen/2026/referentenentwurf-zur-sozialversicherungsrechengroessen-verordnung-2027.html),
-Status `referentenentwurf`; Kabinett und Bundesrat müssen noch zustimmen.
+Kabinett 07.10.2026, **Bundesrat stimmte am 20.11.2026 zu**
+([BR-Drs. 576/26 (Beschluss)](https://dserver.bundestag.de/brd/2026/0576-26B.pdf)).
+Die BGBl.-Verkündung ist am 10.12.2026 **nicht belegt**; deshalb Status
+`regierungsentwurf` statt `geltendes_recht`. Bei Verkündung hochstufen.
 
 | Größe | Monat | Jahr |
 |---|---:|---:|
 | BBG Rente / Arbeitslosigkeit | 8.850 € | 106.200 € |
 | BBG Krankenversicherung | 6.375 € | 76.500 € |
 | Allgemeine JAEG (§ 6 Abs. 6 SGB V) | 7.012,50 € | 84.150 € |
+| Besondere JAEG (§ 6 Abs. 7 SGB V) | 6.075 € | 72.900 € |
 | Vorläufiges Durchschnittsentgelt | — | 53.452 € |
 
-Diese Werte ersetzen im Szenario `2027-entwurf` die bisherige eigene
-4-%-Fortschreibung. Die KV-Grenze enthält die Sonderanhebung bereits.
+Die KV-Grenze enthält die Sonderanhebung (+300 €/Monat) bereits.
 Die Szenarien ab 2030 behalten ihre ausdrücklich eigene Fortschreibung.
 
-Kranken- und Pflegegrenze werden getrennt berechnet. Im bestehenden
-PNOG-Szenario folgt die Pflegegrenze der allgemeinen JAEG: 84.150 €/Jahr,
-hergeleitet aus Artikel 1 Nr. 48 Buchstabe b des
-[PNOG-Entwurfs, Fassung 05.06.2026, S. 46](https://www.bundesgesundheitsministerium.de/fileadmin/Dateien/3_Downloads/Gesetze_und_Verordnungen/GuV/P/RefE-Pflegeneuordnungsgesetz_PNOG.pdf)
-und dem BMAS-Wert. Das ist keine bereits geltende Pflegegrenze. Ohne PNOG
-verweist § 55 Abs. 2 SGB XI auf § 6 Abs. 7 SGB V (Entwurfswert 72.900 €/Jahr).
+Pflegegrenze: Ohne PNOG verweist § 55 Abs. 2 SGB XI auf § 6 Abs. 7 SGB V, also
+72.900 €/Jahr (hergeleitet, `belastbarkeit: 'hergeleitet'`). Die im PNOG
+vorgesehene Anhebung ist **nichtModelliert**: RefE (05.06.2026) verwies auf § 6 Abs. 6
+(84.150 €), der Regierungsentwurf nennt „+300 €/Monat, angelehnt an die GKV" ohne Betrag.
+
+Weitere 2027-Werte in `SV_2027`: durchschnittlicher Zusatzbeitrag **2,9 %**
+([BMG-Pressemitteilung 30.10.2026](https://www.bundesgesundheitsministerium.de/presse/pressemitteilungen/zusatzbeitragssatz-gkv-2027-festgelegt),
+Schätzerkreis 14.10.2026; Bundesanzeiger-Fundstelle nicht belegt), RV 18,6 % (Projektion),
+AV 2,6 %, KV 14,6 %, PV 3,6 %, Kinderlosenzuschlag nach geltendem Recht 0,6;
+Mindestlohn 14,60 €, Minijobgrenze 633 € (hergeleitet), Faktor F 0,6619 (hergeleitet).
+
+### Pflegeneuordnungsgesetz (PNOG)
+
+| | |
+|---|---|
+| **Stand** | Regierungsentwurf, [Kabinett 30.09.2026](https://www.bundesgesundheitsministerium.de/presse/pressemitteilungen/kabinett-beschliesst-pflegeneuordnungsgesetz); erste Lesung im Bundestag, nicht beschlossen |
+| **Vorgeschichte** | Bund-Länder-Arbeitsgruppe „Zukunftspakt Pflege", Ergebnisse am 11.12.2025; RefE BMG vom 04.06.2026 |
+| **Für den Rechner relevant** | Zuschlag für Kinderlose steigt von 0,6 auf **0,9** Punkte (RefE: 0,7); Anhebung der Pflege-BBG; Pauschalbeitrag für Minijobs geplant |
+| **Im Rechner** | Szenario `2027-entwurf` nutzt 0,9 als `regierungsentwurf`; `SV_2027` (geltendes Recht) bleibt bei 0,6. Widerstand in der SPD-Fraktion gemeldet, Änderungen möglich |
+| **Zu beobachten** | Bundestag, Bundesrat, Verkündung. Dann Zuschlag und BBG in `SV_2027` festschreiben |
+
+### Programmablaufplan 2027
+
+Am 10.12.2026 **nicht veröffentlicht**. BMF-Schreiben vom 04.12.2026: Arbeitgeber rechnen ab
+Januar 2027 vorerst nach den PAP 2026 (Sekundärquellen: steuerschroeder.de, taxmaro.com);
+Umstellungszeitpunkt offen, hängt vom Einkommensteuerreformgesetz 2027 ab (noch im
+Gesetzgebungsverfahren). Erst mit der endgültigen XML einspielen (Runbook Schritt 1).
+
+### GKV-Beitragssatzstabilisierungsgesetz
+
+| | |
+|---|---|
+| **Stand** | Kabinettsentwurf |
+| **Hintergrund** | BMG beziffert die strukturelle Finanzierungslücke 2027 auf bis zu 15 Mrd. €, entsprechend rund 0,75 Beitragssatzpunkten. Das IGES-Institut rechnet mit 11,8 Mrd. € ungedecktem Bedarf, entsprechend rund 0,6 Punkten |
+| **Ergebnis** | Durchschnittlicher Zusatzbeitrag 2027 am 30.10.2026 auf 2,9 % festgelegt (unverändert zu 2026) |
 
 Die Lohnsteuer bleibt beim amtlichen PAP 2026. Die steuerliche Rückwirkung
 höherer Grenzen wird noch nicht vollständig abgebildet und im Szenario benannt.
 Regressionstests prüfen die Grenzen, getrennte KV/PV-Beiträge, Sachsen und
 PKV-Zuschüsse mit unabhängig aus den Quellen hergeleiteten Sollbeträgen.
 
-### Pflegeneuordnungsgesetz (PNOG)
-
-| | |
-|---|---|
+---|---|
 | **Stand** | Referentenentwurf BMG vom 04.06.2026 |
 | **Vorgeschichte** | Bund-Länder-Arbeitsgruppe „Zukunftspakt Pflege", Ergebnisse am 11.12.2025 |
 | **Für den Rechner relevant** | Zuschlag für Kinderlose steigt von 0,6 auf 0,7 Beitragssatzpunkte; Anhebung der Beitragsbemessungsgrenze; Pauschalbeitrag für Minijobs geplant |

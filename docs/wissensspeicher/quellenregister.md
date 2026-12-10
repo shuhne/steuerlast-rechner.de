@@ -86,16 +86,24 @@ Fassung ab VZ 2026: Grundfreibetrag 12.348 €, Zonengrenzen 17.799 / 69.878 /
 Die Werte stehen ab dem Kabinettsbeschluss faktisch fest, sind aber erst mit der
 Verkündung geltendes Recht. Bis dahin `rechtsstatus: 'regierungsentwurf'`.
 
-**Entwurf 2027 (abgerufen 22.09.2026):**
-[BMAS-Tabelle vom 21.09.2026](https://www.bmas.de/DE/Service/Presse/Meldungen/2026/referentenentwurf-zur-sozialversicherungsrechengroessen-verordnung-2027.html).
-RV/AV-BBG 106.200 €, KV-BBG 76.500 €, allgemeine JAEG 84.150 €,
-vorläufiges Durchschnittsentgelt 53.452 €. Status `referentenentwurf`.
-Die KV-Sonderanhebung ist in diesem Wert bereits enthalten.
+**2027 (abgerufen 10.12.2026):** Bundesratsbeschluss
+[BR-Drs. 576/26 (Beschluss), 20.11.2026](https://dserver.bundestag.de/brd/2026/0576-26B.pdf);
+Werte laut [BMAS-Tabelle](https://www.bmas.de/DE/Service/Gesetze-und-Gesetzesvorhaben/sozialversicherungs-rechengroessenverordnung-2027.html):
+RV/AV-BBG 106.200 €, KV-BBG 76.500 €, allgemeine JAEG 84.150 €, besondere JAEG
+72.900 €, vorläufiges Durchschnittsentgelt 53.452 €. BGBl.-Verkündung nicht belegt
+(gesetze-im-internet.de/svbezgrv_2027 am 10.12.2026 noch 404) → `regierungsentwurf`.
+Die KV-Sonderanhebung ist bereits enthalten.
 
-Die getrennte Pflegegrenze im 2027-Szenario folgt dem
-[PNOG-Referentenentwurf, Fassung 05.06.2026, Art. 1 Nr. 48 b, S. 46](https://www.bundesgesundheitsministerium.de/fileadmin/Dateien/3_Downloads/Gesetze_und_Verordnungen/GuV/P/RefE-Pflegeneuordnungsgesetz_PNOG.pdf):
-Verweis auf § 6 Abs. 6 SGB V statt Abs. 7; mit dem BMAS-Entwurfswert
-hergeleitet als 84.150 €. Beide Entwürfe sind noch nicht geltendes Recht.
+Pflegegrenze ohne PNOG: § 6 Abs. 7 SGB V (72.900 €). Zur PNOG-Änderung siehe
+[Kabinettsbeschluss 30.09.2026](https://www.bundesgesundheitsministerium.de/presse/pressemitteilungen/kabinett-beschliesst-pflegeneuordnungsgesetz);
+der Betrag ist nicht belegt (`nichtModelliert`).
+
+**Durchschnittlicher Zusatzbeitrag 2027:** 2,9 %,
+[BMG-Pressemitteilung 30.10.2026](https://www.bundesgesundheitsministerium.de/presse/pressemitteilungen/zusatzbeitragssatz-gkv-2027-festgelegt);
+Bundesanzeiger-Fundstelle nicht belegt.
+
+**PAP 2027:** am 10.12.2026 weder XML auf bmf-steuerrechner.de (404; Seite listet nur 2025 und 2026)
+noch BMF-Schreiben mit Prüftabelle veröffentlicht; BMF-Übergangsregelung vom 04.12.2026 (PAP 2026 gilt vorerst).
 
 ### Beitragssätze
 
