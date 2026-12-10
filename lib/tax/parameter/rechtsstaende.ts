@@ -359,3 +359,20 @@ export function rechtsstandFuer(id: string): Rechtsstand {
 }
 
 export const KOALITIONSAUSSCHUSS_QUELLE = KOALITIONSAUSSCHUSS_2026;
+
+/**
+ * Übergangsregelung des BMF für den Lohnsteuerabzug ab Januar 2027. Keine Zahl,
+ * sondern Rechtsstand: Solange die Programmablaufpläne 2027 nicht bekannt
+ * gemacht sind, gilt der PAP 2026 weiter. Primärquelle, abgerufen am 10.12.2026
+ * auf der BMF-Seite "Programmablaufplan" (neuester Eintrag dort).
+ */
+export const BMF_UEBERGANG_LSTABZUG_2027: Quelle = {
+    herausgeber: 'Bundesministerium der Finanzen',
+    titel: 'Berechnung bzw. Ermittlung der Lohnsteuer ab Januar 2027 (BMF-Schreiben vom 04.12.2026)',
+    fundstelle:
+        'GZ IV C 5 - S 2361/00025/017/034: Arbeitgeber berechnen die Lohnsteuer bis zu einem noch zu bestimmenden ' +
+        'Zeitpunkt nach Bekanntmachung der Programmablaufpläne 2027 nach den Programmablaufplänen 2026; ' +
+        'danach in der Regel Korrektur nach § 41c EStG',
+    url: 'https://www.bundesfinanzministerium.de/Content/DE/Downloads/Steuern/Steuerarten/Lohnsteuer/Programmablaufplan/2026-12-04-berechnung-ermittlung-LSt-ab-Januar-2027.pdf?__blob=publicationFile&v=3',
+    stand: '2026-12-04',
+};
