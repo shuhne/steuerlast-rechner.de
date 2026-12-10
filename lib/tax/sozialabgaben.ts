@@ -313,5 +313,9 @@ export function maximalerPkvZuschuss(
     const pvSatzAg =
         bundesland.toUpperCase() === 'SN' ? b.pvArbeitgeberSachsen : b.pvSatz / 2;
     const pv = (b.bbgPv / 12) * pvSatzAg;
-    return { kv: r2(kv), pv: r2(pv), summe: r2(kv + pv) };
+    // Zwei getrennte Ansprüche (§ 257 SGB V, § 61 SGB XI), jeder für sich auf
+    // Cent gerundet; die Summe muss zu den angezeigten Teilbeträgen passen.
+    const kvCent = r2(kv);
+    const pvCent = r2(pv);
+    return { kv: kvCent, pv: pvCent, summe: r2(kvCent + pvCent) };
 }

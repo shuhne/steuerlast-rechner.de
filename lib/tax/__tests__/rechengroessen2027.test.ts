@@ -84,11 +84,12 @@ describe('Rechengrößen 2027 nach amtlichem Entwurf', () => {
         expect(maximalerPkvZuschuss('BE', 3.5, SV_2027_ENTWURF)).toEqual({
             kv: 576.94, pv: 109.35, summe: 686.29,
         });
-        // Sachsen: 6.075 × 1,3 % = 78,975 liegt exakt auf einem Cent-Halbwert; deshalb Toleranz statt Rundungsstreit.
-        const sn = maximalerPkvZuschuss('SN', 3.5, SV_2027_ENTWURF);
-        expect(sn.kv).toBe(576.94);
-        expect(sn.pv).toBeCloseTo(78.975, 1);
-        expect(sn.summe).toBeCloseTo(655.915, 1);
+        // Sachsen: 6.075 × 1,3 % = 78,975 liegt exakt auf einem halben Cent und
+        // wird kaufmännisch auf 78,98 gerundet (deckte einen Gleitkomma-Fehler in
+        // runden() auf, der halbe Cents abrundete).
+        expect(maximalerPkvZuschuss('SN', 3.5, SV_2027_ENTWURF)).toEqual({
+            kv: 576.94, pv: 78.98, summe: 655.92,
+        });
         const r = berechne(eingabe({
             krankenversicherung: 'privat', pkvMonatsbeitrag: 2000,
             pkvArbeitgeberzuschussMonat: 1000,
