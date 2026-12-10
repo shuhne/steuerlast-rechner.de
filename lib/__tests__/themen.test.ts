@@ -10,6 +10,10 @@ import {
     steuerklassenPaare, PAAR_BEISPIELE, REFORMSTAND_STEUERKLASSE_V,
     midijob, MIDIJOB_BEISPIELE, jahr2027, BEISPIELE_2027,
 } from '../themen';
+import sitemap from '../../app/sitemap';
+import { FUSSZEILE_THEMEN } from '../../components/CalculatorLayout';
+import { llmsText } from '../schnittstelle/llms';
+import { absolut } from '../seite';
 import TeilzeitSeite from '../../app/teilzeit/page';
 import SteuerklassenPaareSeite from '../../app/steuerklassen-paare/page';
 import MidijobSeite from '../../app/midijob/page';
@@ -57,10 +61,21 @@ function pruefeRegisterUndFaq(pfad: string) {
     expect(faqVonGraph(pfad)).toEqual(faq);
 }
 
-describe('Themenseiten: Register', () => {
-    it('Fußzeilen-Links verweisen auf vorhandene Seiten', () => {
-        const pfade = alleSeiten().map((s) => s.pfad);
-        for (const p of THEMEN_PFADE) if (pfade.includes(p)) expect(brotkrumen(p)).toBeTruthy();
+describe('Themenseiten: Register und Fußzeile', () => {
+    it('Fußzeilen-Links entsprechen THEMEN_PFADE und zeigen auf indexierbare Seiten des Registers', () => {
+        expect(FUSSZEILE_THEMEN.map(([pfad]) => pfad)).toEqual([...THEMEN_PFADE]);
+        const indexierbar = indexierbareSeiten().map((s) => s.pfad);
+        for (const p of THEMEN_PFADE) expect(indexierbar).toContain(p);
+    });
+
+    it('llms.txt führt alle Themenseiten in der Seitenliste', () => {
+        const llms = llmsText();
+        for (const p of THEMEN_PFADE) expect(llms).toContain(`(${absolut(p)})`);
+    });
+
+    it('Sitemap enthält alle Themenseiten', () => {
+        const urls = sitemap().map((e) => e.url);
+        for (const p of THEMEN_PFADE) expect(urls).toContain(absolut(p));
     });
 });
 
