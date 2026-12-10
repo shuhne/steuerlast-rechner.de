@@ -125,18 +125,39 @@ function alsWahrheitswert(text: string): boolean | string {
     return text;
 }
 
+/**
+ * Textwerte in Zahlen- und Wahrheitsfeldern wie bei Suchparametern lesen;
+ * Zahlen und alle übrigen Felder bleiben unverändert. Gemeinsam genutzt von
+ * der GET-Route und dem MCP-Werkzeug, damit "60.000" überall abgelehnt wird.
+ */
+export function normalisiereTextwerte(roh: Record<string, unknown>): Record<string, unknown> {
+    const aus: Record<string, unknown> = {};
+    for (const [schluessel, wert] of Object.entries(roh)) {
+        aus[schluessel] = typeof wert !== 'string'
+            ? wert
+            : ZAHLEN.has(schluessel)
+                ? alsZahl(wert)
+                : WAHRHEITSWERTE.has(schluessel)
+                    ? alsWahrheitswert(wert)
+                    : wert;
+    }
+    return aus;
+}
+
 /** Suchparameter einer URL in eine ungeprüfte Abfrage übersetzen. */
 export function ausSuchparametern(parameter: URLSearchParams): Record<string, unknown> {
-    const roh: Record<string, unknown> = {};
-    for (const [schluessel, wert] of parameter) {
-        roh[schluessel] = ZAHLEN.has(schluessel)
-            ? alsZahl(wert)
-            : WAHRHEITSWERTE.has(schluessel)
-                ? alsWahrheitswert(wert)
-                : wert;
-    }
-    return roh;
+    return normalisiereTextwerte(Object.fromEntries(parameter));
 }
+
+/**
+ * Untergrenze, unter der ein Jahresbrutto auffällig klein ist. Eingabe-
+ * plausibilität, kein Rechtswert: Es soll auffallen, wenn "60.000" als 60
+ * ankommt (z. B. als JSON-Zahl 60.000). Gerechnet wird trotzdem.
+ */
+export const PLAUSIBILITAET_MIN_BRUTTO_JAHR = 1_200;
+
+export const KLEINER_BETRAG_HINWEIS =
+    'Sehr kleiner Betrag – war 60.000 gemeint? Dann als 60000 übergeben (ohne Tausendertrennzeichen).';
 
 /** Abfrage auf die Eingabe des Rechenkerns abbilden. */
 export function zuEingabe(a: NettoAbfrage): RechnerEingabe {
@@ -270,6 +291,7 @@ export function beantworte(a: NettoAbfrage): NettoAntwort {
         netto: ergebnis.netto,
         ergebnis,
         hinweise: [
+            ...(eingabe.bruttoJahr < PLAUSIBILITAET_MIN_BRUTTO_JAHR ? [KLEINER_BETRAG_HINWEIS] : []),
             ...ergebnis.hinweise,
             'Abgebildet ist der laufende Lohnsteuerabzug. Die endgültige Steuer ergibt sich erst aus der Einkommensteuerveranlagung.',
             'Keine Steuerberatung.',

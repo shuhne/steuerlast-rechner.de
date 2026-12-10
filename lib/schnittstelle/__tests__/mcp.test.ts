@@ -49,6 +49,22 @@ describe('MCP-Server', () => {
         expect(json.result.content[0].text).toContain(erwartet.antwort.zusammenfassung);
     });
 
+    it('lehnt 60.000 als Text mit Tausenderpunkt ab, akzeptiert "60000" als Text', async () => {
+        const { json } = await rpc(aufruf({ bruttoJahr: '60.000' }));
+        expect(json.result.isError).toBe(true);
+        expect(json.result.content[0].text).toContain('ohne Tausendertrennzeichen');
+        const ok = await rpc(aufruf({ bruttoJahr: '60000' }));
+        expect(ok.json.result.isError).toBeFalsy();
+        expect(ok.json.result.structuredContent.brutto.jahr).toBe(60000);
+    });
+
+    it('warnt bei sehr kleinem Betrag (JSON-Zahl 60) vorn im Text und in hinweise', async () => {
+        const { json } = await rpc(aufruf({ bruttoJahr: 60 }));
+        expect(json.result.isError).toBeFalsy();
+        expect(json.result.content[0].text.startsWith('Sehr kleiner Betrag')).toBe(true);
+        expect(json.result.structuredContent.hinweise[0]).toContain('60000');
+    });
+
     it('lehnt 60.000 als Text mit Hinweis als Tool-Fehler ab', async () => {
         const { json } = await rpc(aufruf({ bruttoJahr: '60.000' }));
         expect(json.result.isError).toBe(true);

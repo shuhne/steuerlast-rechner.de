@@ -1,13 +1,18 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js';
+import { z } from 'zod';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import { PAP_META } from '../tax';
 import { SEITE, absolut } from '../seite';
 import { rechengroessenListe } from './llms';
 import {
     BEISPIEL_URL,
+    KLEINER_BETRAG_HINWEIS,
     NettoAbfrageSchema,
+    normalisiereTextwerte,
     pruefeUndBeantworte,
+    WAHRHEITSFELDER,
+    ZAHLENFELDER,
     ZAHLENFORMAT_HINWEIS,
 } from './nettoabfrage';
 
@@ -46,6 +51,21 @@ const BESCHREIBUNG_NETTO =
     `Mehrfachbeschäftigung. Rechtsstände außer "geltendes Recht" sind Szenarien und kein geltendes Recht. ` +
     `Keine Steuerberatung.`;
 
+/**
+ * Eingabeschema des Werkzeugs: das Schema der Abfrage, bei Zahlen- und
+ * Wahrheitsfeldern zusätzlich mit Text erlaubt. Modelle schreiben Beträge
+ * gelegentlich als Text; ohne das würde ein JSON-Wert wie 60.000 still zur
+ * Zahl 60. Text läuft durch denselben Parser wie bei GET (normalisiereTextwerte).
+ */
+function werkzeugSchema() {
+    const form: Record<string, z.ZodType> = { ...NettoAbfrageSchema.shape };
+    for (const feld of [...ZAHLENFELDER, ...WAHRHEITSFELDER]) {
+        const original = NettoAbfrageSchema.shape[feld];
+        form[feld] = z.union([original, z.string()]).optional().describe(original.description ?? '');
+    }
+    return form;
+}
+
 export function mcpServerErzeugen(): McpServer {
     const server = new McpServer(
         { name: SEITE.name, version: SEITE.mcpVersion, websiteUrl: SEITE.url },
@@ -59,7 +79,7 @@ export function mcpServerErzeugen(): McpServer {
             description: BESCHREIBUNG_NETTO,
             // Dasselbe Schema wie GET /api/brutto-netto; die Regel "genau eines von
             // bruttoJahr/bruttoMonat" prüft pruefeUndBeantworte erneut.
-            inputSchema: NettoAbfrageSchema.shape,
+            inputSchema: werkzeugSchema(),
             annotations: {
                 title: 'Brutto-Netto berechnen',
                 readOnlyHint: true,
@@ -69,7 +89,7 @@ export function mcpServerErzeugen(): McpServer {
             },
         },
         (eingabe): CallToolResult => {
-            const ergebnis = pruefeUndBeantworte(eingabe);
+            const ergebnis = pruefeUndBeantworte(normalisiereTextwerte(eingabe));
             if (!ergebnis.ok) {
                 return {
                     isError: true,
@@ -83,7 +103,7 @@ export function mcpServerErzeugen(): McpServer {
             }
             const antwort = ergebnis.antwort;
             return {
-                content: [{ type: 'text', text: `${antwort.zusammenfassung}\n\n${JSON.stringify(antwort)}` }],
+                content: [{ type: 'text', text: `${antwort.hinweise.includes(KLEINER_BETRAG_HINWEIS) ? `${KLEINER_BETRAG_HINWEIS}\n\n` : ''}${antwort.zusammenfassung}\n\n${JSON.stringify(antwort)}` }],
                 structuredContent: antwort as unknown as Record<string, unknown>,
             };
         }
