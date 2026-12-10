@@ -1,16 +1,16 @@
 'use client';
 
 import React from 'react';
-import { CalculatorLayout } from '../components/CalculatorLayout';
-import { EingabePanel } from '../components/rechner/EingabePanel';
-import { ErgebnisPanel } from '../components/rechner/ErgebnisPanel';
-import { Analysen } from '../components/rechner/Analysen';
-import { Zeitreise1958 } from '../components/rechner/Zeitreise1958';
+import { CalculatorLayout } from '../CalculatorLayout';
+import { EingabePanel } from './EingabePanel';
+import { ErgebnisPanel } from './ErgebnisPanel';
+import { Analysen } from './Analysen';
+import { Zeitreise1958 } from './Zeitreise1958';
 import Link from 'next/link';
-import { formatEuro, useRechner } from '../components/rechner/useRechner';
-import { PAP_META } from '../lib/tax';
+import { formatEuro, useRechner } from './useRechner';
+import { PAP_META } from '../../lib/tax';
 
-export default function Home() {
+export function Startseite() {
     const r = useRechner();
 
     const inhalt = (

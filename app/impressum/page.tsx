@@ -4,6 +4,8 @@ import { CalculatorLayout } from '../../components/CalculatorLayout';
 import { Scale } from 'lucide-react';
 import { ProtectedAddress } from '../../components/ProtectedAddress';
 import { SEITE } from '../../lib/seite';
+import { metadatenFuer } from '../../lib/seiten';
+import { StructuredData } from '../../components/StructuredData';
 
 /**
  * Impressum
@@ -22,14 +24,7 @@ import { SEITE } from '../../lib/seite';
  *   Beschäftigten oder mit AGB; beides liegt hier nicht vor.
  */
 
-export const metadata: Metadata = {
-    title: 'Impressum',
-    description: 'Anbieterkennzeichnung nach § 5 DDG und Kontakt für Steuerlast-Rechner.de.',
-    robots: {
-        index: false,
-        follow: true,
-    },
-};
+export const metadata: Metadata = metadatenFuer('/impressum');
 
 const linkKlasse =
     'text-indigo-400 hover:text-white underline decoration-indigo-400/30 hover:decoration-white/50 transition-all';
@@ -136,9 +131,12 @@ export default function ImpressumPage() {
     );
 
     return (
-        <CalculatorLayout
-            sidebar={sidebar}
-            results={results}
-        />
+        <>
+            <StructuredData pfad="/impressum" />
+            <CalculatorLayout
+                sidebar={sidebar}
+                results={results}
+            />
+        </>
     );
 }

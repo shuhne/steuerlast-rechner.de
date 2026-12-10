@@ -4,7 +4,8 @@ import Link from 'next/link';
 import { Calculator, Table2 } from 'lucide-react';
 import { CalculatorLayout } from '../../components/CalculatorLayout';
 import { PAP_META, SV_2026 } from '../../lib/tax';
-import { SEITE } from '../../lib/seite';
+import { metadatenFuer } from '../../lib/seiten';
+import { StructuredData } from '../../components/StructuredData';
 import {
     euro,
     musterfall,
@@ -29,22 +30,7 @@ import {
 const JAHR = PAP_META.jahr;
 const KARTE = 'rounded-xl border border-slate-800 bg-slate-900 p-5 sm:p-6';
 
-export const metadata: Metadata = {
-    title: `Brutto-Netto-Tabelle ${JAHR}: Netto nach Steuerklasse`,
-    description:
-        `Was bleibt ${JAHR} netto vom Brutto? Monatsnetto für ${euro(TABELLEN_STUFEN_MONAT[0], 0)} bis ` +
-        `${euro(TABELLEN_STUFEN_MONAT[TABELLEN_STUFEN_MONAT.length - 1], 0)} brutto in den Steuerklassen I, III, V und VI – ` +
-        `nach dem amtlichen Verfahren des Bundesfinanzministeriums.`,
-    alternates: { canonical: '/brutto-netto-tabelle' },
-    openGraph: {
-        title: `Brutto-Netto-Tabelle ${JAHR}`,
-        description: `Monatsnetto ${JAHR} nach Steuerklasse, nach dem amtlichen Verfahren berechnet.`,
-        url: '/brutto-netto-tabelle',
-        siteName: SEITE.name,
-        locale: 'de_DE',
-        type: 'website',
-    },
-};
+export const metadata: Metadata = metadatenFuer('/brutto-netto-tabelle');
 
 const KURZ_STUFEN = [2000, 3000, 4000, 5000];
 
@@ -213,5 +199,10 @@ export default function BruttoNettoTabelle() {
         </article>
     );
 
-    return <CalculatorLayout sidebar={sidebar} results={results} content={inhalt} />;
+    return (
+        <>
+            <StructuredData pfad="/brutto-netto-tabelle" />
+            <CalculatorLayout sidebar={sidebar} results={results} content={inhalt} />
+        </>
+    );
 }
