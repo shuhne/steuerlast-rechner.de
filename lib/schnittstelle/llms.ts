@@ -3,6 +3,7 @@ import type { Parameter } from '../tax';
 import { SEITE, absolut } from '../seite';
 import { herkunftAbsatz } from '../herkunft';
 import { indexierbareSeiten } from '../seiten';
+import { STUFEN_PFAD } from '../stufen';
 import {
     BEISPIEL_URL,
     euro,
@@ -158,7 +159,8 @@ ${GRENZEN.map((g) => `- ${g}`).join('\n')}
 
 ## Seiten
 
-${indexierbareSeiten().map((s) => `- [${s.titel}](${absolut(s.pfad)}): ${s.llms ?? s.beschreibung}`).join('\n')}
+${indexierbareSeiten().filter((s) => s.inLlms !== false).map((s) => `- [${s.titel}](${absolut(s.pfad)}): ${s.llms ?? s.beschreibung}`).join('\n')}
+- Einzelne Gehaltsstufen: \`${absolut(STUFEN_PFAD)}/<stufe>\` mit Antwortsatz, Steuerklassen I bis VI, Abzügen und Grenzbelastung, z. B. [3.500 € brutto im Monat](${absolut(`${STUFEN_PFAD}/3500-euro`)}) oder [50.000 € brutto im Jahr](${absolut(`${STUFEN_PFAD}/50000-euro-jahr`)}); Stufen stehen in der [Sitemap](${absolut('/sitemap.xml')})
 - [Quellcode](${SEITE.quellcode}): Rechenkern, Tests gegen die amtlichen Prüftabellen, Quellenregister
 
 ## Herkunft und Prüfung

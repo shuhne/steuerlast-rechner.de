@@ -4,6 +4,7 @@ import { amtlicheQuellen } from './herkunft';
 import { brotkrumen, letzteAenderung, seite } from './seiten';
 import { STEUERKLASSE_ROEMISCH, TABELLEN_STEUERKLASSEN, TABELLEN_STUFEN_MONAT } from './schnittstelle/nettoabfrage';
 import { FAQ_ITEMS } from '../data/faq';
+import { antwortsatz, frage, stufeAusPfad, stufenDaten } from './stufen';
 
 /**
  * Strukturierte Daten (JSON-LD) für jede Seite, an einer Stelle erzeugt.
@@ -168,6 +169,24 @@ function datensatz(pfad: string): Knoten {
     };
 }
 
+/** Gehaltsstufen-Seite: genau die Frage der Seite mit dem Antwortsatz als Antwort. */
+function stufenFrage(pfad: string): Knoten {
+    const s = stufeAusPfad(pfad);
+    if (!s) throw new Error(`Keine Gehaltsstufe für ${pfad}`);
+    return {
+        '@type': 'FAQPage',
+        '@id': `${absolut(pfad)}#fragen`,
+        mainEntityOfPage: { '@id': seitenId(pfad) },
+        mainEntity: [
+            {
+                '@type': 'Question',
+                name: frage(s),
+                acceptedAnswer: { '@type': 'Answer', text: antwortsatz(stufenDaten(s)) },
+            },
+        ],
+    };
+}
+
 /** Zusatzknoten einzelner Seiten; neue Seitenarten tragen sich hier ein. */
 const ZUSATZ: Record<string, (pfad: string) => Knoten> = {
     '/faq': faqSeite,
@@ -178,7 +197,7 @@ const ZUSATZ: Record<string, (pfad: string) => Knoten> = {
 export function seitenGraph(pfad: string): { '@context': string; '@graph': Knoten[] } {
     const knoten = [...grundKnoten(), webPage(pfad)];
     if (seite(pfad).eltern) knoten.push(brotkrumenListe(pfad));
-    const zusatz = ZUSATZ[pfad];
+    const zusatz = ZUSATZ[pfad] ?? (stufeAusPfad(pfad) ? stufenFrage : undefined);
     if (zusatz) knoten.push(zusatz(pfad));
     return { '@context': 'https://schema.org', '@graph': knoten };
 }

@@ -3,6 +3,7 @@ import { PAP_META } from './tax';
 import { SEITE } from './seite';
 import { rechtsstandDatum } from './herkunft';
 import { euro, TABELLEN_STUFEN_MONAT } from './schnittstelle/nettoabfrage';
+import { STUFEN, stufenDaten, ueberschrift } from './stufen';
 
 /**
  * Zentrales Seitenregister.
@@ -44,6 +45,11 @@ export interface Seite {
     priority: number;
     /** false: noindex, nicht in Sitemap und llms.txt. */
     indexierbar: boolean;
+    /**
+     * false: in der Sitemap, aber nicht einzeln in der Seitenliste von llms.txt
+     * (Standard: aufgeführt). Für Seitenfamilien, die dort als Linkmuster stehen.
+     */
+    inLlms?: boolean;
 }
 
 const JAHR = PAP_META.jahr;
@@ -111,7 +117,40 @@ const STATISCHE_SEITEN: Seite[] = [
  * Jeder Eintrag braucht dieselben Felder wie ein statischer; `eltern` muss auf
  * eine vorhandene Seite zeigen (`seiten.test.ts` prüft das).
  */
-export const GENERIERTE_SEITEN: Seite[] = [];
+export const GENERIERTE_SEITEN: Seite[] = [
+    ...stufenSeiten(),
+];
+
+/**
+ * Gehaltsstufen-Seiten `/brutto-netto/<stufe>` (lib/stufen.ts). Beschreibung
+ * und Titel nennen das Netto der Steuerklasse I aus `berechne()`.
+ */
+function stufenSeiten(): Seite[] {
+    return STUFEN.map((s) => {
+        const d = stufenDaten(s);
+        const nettoMonat = euro(d.standard.ergebnis.netto.monat);
+        const nettoJahr = euro(d.standard.ergebnis.netto.jahr);
+        const brutto = euro(s.brutto, 0);
+        return {
+            pfad: s.pfad,
+            titel: ueberschrift(s),
+            seitentitel: `${ueberschrift(s).replace(`(${JAHR})`, JAHR.toString())} – Steuerklasse I bis VI`,
+            beschreibung:
+                s.zeitraum === 'monat'
+                    ? `${brutto} brutto im Monat: ${JAHR} bleiben in Steuerklasse I ${nettoMonat} netto (${nettoJahr} im Jahr). ` +
+                      `Mit Steuerklasse II bis VI, Kirchensteuer, Kind, Abzügen und Grenzbelastung.`
+                    : `${brutto} brutto im Jahr: ${JAHR} bleiben in Steuerklasse I ${nettoJahr} netto (${nettoMonat} im Monat). ` +
+                      `Mit Steuerklasse II bis VI, Kirchensteuer, Kind, Abzügen und Grenzbelastung.`,
+            thema: `${s.zeitraum === 'monat' ? 'Monatsnetto' : 'Jahresnetto'} ${JAHR} bei ${brutto} brutto`,
+            eltern: '/brutto-netto-tabelle',
+            stand: '2026-12-10',
+            changeFrequency: 'monthly' as const,
+            priority: 0.6,
+            indexierbar: true,
+            inLlms: false,
+        };
+    });
+}
 
 /** Alle Seiten, statische zuerst. */
 export function alleSeiten(): Seite[] {
