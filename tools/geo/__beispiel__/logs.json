@@ -1,0 +1,83 @@
+[
+ {
+  "timestamp": "2026-12-01T10:00:00Z",
+  "httpRequest": {
+   "requestMethod": "GET",
+   "requestUrl": "https://steuerlast-rechner.de/",
+   "status": 200,
+   "userAgent": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; GPTBot/1.2; +https://openai.com/gptbot"
+  }
+ },
+ {
+  "timestamp": "2026-12-01T10:00:00Z",
+  "httpRequest": {
+   "requestMethod": "GET",
+   "requestUrl": "https://steuerlast-rechner.de/faq",
+   "status": 200,
+   "userAgent": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; GPTBot/1.2; +https://openai.com/gptbot"
+  }
+ },
+ {
+  "timestamp": "2026-12-02T10:00:00Z",
+  "httpRequest": {
+   "requestMethod": "GET",
+   "requestUrl": "https://steuerlast-rechner.de/",
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (compatible; ClaudeBot/1.0; +claudebot@anthropic.com)"
+  }
+ },
+ {
+  "timestamp": "2026-12-02T10:00:00Z",
+  "httpRequest": {
+   "requestMethod": "GET",
+   "requestUrl": "https://steuerlast-rechner.de/",
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)"
+  }
+ },
+ {
+  "timestamp": "2026-12-03T10:00:00Z",
+  "httpRequest": {
+   "requestMethod": "GET",
+   "requestUrl": "https://steuerlast-rechner.de/faq",
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)"
+  }
+ },
+ {
+  "timestamp": "2026-12-03T10:00:00Z",
+  "httpRequest": {
+   "requestMethod": "GET",
+   "requestUrl": "https://steuerlast-rechner.de/alt",
+   "status": 404,
+   "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)"
+  }
+ },
+ {
+  "timestamp": "2026-12-03T10:00:00Z",
+  "httpRequest": {
+   "requestMethod": "GET",
+   "requestUrl": "https://steuerlast-rechner.de/brutto-netto-tabelle",
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)"
+  }
+ },
+ {
+  "timestamp": "2026-12-03T10:00:00Z",
+  "httpRequest": {
+   "requestMethod": "GET",
+   "requestUrl": "https://steuerlast-rechner.de/faq",
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (compatible; Perplexity-User/1.0; +https://perplexity.ai/perplexity-user)"
+  }
+ },
+ {
+  "timestamp": "2026-12-03T10:00:00Z",
+  "httpRequest": {
+   "requestMethod": "GET",
+   "requestUrl": "https://steuerlast-rechner.de/",
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh) Safari/605.1.15"
+  }
+ }
+]
