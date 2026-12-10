@@ -190,6 +190,25 @@ Eingaben werden nicht protokolliert. `server.json` beschreibt den Server für di
 offizielle MCP Registry (Namensraum `de.steuerlast-rechner`, Eintrag erfordert
 DNS- oder HTTP-Nachweis der Domain und ist noch nicht erfolgt).
 
+**Seitenregister und GEO-Grundlage (Dezember 2026).** `lib/seiten.ts` ist die einzige
+Stelle, an der Seiten stehen: Pfad, Titel, Beschreibung, Brotkrumen-Elternteil, `stand`
+(letzte inhaltliche Änderung, von Hand nachzuziehen), Sitemap-Priorität, `indexierbar`.
+Sitemap, der Abschnitt „Seiten“ in llms.txt, Metadaten (`metadatenFuer(pfad)`, inkl.
+og:url und Canonical) und JSON-LD lesen daraus. Generierte Seiten hängen sich über
+`GENERIERTE_SEITEN` an. `lastModified` und `dateModified` = `letzteAenderung(pfad)`,
+das spätere aus Seiten-`stand` und Rechtsstand-Datum (PAP-Stand bzw. jüngstes
+`quelle.stand` der geltenden Parameter, `lib/herkunft.ts`) - nie das Build-Datum.
+`components/Herkunft.tsx` (im Root-Layout, auf jeder Seite) nennt PAP-Version und
+-Stand, die Zahl der Prüftabellenwerte (beim Build aus der Fixture gezählt, wie
+`pruftabelle.test.ts` sie prüft: Zeilen x 6 Steuerklassen x 2 Varianten), die
+Rechengrößen-Quelle und den Stand; derselbe Absatz steht in llms.txt. JSON-LD erzeugt
+`lib/strukturierte-daten.ts` je Seite als ein Graph: WebSite, Betreiber als `Person`
+(natürliche Person laut Impressum, keine Organisation), WebApplication (genau einmal),
+WebPage, BreadcrumbList auf Unterseiten, FAQPage auf /faq, Dataset auf der Tabelle.
+Das Dataset hat bewusst keine `license` (keine LICENSE-Datei im Repository), sondern
+`usageInfo` auf den Abschnitt „Nutzung“ von llms.txt. Die Startseite ist ein
+Server-Rahmen (`app/page.tsx`) um den Client-Inhalt `components/rechner/Startseite.tsx`.
+
 **Mehrdeutige Zahlen werden abgelehnt.** `bruttoJahr=60.000` wurde in der
 ersten Fassung als 60 Euro gelesen und lieferte ein plausibel aussehendes
 Minijob-Ergebnis. Drei Ziffern nach Punkt oder Komma gelten jetzt als
