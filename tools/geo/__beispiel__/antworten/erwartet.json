@@ -1,0 +1,6 @@
+{
+ "anthropic": {"zitiert":true,"imTextGenannt":false,"eigeneUrls":["https://steuerlast-rechner.de/faq"],"andereDomains":["brutto-netto-rechner.info"],"quellenAnzahl":2},
+ "openai": {"zitiert":false,"andereDomains":["bmf.de","haufe.de"],"quellenAnzahl":2},
+ "perplexity": {"zitiert":true,"imTextGenannt":true,"eigeneUrls":["https://steuerlast-rechner.de/"],"andereDomains":["test.de"],"quellenAnzahl":2},
+ "gemini": {"zitiert":true,"andereDomains":["finanztip.de"],"quellenAnzahl":2}
+}

@@ -1,0 +1,3 @@
+{"candidates":[{"content":{"parts":[{"text":"Antwort."}]},"groundingMetadata":{"groundingChunks":[
+ {"web":{"uri":"https://vertexaisearch.cloud.google.com/grounding-api-redirect/abc","title":"steuerlast-rechner.de"}},
+ {"web":{"uri":"https://vertexaisearch.cloud.google.com/grounding-api-redirect/def","title":"finanztip.de"}}]}}]}

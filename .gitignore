@@ -57,3 +57,6 @@ __pycache__/
 # Lokaler Audit-Workspace (Prüfbericht, Rohquellen, Arbeitsnotizen)
 # Bewusst NICHT versioniert - siehe docs/ fuer die versionierte Doku.
 .audit/
+
+# Ergebnisse der Sichtbarkeitsmessung (tools/geo/zitat-check.mjs)
+geo-messungen/

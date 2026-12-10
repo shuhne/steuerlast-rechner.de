@@ -1,0 +1,8 @@
+{"content":[
+ {"type":"text","text":"Ich suche."},
+ {"type":"web_search_tool_result","tool_use_id":"x","content":[
+  {"type":"web_search_result","url":"https://steuerlast-rechner.de/faq","title":"FAQ"},
+  {"type":"web_search_result","url":"https://www.brutto-netto-rechner.info/","title":"BNR"}]},
+ {"type":"text","text":"Etwa 2.400 Euro.","citations":[
+  {"type":"web_search_result_location","url":"https://www.brutto-netto-rechner.info/","title":"BNR"},
+  {"type":"web_search_result_location","url":"https://steuerlast-rechner.de/faq","title":"FAQ"}]}]}

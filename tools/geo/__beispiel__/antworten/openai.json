@@ -1,0 +1,5 @@
+{"output":[
+ {"type":"web_search_call","action":{"sources":[{"url":"https://www.bmf.de/x","title":"BMF"}]}},
+ {"type":"message","content":[{"type":"output_text","text":"Laut BMF ...","annotations":[
+  {"type":"url_citation","url":"https://www.bmf.de/x","title":"BMF"},
+  {"type":"url_citation","url":"https://www.haufe.de/y","title":"Haufe"}]}]}]}
