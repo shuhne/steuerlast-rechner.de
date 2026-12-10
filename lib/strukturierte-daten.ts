@@ -185,6 +185,7 @@ const ZUSATZ: Record<string, (pfad: string) => Knoten> = {
     '/teilzeit': themenFaqSeite,
     '/steuerklassen-paare': themenFaqSeite,
     '/midijob': themenFaqSeite,
+    '/2027': themenFaqSeite,
 };
 
 /** JSON-LD-Dokument einer Seite des Registers. */

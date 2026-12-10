@@ -1,18 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { berechne, RECHTSSTATUS_LABEL, runden, SV_2026 } from '../tax';
+import { berechne, BMF_UEBERGANG_LSTABZUG_2027, RECHTSSTAND_2027, RECHTSSTATUS_LABEL, runden, SV_2026, SV_2027 } from '../tax';
 import { euro, musterfall } from '../schnittstelle/nettoabfrage';
 import { alleSeiten, brotkrumen, indexierbareSeiten, metadatenFuer } from '../seiten';
 import { seitenGraph } from '../strukturierte-daten';
 import {
     themenFaq, THEMEN_PFADE, teilzeit, TEILZEIT_BRUTTO_MONAT, TEILZEIT_WOCHENSTUNDEN,
     steuerklassenPaare, PAAR_BEISPIELE, REFORMSTAND_STEUERKLASSE_V,
-    midijob, MIDIJOB_BEISPIELE,
+    midijob, MIDIJOB_BEISPIELE, jahr2027, BEISPIELE_2027,
 } from '../themen';
 import TeilzeitSeite from '../../app/teilzeit/page';
 import SteuerklassenPaareSeite from '../../app/steuerklassen-paare/page';
 import MidijobSeite from '../../app/midijob/page';
+import Jahr2027Seite from '../../app/2027/page';
 
 /** Sichtbarer Text einer gerenderten Seite: Tags raus, HTML-Entities zurück, Leerraum normalisiert. */
 function sichtbarerText(element: React.ReactElement): string {
@@ -212,5 +213,75 @@ describe('/midijob', () => {
         // Rechtsstatus und Quelle der Parameter werden angezeigt.
         expect(text).toContain(RECHTSSTATUS_LABEL[SV_2026.faktorF.rechtsstatus]);
         expect(text).toContain(SV_2026.faktorF.quelle.titel);
+    });
+});
+
+describe('/2027', () => {
+    const j = jahr2027();
+
+    it('Antwort nennt Werte und Rechtsstatus aus SV_2027 und SV_2026', () => {
+        expect(j.antwort).toContain(euro(SV_2026.bbgRvAv.wert, 0));
+        expect(j.antwort).toContain(euro(SV_2027.bbgRvAv.wert, 0));
+        expect(j.antwort).toContain(euro(SV_2026.bbgKv.wert, 0));
+        expect(j.antwort).toContain(euro(SV_2027.bbgKv.wert, 0));
+        expect(j.antwort).toContain(euro(SV_2027.mindestlohn.wert));
+        expect(j.antwort).toContain(RECHTSSTATUS_LABEL[SV_2027.bbgRvAv.rechtsstatus]);
+        expect(j.antwort).toContain('10.12.2026');
+    });
+
+    it('jede Tabellenzeile zeigt den Rechtsstatus aus den Metadaten', () => {
+        expect(j.zeilen.length).toBeGreaterThanOrEqual(15);
+        for (const z of j.zeilen) {
+            expect(z.status.startsWith(RECHTSSTATUS_LABEL[z.rechtsstatus]), z.bezeichnung).toBe(true);
+            expect(z.quelle.titel, z.bezeichnung).toBeTruthy();
+        }
+        const rv = j.zeilen.find((z) => z.bezeichnung.startsWith('Beitragsbemessungsgrenze Renten'))!;
+        expect(rv.rechtsstatus).toBe(SV_2027.bbgRvAv.rechtsstatus);
+        expect(rv.quelle).toBe(SV_2027.bbgRvAv.quelle);
+        const kind = j.zeilen.find((z) => z.bezeichnung.includes('Kinderlose'))!;
+        expect(kind.rechtsstatus).toBe('regierungsentwurf');
+        expect(kind.wert2027).toBe('0,9 %');
+        // Der Pflegezuschlag steht im Szenario, nicht in SV_2027: dort gilt weiter das geltende Recht.
+        expect(SV_2027.pvZuschlagKinderlose.wert).toBe(SV_2026.pvZuschlagKinderlose.wert);
+    });
+
+    it('die gerenderte Tabelle enthält Wert, Vorjahr, Status und Quelle jeder Zeile', () => {
+        const text = sichtbarerText(React.createElement(Jahr2027Seite));
+        for (const z of j.zeilen) {
+            expect(text, z.bezeichnung).toContain(norm(z.bezeichnung));
+            expect(text, z.bezeichnung).toContain(norm(z.status));
+            expect(text, z.bezeichnung).toContain(norm(z.wert2027));
+            expect(text, z.bezeichnung).toContain(norm(z.wert2026));
+            expect(text, z.bezeichnung).toContain(norm(z.quelle.titel));
+        }
+    });
+
+    it('Szenario-Beispiele: Sozialabgaben stammen aus berechne() mit und ohne Szenario', () => {
+        for (const brutto of BEISPIELE_2027) {
+            const b = j.beispiele.find((x) => x.brutto === brutto)!;
+            const eingabe = musterfall(brutto, 1).eingabe;
+            const alt = berechne(eingabe).sozialabgaben.summe / 12;
+            const neu = berechne({ ...eingabe, szenarioId: RECHTSSTAND_2027.id }).sozialabgaben.summe / 12;
+            expect(b.sv26).toBeCloseTo(alt, 1);
+            expect(b.sv27).toBeCloseTo(neu, 1);
+        }
+    });
+
+    it('PAP 2027 und Einkommensteuerreform sind benannt: Primärquelle, Datum, nicht modelliert', () => {
+        expect(j.papText).toContain('04.12.2026');
+        expect(j.papText).toContain('nicht bekannt gemacht');
+        expect(BMF_UEBERGANG_LSTABZUG_2027.url).toContain('bundesfinanzministerium.de');
+        expect(j.reformText).toContain('nicht modelliert');
+        expect(j.reformText).not.toMatch(/\d+\.\d{3}\s*€/); // keine erfundenen Beträge
+        expect(j.nichtModelliert).toEqual(RECHTSSTAND_2027.nichtModelliert);
+    });
+
+    it('Register, Brotkrumen und FAQ-JSON-LD', () => pruefeRegisterUndFaq('/2027'));
+
+    it('gerenderte Seite enthält Antwort und FAQ ohne zusammengeklebte Wörter', () => {
+        const text = sichtbarerText(React.createElement(Jahr2027Seite));
+        expect(text).toContain(norm(j.antwort));
+        for (const x of j.faq) expect(text).toContain(norm(x.answer));
+        expect(ohneKennungen(text).match(ZUSAMMENGEKLEBT) ?? []).toEqual([]);
     });
 });

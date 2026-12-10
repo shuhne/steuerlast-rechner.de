@@ -201,11 +201,11 @@ export const RECHTSSTAND_2027: Rechtsstand = {
             'Vorsorgepauschale noch nicht berücksichtigt; das Netto ist eine Modellrechnung.',
         'Die besonderen Versicherungspflichtgrenzen für privat versicherte Bestandsfälle ' +
             'nach § 6 Abs. 7 und 8 SGB V; angezeigt wird die allgemeine Grenze nach Abs. 6.',
-        'Die am 01.07.2026 im Koalitionsausschuss vereinbarte Einkommensteuerreform zum 01.01.2027. ' +
-            'Beschlossen sind bislang nur Richtung und Volumen (rund 10 Mrd. € Entlastung), nicht die ' +
-            'konkreten Beträge für Grundfreibetrag, Kinderfreibetrag, Kindergeld und ' +
-            'Arbeitnehmer-Pauschbetrag. Ohne Referentenentwurf wäre jede Zahl frei erfunden. ' +
-            'Die tatsächliche Belastung dürfte also niedriger ausfallen als hier gezeigt.',
+        'Die im Koalitionsausschuss am 01.07.2026 vereinbarte Einkommensteuerreform zum 01.01.2027. ' +
+            'Nach dem BMF-Schreiben vom 04.12.2026 liegt ein Regierungsentwurf zum Einkommensteuerreformgesetz 2027 ' +
+            'vor, die parlamentarischen Beratungen laufen. Die konkreten Beträge für Grundfreibetrag, Kinderfreibetrag, ' +
+            'Kindergeld und Arbeitnehmer-Pauschbetrag konnten aus keiner Primärquelle belegt werden; jede geschätzte ' +
+            'Zahl wäre frei erfunden. Die tatsächliche Belastung dürfte also niedriger ausfallen als hier gezeigt.',
         'Die ebenfalls angekündigte Anhebung des Reichensteuersatzes (45 % bereits ab 250.000 €) und ' +
             'die neue Stufe von 47 % ab 280.000 € zu versteuerndem Einkommen.',
     ],

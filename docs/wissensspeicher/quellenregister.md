@@ -103,7 +103,17 @@ der Betrag ist nicht belegt (`nichtModelliert`).
 Bundesanzeiger-Fundstelle nicht belegt.
 
 **PAP 2027:** am 10.12.2026 weder XML auf bmf-steuerrechner.de (404; Seite listet nur 2025 und 2026)
-noch BMF-Schreiben mit Prüftabelle veröffentlicht; BMF-Übergangsregelung vom 04.12.2026 (PAP 2026 gilt vorerst).
+noch Bekanntmachung der Programmablaufpläne 2027 veröffentlicht: Der jüngste Eintrag auf der
+[BMF-Seite zum Programmablaufplan](https://www.bundesfinanzministerium.de/Web/DE/Themen/Steuern/Steuerarten/Lohnsteuer/Programmablaufplan/programmablaufplan.html) ist das BMF-Schreiben vom 04.12.2026.
+
+**BMF-Schreiben vom 04.12.2026 (Primärquelle, PDF gelesen am 10.12.2026):**
+[Berechnung bzw. Ermittlung der Lohnsteuer ab Januar 2027](https://www.bundesfinanzministerium.de/Content/DE/Downloads/Steuern/Steuerarten/Lohnsteuer/Programmablaufplan/2026-12-04-berechnung-ermittlung-LSt-ab-Januar-2027.pdf?__blob=publicationFile&v=3),
+GZ IV C 5 - S 2361/00025/017/034. Arbeitgeber berechnen die Lohnsteuer bis zu einem noch zu
+bestimmenden Zeitpunkt nach Bekanntmachung der Programmablaufpläne 2027 nach den
+Programmablaufplänen 2026 vom 12.11.2025 (BStBl I S. 1948); danach in der Regel Korrektur nach
+§ 41c Abs. 1 Satz 1 Nr. 2 und Satz 2 EStG. Das Schreiben nennt zudem den Regierungsentwurf zum
+Einkommensteuerreformgesetz 2027 (Inkrafttreten zum 01.01.2027 vorgesehen, Beratungen laufen),
+aber keine Beträge. Im Code: `BMF_UEBERGANG_LSTABZUG_2027` in `lib/tax/parameter/rechtsstaende.ts`.
 
 ### Beitragssätze
 

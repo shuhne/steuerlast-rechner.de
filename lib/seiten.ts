@@ -1,5 +1,5 @@
 import type { Metadata, MetadataRoute } from 'next';
-import { PAP_META, SV_2026 } from './tax';
+import { PAP_META, SV_2026, SV_2027 } from './tax';
 import { MIDIJOB_BEISPIELE } from './themen/midijob';
 import { SEITE } from './seite';
 import { rechtsstandDatum } from './herkunft';
@@ -141,6 +141,21 @@ const STATISCHE_SEITEN: Seite[] = [
         eltern: '/',
         stand: '2026-12-10',
         changeFrequency: 'monthly',
+        priority: 0.8,
+        indexierbar: true,
+    },
+    {
+        pfad: '/2027',
+        titel: `Was ändert sich ${SV_2027.jahr}? Sozialabgaben und Lohnsteuer`,
+        seitentitel: `Was ändert sich ${SV_2027.jahr} bei Netto und Sozialabgaben?`,
+        beschreibung:
+            `Alle bekannten Werte für ${SV_2027.jahr} mit Vorjahr, Rechtsstatus und Quelle: Beitragsbemessungsgrenzen (Rente ${euro(SV_2027.bbgRvAv.wert, 0)}), ` +
+            `Mindestlohn, Zusatzbeitrag, Lohnsteuer-Programmablaufplan und Einkommensteuerreform – was feststeht und was nicht modelliert ist.`,
+        llms: 'Rechengrößen 2027 mit Rechtsstatus und Quelle; Stand von Programmablaufplan und Einkommensteuerreform',
+        thema: `Änderungen bei Sozialabgaben und Lohnsteuer ${SV_2027.jahr}`,
+        eltern: '/',
+        stand: '2026-12-10',
+        changeFrequency: 'weekly',
         priority: 0.8,
         indexierbar: true,
     },

@@ -143,6 +143,7 @@ Datei: `lib/tax/parameter/rechtsstaende.ts`
 ## Schritt 5 — Texte
 
 - [ ] `data/faq.ts` — Jahreszahlen und Beträge
+- [ ] Themenseiten `/teilzeit`, `/steuerklassen-paare`, `/midijob`, `/2027` (`lib/themen/`, `app/<seite>/page.tsx`): Werte kommen aus `SV_*` und `berechne()`. Nachführen: `RECHERCHESTAND` und `REFORMSTAND_STEUERKLASSE_V` in `lib/themen/`, Seiten-`stand` in `lib/seiten.ts`. `/2027` vergleicht `SV_2026` mit `SV_2027`: Jahre und Parameternamen dort auf das neue Jahr umstellen; ein neuer Rechtsstatus (z. B. `geltendes_recht` nach Verkündung) erscheint von selbst in der Tabelle
 - [ ] `app/page.tsx` — Fließtext
 - [ ] `README.md`
 

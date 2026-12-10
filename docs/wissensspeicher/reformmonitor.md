@@ -3,7 +3,7 @@
 Stand der steuer-, abgaben- und sozialpolitischen Vorhaben, die den Rechner
 betreffen.
 
-**Rechengrößen aktualisiert: 22.09.2026; übrige Reformstände: 27.07.2026**
+**Rechengrößen aktualisiert: 22.09.2026; PAP 2027 und Einkommensteuerreform 2027: 10.12.2026; übrige Reformstände: 27.07.2026**
 
 **Für Recherche-Agenten:** Prüfe zuerst, ob ein Vorhaben seinen Status
 gewechselt hat. Ein Referentenentwurf, der Gesetz geworden ist, muss von
@@ -82,10 +82,12 @@ Mindestlohn 14,60 €, Minijobgrenze 633 € (hergeleitet), Faktor F 0,6619 (her
 
 ### Programmablaufplan 2027
 
-Am 10.12.2026 **nicht veröffentlicht**. BMF-Schreiben vom 04.12.2026: Arbeitgeber rechnen ab
-Januar 2027 vorerst nach den PAP 2026 (Sekundärquellen: steuerschroeder.de, taxmaro.com);
-Umstellungszeitpunkt offen, hängt vom Einkommensteuerreformgesetz 2027 ab (noch im
-Gesetzgebungsverfahren). Erst mit der endgültigen XML einspielen (Runbook Schritt 1).
+Am 10.12.2026 **nicht bekannt gemacht**. Primärquelle: [BMF-Schreiben vom 04.12.2026](https://www.bundesfinanzministerium.de/Content/DE/Downloads/Steuern/Steuerarten/Lohnsteuer/Programmablaufplan/2026-12-04-berechnung-ermittlung-LSt-ab-Januar-2027.pdf?__blob=publicationFile&v=3)
+(GZ IV C 5 - S 2361/00025/017/034, auf der [BMF-Seite zum Programmablaufplan](https://www.bundesfinanzministerium.de/Web/DE/Themen/Steuern/Steuerarten/Lohnsteuer/Programmablaufplan/programmablaufplan.html) der jüngste
+Eintrag): Arbeitgeber rechnen ab Januar 2027 bis zu einem noch zu bestimmenden Zeitpunkt nach der
+Bekanntmachung der PAP 2027 nach den PAP 2026; danach in der Regel Korrektur nach § 41c EStG.
+Anlass ist das laufende Gesetzgebungsverfahren zum Einkommensteuerreformgesetz 2027. Erst mit der
+endgültigen XML einspielen (Runbook Schritt 1). Dargestellt auf der Themenseite `/2027`.
 
 ### GKV-Beitragssatzstabilisierungsgesetz
 
@@ -125,14 +127,14 @@ PKV-Zuschüsse mit unabhängig aus den Quellen hergeleiteten Sollbeträgen.
 
 | | |
 |---|---|
-| **Stand** | Politische Einigung im Koalitionsausschuss am 01.07.2026. **Kein Referentenentwurf** |
+| **Stand** | Politische Einigung im Koalitionsausschuss am 01.07.2026. Laut [BMF-Schreiben vom 04.12.2026](https://www.bundesfinanzministerium.de/Content/DE/Downloads/Steuern/Steuerarten/Lohnsteuer/Programmablaufplan/2026-12-04-berechnung-ermittlung-LSt-ab-Januar-2027.pdf?__blob=publicationFile&v=3) liegt ein **Regierungsentwurf** zum Einkommensteuerreformgesetz 2027 vor (Inkrafttreten 01.01.2027 vorgesehen, Beratungen laufen); **keine Beträge aus einer Primärquelle belegt** |
 | **Volumen** | rund 10 Mrd. € Entlastung pro Jahr |
 | **Geplant** | Anhebung von Grundfreibetrag, Kinderfreibetrag, Kindergeld und Arbeitnehmer-Pauschbetrag; Abflachung der zweiten Progressionszone mit Rechtsverschiebung des Spitzensteuersatz-Eckwerts |
 | **Gegenrichtung** | Reichensteuersatz 45 % bereits ab 250.000 € statt 277.826 €; neue Stufe 47 % ab 280.000 €; Minijob-Pauschsteuer von 2 % auf 5 % |
 | **Geplantes Inkrafttreten** | 01.01.2027 |
 
-**Warum nicht abgebildet:** Beschlossen sind Richtung und Volumen, nicht die
-Beträge. In Sekundärquellen kursieren Zahlen — etwa ein Grundfreibetrag von
+**Warum nicht abgebildet:** Belegt sind Richtung, Volumen und das laufende
+Verfahren (BMF-Schreiben), nicht die Beträge. In Sekundärquellen kursieren Zahlen — etwa ein Grundfreibetrag von
 12.900 € bis 2028 in zwei Stufen und ein Kinderfreibetrag von 5.123 €. Beide
 ließen sich nicht gegen eine Primärquelle absichern, und die zweite passt nicht
 zur heutigen Systematik von Kinderfreibetrag plus BEA-Freibetrag.
