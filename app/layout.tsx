@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { StructuredData } from "../components/StructuredData";
+import { Herkunft } from "../components/Herkunft";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { RechnerProvider } from "../components/rechner/useRechner";
@@ -32,7 +32,9 @@ export const metadata: Metadata = {
   alternates: {
     canonical: './',
   },
-  // Ohne og:url, damit Unterseiten nicht die Adresse der Startseite erben.
+  // Rückfall für Seiten ohne eigene Angaben. Jede Seite des Registers
+  // (lib/seiten.ts) setzt Titel, Beschreibung und og:url selbst - ohne og:url
+  // hier, damit nichts die Adresse der Startseite erbt.
   openGraph: {
     title: `Brutto-Netto-Rechner ${JAHR} – Was bleibt vom Brutto?`,
     description: 'Netto nach dem amtlichen Verfahren berechnen und die Abgabenlast der kommenden Jahre durchspielen. Kostenlos und anonym.',
@@ -64,9 +66,9 @@ export default function RootLayout({
       >
         {/* Maschinenlesbare Beschreibung der Rechenschnittstelle (RFC 8631). */}
         <link rel="service-desc" type="application/json" href="/openapi.json" />
-        <StructuredData />
         <WebMcpWerkzeug />
         <RechnerProvider>{children}</RechnerProvider>
+        <Herkunft />
       </body>
     </html>
   );

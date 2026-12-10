@@ -1,6 +1,8 @@
 import { PAP_META, RECHTSSTAENDE, RECHTSSTATUS_LABEL, runden, SV_2026 } from '../tax';
 import type { Parameter } from '../tax';
 import { SEITE, absolut } from '../seite';
+import { herkunftAbsatz } from '../herkunft';
+import { indexierbareSeiten } from '../seiten';
 import {
     BEISPIEL_URL,
     euro,
@@ -156,10 +158,12 @@ ${GRENZEN.map((g) => `- ${g}`).join('\n')}
 
 ## Seiten
 
-- [Rechner](${SEITE.url}): interaktiv mit Teilzeitanalyse, Grenzbelastung, Paarvergleich und Szenarien; rechnet vollständig im Browser
-- [Brutto-Netto-Tabelle ${jahr}](${absolut('/brutto-netto-tabelle')}): Netto für typische Gehälter nach Steuerklasse
-- [Häufige Fragen](${absolut('/faq')}): Methode, Sozialabgaben, Grenzabgabenquote, Teilzeit
+${indexierbareSeiten().map((s) => `- [${s.titel}](${absolut(s.pfad)}): ${s.llms ?? s.beschreibung}`).join('\n')}
 - [Quellcode](${SEITE.quellcode}): Rechenkern, Tests gegen die amtlichen Prüftabellen, Quellenregister
+
+## Herkunft und Prüfung
+
+${herkunftAbsatz()}
 
 ## Nutzung
 
