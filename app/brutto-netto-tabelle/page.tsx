@@ -5,6 +5,7 @@ import { Calculator, Table2 } from 'lucide-react';
 import { CalculatorLayout } from '../../components/CalculatorLayout';
 import { PAP_META, SV_2026 } from '../../lib/tax';
 import { metadatenFuer } from '../../lib/seiten';
+import { stufeFuerMonatsbrutto } from '../../lib/stufen';
 import { StructuredData } from '../../components/StructuredData';
 import {
     euro,
@@ -31,6 +32,14 @@ const JAHR = PAP_META.jahr;
 const KARTE = 'rounded-xl border border-slate-800 bg-slate-900 p-5 sm:p-6';
 
 export const metadata: Metadata = metadatenFuer('/brutto-netto-tabelle');
+
+/** Betrag der Zeile; verlinkt auf die Stufenseite, wenn es eine gibt. */
+function Bruttozelle({ brutto }: { brutto: number }) {
+    const stufe = stufeFuerMonatsbrutto(brutto);
+    return stufe
+        ? <Link href={stufe.pfad} className="underline decoration-indigo-400/40 hover:text-indigo-300">{euro(brutto, 0)}</Link>
+        : <>{euro(brutto, 0)}</>;
+}
 
 const KURZ_STUFEN = [2000, 3000, 4000, 5000];
 
@@ -121,7 +130,7 @@ export default function BruttoNettoTabelle() {
                     <tbody className="text-slate-300">
                         {zeilen.map(({ brutto, klassen }) => (
                             <tr key={brutto} id={`brutto-${brutto}`} className="border-b border-slate-800/60 last:border-0">
-                                <th scope="row" className="py-2 text-left font-medium text-white">{euro(brutto, 0)}</th>
+                                <th scope="row" className="py-2 text-left font-medium text-white"><Bruttozelle brutto={brutto} /></th>
                                 {klassen.map((r, i) => (
                                     <td key={TABELLEN_STEUERKLASSEN[i]} className="py-2">{euro(r.netto.monat, 0)}</td>
                                 ))}
@@ -154,7 +163,7 @@ export default function BruttoNettoTabelle() {
                             const e = klassen[0].ergebnis;
                             return (
                                 <tr key={brutto} className="border-b border-slate-800/60 last:border-0">
-                                    <th scope="row" className="py-2 text-left font-medium text-white">{euro(brutto, 0)}</th>
+                                    <th scope="row" className="py-2 text-left font-medium text-white"><Bruttozelle brutto={brutto} /></th>
                                     <td className="py-2">{euro(e.steuern.summe / 12, 0)}</td>
                                     <td className="py-2">{euro(e.sozialabgaben.summe / 12, 0)}</td>
                                     <td className="py-2 text-white">{euro(e.netto.monat, 0)}</td>
