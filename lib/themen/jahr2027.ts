@@ -155,7 +155,7 @@ export function jahr2027() {
     const reformText =
         `Zur Einkommensteuerreform ${jahr} nennt das BMF-Schreiben: Der Regierungsentwurf zum Einkommensteuerreformgesetz ${jahr} sieht ein Inkrafttreten zum 1. Januar ${jahr} vor, ` +
         `die parlamentarischen Beratungen laufen. Konkrete Beträge zu Grundfreibetrag, Kinderfreibetrag oder Tarif konnten aus einer Primärquelle nicht belegt werden. ` +
-        `Die Reform ist deshalb nicht modelliert (nichtModelliert), statt Zahlen zu schätzen. Die tatsächliche Belastung dürfte niedriger ausfallen als im ${jahr}-Szenario gezeigt.`;
+        `Die Reform ist deshalb bewusst nicht eingerechnet, statt Zahlen zu schätzen. Die tatsächliche Belastung dürfte niedriger ausfallen als im ${jahr}-Szenario gezeigt.`;
 
     const beispielText =
         `Für ${beispiele.map((b) => eur0(b.brutto)).join(', ')} brutto im Monat (Steuerklasse I, kinderlos) vergleicht die Tabelle die Sozialabgaben nach geltendem Recht ${PAP_META.jahr} ` +

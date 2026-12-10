@@ -149,7 +149,8 @@ describe('/steuerklassen-paare', () => {
     });
 
     it('nennt Faktorverfahren als nicht modelliert und den Reformstand mit Datum und Status', () => {
-        expect(p.faktorText).toContain('nichtModelliert');
+        expect(p.faktorText).toContain('nicht abgebildet');
+        expect(p.faktorText).not.toContain('nichtModelliert');
         expect(p.abschaffungText).toContain(REFORMSTAND_STEUERKLASSE_V.status);
         expect(p.abschaffungText).toContain('27.07.2026');
         expect(p.veranlagungText).toContain('nicht modelliert');
@@ -286,7 +287,8 @@ describe('/2027', () => {
         expect(j.papText).toContain('04.12.2026');
         expect(j.papText).toContain('nicht bekannt gemacht');
         expect(BMF_UEBERGANG_LSTABZUG_2027.url).toContain('bundesfinanzministerium.de');
-        expect(j.reformText).toContain('nicht modelliert');
+        expect(j.reformText).toContain('nicht eingerechnet');
+        expect(j.reformText).not.toContain('nichtModelliert');
         expect(j.reformText).not.toMatch(/\d+\.\d{3}\s*€/); // keine erfundenen Beträge
         expect(j.nichtModelliert).toEqual(RECHTSSTAND_2027.nichtModelliert);
     });
