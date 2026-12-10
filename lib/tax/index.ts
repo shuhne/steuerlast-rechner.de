@@ -47,3 +47,6 @@ export type { Rechtsstatus, Belastbarkeit, Parameter, Quelle } from './parameter
 export { PAP_META } from './lohnsteuer';
 export { maximalerPkvZuschuss, berechneSozialabgaben } from './sozialabgaben';
 export { euroRunden, runden } from './runden';
+
+export { SV_2027, SVBEZGRV_2027, PNOG_REGIERUNGSENTWURF } from './parameter/sozialversicherung';
+export { RECHTSSTAND_2027, BMF_UEBERGANG_LSTABZUG_2027 } from './parameter/rechtsstaende';

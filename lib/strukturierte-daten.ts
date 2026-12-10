@@ -5,6 +5,7 @@ import { brotkrumen, letzteAenderung, seite } from './seiten';
 import { STEUERKLASSE_ROEMISCH, TABELLEN_STEUERKLASSEN, TABELLEN_STUFEN_MONAT } from './schnittstelle/nettoabfrage';
 import { FAQ_ITEMS } from '../data/faq';
 import { antwortsatz, frage, stufeAusPfad, stufenDaten } from './stufen';
+import { themenFaq } from './themen';
 
 /**
  * Strukturierte Daten (JSON-LD) für jede Seite, an einer Stelle erzeugt.
@@ -117,17 +118,26 @@ function brotkrumenListe(pfad: string): Knoten {
     };
 }
 
-function faqSeite(pfad: string): Knoten {
+function faqKnoten(pfad: string, items: Array<{ question: string; answer: string }>): Knoten {
     return {
         '@type': 'FAQPage',
         '@id': `${absolut(pfad)}#fragen`,
         mainEntityOfPage: { '@id': seitenId(pfad) },
-        mainEntity: FAQ_ITEMS.map((item) => ({
+        mainEntity: items.map((item) => ({
             '@type': 'Question',
             name: item.question,
             acceptedAnswer: { '@type': 'Answer', text: item.answer },
         })),
     };
+}
+
+function faqSeite(pfad: string): Knoten {
+    return faqKnoten(pfad, FAQ_ITEMS);
+}
+
+/** FAQPage einer Themenseite: dieselben Fragen wie sichtbar, aus `lib/themen.ts`. */
+function themenFaqSeite(pfad: string): Knoten {
+    return faqKnoten(pfad, themenFaq(pfad));
 }
 
 function datensatz(pfad: string): Knoten {
@@ -191,6 +201,10 @@ function stufenFrage(pfad: string): Knoten {
 const ZUSATZ: Record<string, (pfad: string) => Knoten> = {
     '/faq': faqSeite,
     '/brutto-netto-tabelle': datensatz,
+    '/teilzeit': themenFaqSeite,
+    '/steuerklassen-paare': themenFaqSeite,
+    '/midijob': themenFaqSeite,
+    '/2027': themenFaqSeite,
 };
 
 /** JSON-LD-Dokument einer Seite des Registers. */

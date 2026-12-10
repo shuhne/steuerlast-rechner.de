@@ -1,0 +1,107 @@
+import React from 'react';
+import type { Metadata } from 'next';
+import { Layers } from 'lucide-react';
+import { KARTE, QuellenZeile, Tabelle, Themenseite } from '../../components/themen/Bausteine';
+import { StructuredData } from '../../components/StructuredData';
+import { PAP_QUELLE } from '../../lib/herkunft';
+import { euro, musterfall } from '../../lib/schnittstelle/nettoabfrage';
+import { metadatenFuer } from '../../lib/seiten';
+import { PAP_META, RECHTSSTATUS_LABEL, SV_2026 } from '../../lib/tax';
+import { midijob, MIDIJOB_BEISPIELE } from '../../lib/themen';
+
+/**
+ * Midijob: der Übergangsbereich der Sozialversicherung.
+ *
+ * Grenzen und Faktor F stehen in `SV_2026` (lib/tax/parameter) mit Rechtsstatus
+ * und Quelle; die Beispiele kommen aus `midijob()` und damit aus `berechne()`.
+ */
+
+const PFAD = '/midijob';
+const JAHR = PAP_META.jahr;
+
+export const metadata: Metadata = metadatenFuer(PFAD);
+
+export default function MidijobSeite() {
+    const m = midijob();
+    const muster = musterfall(MIDIJOB_BEISPIELE[0], 1);
+    const parameter = [
+        { name: 'Untere Grenze (Geringfügigkeitsgrenze)', wert: `${euro(m.g, 0)} im Monat`, p: SV_2026.geringfuegigkeitsgrenze },
+        { name: 'Obere Grenze des Übergangsbereichs', wert: `${euro(m.a, 0)} im Monat`, p: SV_2026.uebergangsbereichObergrenze },
+        { name: 'Faktor F', wert: m.fText, p: SV_2026.faktorF },
+    ];
+
+    const results = (
+        <>
+            <Tabelle
+                id="tabelle-midijob"
+                titel={`Midijob ${JAHR}: Abzüge und Netto im Monat`}
+                erlaeuterung="Steuerklasse I. Sozialabgaben des Arbeitnehmers im Übergangsbereich, verglichen mit normalen Beitragssätzen auf dasselbe Brutto."
+                kopf={['Brutto', 'Sozialabgaben Midijob', 'bei normalen Sätzen', 'Entlastung', 'Steuern', 'Netto']}
+                zeilen={m.zeilen.map((z) => ({
+                    schluessel: String(z.brutto),
+                    zellen: [euro(z.brutto, 0), euro(z.svMidijob), euro(z.svRegulaer), euro(z.entlastung), euro(z.steuern), euro(z.netto)],
+                }))}
+                fuss="Entlastung: Sozialabgaben bei normalen Sätzen minus Sozialabgaben im Übergangsbereich. Mit steigendem Brutto schmilzt sie ab und endet an der oberen Grenze."
+            />
+            <Tabelle
+                id="tabelle-parameter-midijob"
+                titel={`Grenzen und Faktor F ${JAHR}`}
+                kopf={['Größe', 'Wert', 'Rechtsstatus', 'Quelle']}
+                textSpalten={[2, 3]}
+                zeilen={parameter.map((x) => ({
+                    schluessel: x.name,
+                    zellen: [
+                        x.name,
+                        x.wert,
+                        `${RECHTSSTATUS_LABEL[x.p.rechtsstatus]} (${x.p.belastbarkeit})`,
+                        <QuellenZeile key="q" quelle={x.p.quelle} />,
+                    ],
+                }))}
+            />
+            <section className={`${KARTE} space-y-3`} aria-labelledby="annahmen-midijob">
+                <h2 id="annahmen-midijob" className="text-xl font-semibold text-white">Annahmen und Quellen</h2>
+                <p className="text-sm leading-relaxed text-slate-300">{`${muster.annahmen}. Keine Einmalzahlungen, keine Freibeträge. Rechtsstand: ${muster.rechtsstand.bezeichnung}.`}</p>
+                <p className="text-sm leading-relaxed text-slate-400">
+                    {'Lohnsteuer: '}
+                    <QuellenZeile quelle={{ ...PAP_QUELLE, fundstelle: `Version ${PAP_META.version}`, stand: PAP_META.stand.slice(0, 10) }} />
+                    {'.'}
+                </p>
+            </section>
+        </>
+    );
+
+    const inhalt = (
+        <>
+            <article className="space-y-4">
+                <h2 className="text-2xl font-bold text-white">So funktioniert der Übergangsbereich</h2>
+                <p className="leading-relaxed text-slate-400">{m.grenzenText}</p>
+                <p className="leading-relaxed text-slate-400">{m.faktorText}</p>
+                <p className="leading-relaxed text-slate-400">{m.rentenHinweis}</p>
+            </article>
+            <article className="space-y-4">
+                <h2 className="text-2xl font-bold text-white">Was hier nicht abgebildet ist</h2>
+                <p className="leading-relaxed text-slate-400">
+                    Bis zur unteren Grenze liegt ein Minijob vor: Der Arbeitgeber zahlt Pauschalbeiträge, und die Steuer läuft üblicherweise
+                    pauschal über den Arbeitgeber. Das rechnet dieser Rechner nicht über die Steuerklasse. Einmalzahlungen bei Mini- und
+                    Midijobs sind nicht modelliert. Der Übergangsbereich ist hier nur für gesetzlich Versicherte abgebildet. Keine Steuerberatung.
+                </p>
+            </article>
+        </>
+    );
+
+    return (
+        <>
+            <StructuredData pfad={PFAD} />
+            <Themenseite
+                pfad={PFAD}
+                kicker={`Midijob ${JAHR}`}
+                icon={<Layers className="h-5 w-5" aria-hidden="true" />}
+                h1={`Midijob ${JAHR}: Grenzen, Faktor F und Netto im Übergangsbereich`}
+                antwort={m.antwort}
+                results={results}
+                inhalt={inhalt}
+                faq={m.faq}
+            />
+        </>
+    );
+}

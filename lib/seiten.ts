@@ -1,5 +1,6 @@
 import type { Metadata, MetadataRoute } from 'next';
-import { PAP_META } from './tax';
+import { PAP_META, SV_2026, SV_2027 } from './tax';
+import { MIDIJOB_BEISPIELE } from './themen/midijob';
 import { SEITE } from './seite';
 import { rechtsstandDatum } from './herkunft';
 import { euro, TABELLEN_STUFEN_MONAT } from './schnittstelle/nettoabfrage';
@@ -107,6 +108,62 @@ const STATISCHE_SEITEN: Seite[] = [
         changeFrequency: 'yearly',
         priority: 0.1,
         indexierbar: false,
+    },
+    {
+        pfad: '/teilzeit',
+        titel: `Lohnt sich Teilzeit? Netto ${JAHR}`,
+        seitentitel: `Lohnt sich Teilzeit? Netto ${JAHR} im Vergleich zu Vollzeit`,
+        beschreibung: `Teilzeit bringt pro Stunde mehr Netto, in Summe aber weniger: gerechnete Beispiele für ${JAHR} mit Netto je Stunde und Grenzabgabenquote, nach dem amtlichen Verfahren des BMF.`,
+        llms: 'Netto bei Vollzeit, 80 % und 50 %, Netto je Stunde, Grenzabgabenquote',
+        thema: `Netto und Grenzabgabenquote bei Teilzeit ${JAHR}`,
+        eltern: '/',
+        stand: '2026-12-10',
+        changeFrequency: 'monthly',
+        priority: 0.8,
+        indexierbar: true,
+    },
+    {
+        pfad: '/steuerklassen-paare',
+        titel: `III/V oder IV/IV? Steuerklassen für Paare ${JAHR}`,
+        seitentitel: `III/V oder IV/IV? Steuerklassen für Paare ${JAHR}: gerechnete Beispiele`,
+        beschreibung: `Welche Steuerklassenkombination bringt Paaren ${JAHR} monatlich mehr Netto? Gerechnete Beispiele für III/V und IV/IV – und warum die Wahl nur den laufenden Abzug ändert, nicht die Jahressteuer.`,
+        llms: 'III/V gegen IV/IV mit gerechneten Beispielen; Faktorverfahren und Reformstand',
+        thema: `Steuerklassenkombinationen für Ehepaare ${JAHR}`,
+        eltern: '/',
+        stand: '2026-12-10',
+        changeFrequency: 'monthly',
+        priority: 0.8,
+        indexierbar: true,
+    },
+    {
+        pfad: '/midijob',
+        titel: `Midijob ${JAHR}: Übergangsbereich und Faktor F`,
+        seitentitel: `Midijob ${JAHR}: Grenzen, Faktor F und Netto im Übergangsbereich`,
+        beschreibung:
+            `Zwischen ${euro(SV_2026.geringfuegigkeitsgrenze.wert, 0)} und ${euro(SV_2026.uebergangsbereichObergrenze.wert, 0)} brutto im Monat zahlst du ${JAHR} reduzierte Sozialabgaben: ` +
+            `Grenzen, Faktor F und gerechnete Beispiele für ${MIDIJOB_BEISPIELE.map((b) => euro(b, 0)).join(', ')}.`,
+        llms: 'Grenzen und Faktor F des Übergangsbereichs, Netto und reduzierte Sozialabgaben an Beispielen',
+        thema: `Übergangsbereich (Midijob) ${JAHR}`,
+        eltern: '/',
+        stand: '2026-12-10',
+        changeFrequency: 'monthly',
+        priority: 0.8,
+        indexierbar: true,
+    },
+    {
+        pfad: '/2027',
+        titel: `Was ändert sich ${SV_2027.jahr}? Sozialabgaben und Lohnsteuer`,
+        seitentitel: `Was ändert sich ${SV_2027.jahr} bei Netto und Sozialabgaben?`,
+        beschreibung:
+            `Alle bekannten Werte für ${SV_2027.jahr} mit Vorjahr, Rechtsstatus und Quelle: Beitragsbemessungsgrenzen (Rente ${euro(SV_2027.bbgRvAv.wert, 0)}), ` +
+            `Mindestlohn, Zusatzbeitrag, Lohnsteuer-Programmablaufplan und Einkommensteuerreform – was feststeht und was nicht modelliert ist.`,
+        llms: 'Rechengrößen 2027 mit Rechtsstatus und Quelle; Stand von Programmablaufplan und Einkommensteuerreform',
+        thema: `Änderungen bei Sozialabgaben und Lohnsteuer ${SV_2027.jahr}`,
+        eltern: '/',
+        stand: '2026-12-10',
+        changeFrequency: 'weekly',
+        priority: 0.8,
+        indexierbar: true,
     },
 ];
 

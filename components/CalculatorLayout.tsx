@@ -5,6 +5,19 @@ import Link from 'next/link';
 import { useStickyWennPasst } from './rechner/useStickyWennPasst';
 import { ShieldCheck, Lock, Check, Github } from 'lucide-react';
 
+/**
+ * Themenseiten in der Fußzeile. Hier fest eingetragen statt aus dem Register
+ * gelesen, weil diese Komponente im Browser-Bundle des Rechners liegt und das
+ * Register Parameter und Prüftabellen mitzöge. `themen.test.ts` prüft, dass die
+ * Pfade zu `THEMEN_PFADE` und zum Register passen.
+ */
+export const FUSSZEILE_THEMEN = [
+    ['/teilzeit', 'Teilzeit'],
+    ['/steuerklassen-paare', 'Steuerklassen für Paare'],
+    ['/midijob', 'Midijob'],
+    ['/2027', 'Änderungen 2027'],
+] as const;
+
 interface CalculatorLayoutProps {
     sidebar: React.ReactNode;
     results: React.ReactNode;
@@ -154,9 +167,15 @@ export function CalculatorLayout({ sidebar, results, content, ueberschrift }: Ca
             </div>
             {/* Footer */}
             <footer className="mx-auto max-w-7xl mt-12 pt-8 border-t border-slate-800 flex flex-col md:flex-row justify-between items-center gap-6 text-slate-400 text-sm">
-                <div className="flex flex-col md:flex-row items-center gap-4 md:gap-8">
+                <div className="flex flex-col items-center gap-4 md:items-start">
                     <span>&copy; 2026 steuerlast-rechner.de</span>
-                    <nav className="flex flex-wrap justify-center gap-x-6 gap-y-2">
+                    <nav aria-label="Themen" className="flex flex-wrap justify-center gap-x-6 gap-y-2 md:justify-start">
+                        <span className="text-slate-500">Themen:</span>
+                        {FUSSZEILE_THEMEN.map(([pfad, text]) => (
+                            <Link key={pfad} href={pfad} className="hover:text-slate-300 transition-colors">{text}</Link>
+                        ))}
+                    </nav>
+                    <nav className="flex flex-wrap justify-center gap-x-6 gap-y-2 md:justify-start">
                         <Link href="/impressum" className="hover:text-slate-300 transition-colors">Impressum</Link>
                         <Link href="/faq" className="hover:text-slate-300 transition-colors">FAQ</Link>
                         <Link href="/brutto-netto-tabelle" className="hover:text-slate-300 transition-colors">Netto-Tabelle</Link>

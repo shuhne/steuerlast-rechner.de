@@ -228,6 +228,7 @@ export const SV_2027: SvParameter = {
     }),
     geringfuegigkeitsgrenze: belegt(633, MILOAV5_2027, 2027, {
         einheit: 'EUR/Monat',
+        rechtsstatus: 'verkuendet',
         belastbarkeit: 'hergeleitet',
         hinweis: 'Mindestlohn 14,60 × 130 / 3 = 632,67, aufgerundet auf 633 (§ 8 Abs. 1a SGB IV).',
     }),
@@ -236,7 +237,9 @@ export const SV_2027: SvParameter = {
         belastbarkeit: 'hergeleitet',
         hinweis: '28 % / 42,3 %: RV 18,6 + AV 2,6 + KV 14,6 + Zusatz 2,9 + PV 3,6 = 42,3 %; offizielle Bekanntgabe 2027 nicht geprüft.',
     }),
-    mindestlohn: belegt(14.6, MILOAV5_2027, 2027, { einheit: 'EUR/Stunde' }),
+    // Verordnet für 2027, tritt aber erst am 01.01.2027 in Kraft: verkuendet, nicht geltendes_recht
+    // (wie die Annahme im Rechtsstand 2027-entwurf).
+    mindestlohn: belegt(14.6, MILOAV5_2027, 2027, { einheit: 'EUR/Stunde', rechtsstatus: 'verkuendet' }),
 };
 
 /**
