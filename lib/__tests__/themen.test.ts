@@ -5,8 +5,12 @@ import { berechne, RECHTSSTATUS_LABEL, runden, SV_2026 } from '../tax';
 import { euro, musterfall } from '../schnittstelle/nettoabfrage';
 import { alleSeiten, brotkrumen, indexierbareSeiten, metadatenFuer } from '../seiten';
 import { seitenGraph } from '../strukturierte-daten';
-import { themenFaq, THEMEN_PFADE, teilzeit, TEILZEIT_BRUTTO_MONAT, TEILZEIT_WOCHENSTUNDEN } from '../themen';
+import {
+    themenFaq, THEMEN_PFADE, teilzeit, TEILZEIT_BRUTTO_MONAT, TEILZEIT_WOCHENSTUNDEN,
+    steuerklassenPaare, PAAR_BEISPIELE, REFORMSTAND_STEUERKLASSE_V,
+} from '../themen';
 import TeilzeitSeite from '../../app/teilzeit/page';
+import SteuerklassenPaareSeite from '../../app/steuerklassen-paare/page';
 
 /** Sichtbarer Text einer gerenderten Seite: Tags raus, HTML-Entities zurück, Leerraum normalisiert. */
 function sichtbarerText(element: React.ReactElement): string {
@@ -25,6 +29,8 @@ const norm = (s: string) => s.replace(/\s+/g, ' ');
 
 /** Wörter, die an einem fehlenden Leerzeichen zusammengeklebt sind: kleinbuchstabe + Großbuchstabe + kleinbuchstabe. */
 const ZUSAMMENGEKLEBT = /[a-zäöüß]{3}[A-ZÄÖÜ][a-zäöüß]{2}/g;
+/** Bewusst gleich geschriebene Kennung aus dem Parametermodell (AGENTS.md, Regel 3). */
+const ohneKennungen = (s: string) => s.replace(/nichtModelliert/g, 'nicht modelliert');
 
 function faqVonGraph(pfad: string) {
     const faq = seitenGraph(pfad)['@graph'].find((k) => k['@type'] === 'FAQPage') as
@@ -93,7 +99,54 @@ describe('/teilzeit', () => {
         expect(text).toContain(norm(t.antwort));
         expect(text).toContain('Stand:');
         for (const f of t.faq) expect(text).toContain(norm(f.answer));
-        expect(text.match(ZUSAMMENGEKLEBT) ?? []).toEqual([]);
+        expect(ohneKennungen(text).match(ZUSAMMENGEKLEBT) ?? []).toEqual([]);
         expect(RECHTSSTATUS_LABEL.geltendes_recht).toBeTruthy();
+    });
+});
+
+describe('/steuerklassen-paare', () => {
+    const p = steuerklassenPaare();
+    const [a, b] = PAAR_BEISPIELE[0];
+    const netto = (brutto: number, klasse: number) =>
+        berechne({ ...musterfall(brutto, 1).eingabe, steuerklasse: klasse }).netto.monat;
+
+    it('Antwort nennt das gemeinsame Netto je Kombination, unabhängig aus berechne() nachgerechnet', () => {
+        const jahrNetto = (brutto: number, klasse: number) =>
+            berechne({ ...musterfall(brutto, 1).eingabe, steuerklasse: klasse }).netto.jahr;
+        const gesamt = (ka: number, kb: number) => euro(runden((jahrNetto(a, ka) + jahrNetto(b, kb)) / 12, 2));
+        expect(p.antwort).toContain(`IV / IV ${gesamt(4, 4)}`);
+        expect(p.antwort).toContain(`III / V ${gesamt(3, 5)}`);
+        expect(p.antwort).toContain(`V / III ${gesamt(5, 3)}`);
+        // Die Netto-Monatswerte der Einzelpersonen stimmen mit berechne() auf den Cent überein (Jahr/12 gerundet).
+        const iv = p.beispiele[0].zeilen[0];
+        expect(iv.nettoA).toBeCloseTo(netto(a, 4), 1);
+    });
+
+    it('Die Aussage "nur laufender Abzug" trägt: Sozialabgaben sind in III und V gleich, nur die Steuer unterscheidet sich', () => {
+        const eingabe = musterfall(a, 1).eingabe;
+        const k3 = berechne({ ...eingabe, steuerklasse: 3 });
+        const k5 = berechne({ ...eingabe, steuerklasse: 5 });
+        expect(k3.sozialabgaben.summe).toBe(k5.sozialabgaben.summe);
+        expect(k3.steuern.summe).not.toBe(k5.steuern.summe);
+    });
+
+    it('nennt Faktorverfahren als nicht modelliert und den Reformstand mit Datum und Status', () => {
+        expect(p.faktorText).toContain('nichtModelliert');
+        expect(p.abschaffungText).toContain(REFORMSTAND_STEUERKLASSE_V.status);
+        expect(p.abschaffungText).toContain('27.07.2026');
+        expect(p.veranlagungText).toContain('nicht modelliert');
+    });
+
+    it('Register, Brotkrumen und FAQ-JSON-LD', () => pruefeRegisterUndFaq('/steuerklassen-paare'));
+
+    it('gerenderte Seite enthält Antwort und FAQ ohne zusammengeklebte Wörter; Tabellen mit Caption und Spaltenköpfen', () => {
+        const html = renderToStaticMarkup(React.createElement(SteuerklassenPaareSeite));
+        const text = sichtbarerText(React.createElement(SteuerklassenPaareSeite));
+        expect(text).toContain(norm(p.antwort));
+        for (const f of p.faq) expect(text).toContain(norm(f.answer));
+        expect(ohneKennungen(text).match(ZUSAMMENGEKLEBT) ?? []).toEqual([]);
+        expect((html.match(/<caption/g) ?? []).length).toBe(PAAR_BEISPIELE.length);
+        expect(html).toContain('scope="col"');
+        expect(html).toContain('scope="row"');
     });
 });

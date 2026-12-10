@@ -115,6 +115,19 @@ const STATISCHE_SEITEN: Seite[] = [
         priority: 0.8,
         indexierbar: true,
     },
+    {
+        pfad: '/steuerklassen-paare',
+        titel: `III/V oder IV/IV? Steuerklassen für Paare ${JAHR}`,
+        seitentitel: `III/V oder IV/IV? Steuerklassen für Paare ${JAHR}: gerechnete Beispiele`,
+        beschreibung: `Welche Steuerklassenkombination bringt Paaren ${JAHR} monatlich mehr Netto? Gerechnete Beispiele für III/V und IV/IV – und warum die Wahl nur den laufenden Abzug ändert, nicht die Jahressteuer.`,
+        llms: 'III/V gegen IV/IV mit gerechneten Beispielen; Faktorverfahren und Reformstand',
+        thema: `Steuerklassenkombinationen für Ehepaare ${JAHR}`,
+        eltern: '/',
+        stand: '2026-12-10',
+        changeFrequency: 'monthly',
+        priority: 0.8,
+        indexierbar: true,
+    },
 ];
 
 /**
