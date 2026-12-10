@@ -9,6 +9,7 @@ aktuell zu halten — ohne den ursprünglichen Kontext zu kennen.
 | [runbook-jahreswechsel.md](runbook-jahreswechsel.md) | Schritt für Schritt auf ein neues Jahr umstellen |
 | [reformmonitor.md](reformmonitor.md) | Stand der Reformvorhaben, getrennt nach Rechtsstatus |
 | [offene-punkte.md](offene-punkte.md) | Was bewusst nicht abgebildet ist und was noch fehlt |
+| [geo-messung.md](geo-messung.md) | Sichtbarkeit in Suche und KI-Antworten messen, ohne Tracking (IndexNow, Crawler-Logs, Zitat-Check, Search Console) |
 | [recherche-2026-07.md](recherche-2026-07.md) | Rechercheprotokoll der Überarbeitung im Juli 2026 |
 
 Übergeordnet: [`AGENTS.md`](../../AGENTS.md) im Wurzelverzeichnis,
