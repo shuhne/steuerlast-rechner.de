@@ -1,31 +1,18 @@
 import { MetadataRoute } from 'next';
-import { SEITE, absolut } from '../lib/seite';
+import { absolut } from '../lib/seite';
+import { indexierbareSeiten, letzteAenderung } from '../lib/seiten';
 
 /**
- * Wird beim Build statisch erzeugt; `lastModified` ist damit der Stand des
- * Deployments. Das Impressum fehlt absichtlich, es steht auf noindex.
+ * Wird beim Build statisch erzeugt. Seiten und Prioritäten stehen im Register
+ * `lib/seiten.ts`; `lastModified` ist das spätere Datum aus Seiten-Stand und
+ * Rechtsstand - nie das Build-Datum, das dem Crawler nichts über den Inhalt
+ * sagt. Das Impressum steht auf noindex und fehlt deshalb.
  */
 export default function sitemap(): MetadataRoute.Sitemap {
-    const stand = new Date();
-
-    return [
-        {
-            url: SEITE.url,
-            lastModified: stand,
-            changeFrequency: 'weekly',
-            priority: 1,
-        },
-        {
-            url: absolut('/brutto-netto-tabelle'),
-            lastModified: stand,
-            changeFrequency: 'monthly',
-            priority: 0.9,
-        },
-        {
-            url: absolut('/faq'),
-            lastModified: stand,
-            changeFrequency: 'monthly',
-            priority: 0.8,
-        },
-    ];
+    return indexierbareSeiten().map((s) => ({
+        url: absolut(s.pfad),
+        lastModified: letzteAenderung(s.pfad),
+        changeFrequency: s.changeFrequency,
+        priority: s.priority,
+    }));
 }
