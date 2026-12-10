@@ -1,5 +1,6 @@
 import type { Metadata, MetadataRoute } from 'next';
-import { PAP_META } from './tax';
+import { PAP_META, SV_2026 } from './tax';
+import { MIDIJOB_BEISPIELE } from './themen/midijob';
 import { SEITE } from './seite';
 import { rechtsstandDatum } from './herkunft';
 import { euro, TABELLEN_STUFEN_MONAT } from './schnittstelle/nettoabfrage';
@@ -122,6 +123,21 @@ const STATISCHE_SEITEN: Seite[] = [
         beschreibung: `Welche Steuerklassenkombination bringt Paaren ${JAHR} monatlich mehr Netto? Gerechnete Beispiele für III/V und IV/IV – und warum die Wahl nur den laufenden Abzug ändert, nicht die Jahressteuer.`,
         llms: 'III/V gegen IV/IV mit gerechneten Beispielen; Faktorverfahren und Reformstand',
         thema: `Steuerklassenkombinationen für Ehepaare ${JAHR}`,
+        eltern: '/',
+        stand: '2026-12-10',
+        changeFrequency: 'monthly',
+        priority: 0.8,
+        indexierbar: true,
+    },
+    {
+        pfad: '/midijob',
+        titel: `Midijob ${JAHR}: Übergangsbereich und Faktor F`,
+        seitentitel: `Midijob ${JAHR}: Grenzen, Faktor F und Netto im Übergangsbereich`,
+        beschreibung:
+            `Zwischen ${euro(SV_2026.geringfuegigkeitsgrenze.wert, 0)} und ${euro(SV_2026.uebergangsbereichObergrenze.wert, 0)} brutto im Monat zahlst du ${JAHR} reduzierte Sozialabgaben: ` +
+            `Grenzen, Faktor F und gerechnete Beispiele für ${MIDIJOB_BEISPIELE.map((b) => euro(b, 0)).join(', ')}.`,
+        llms: 'Grenzen und Faktor F des Übergangsbereichs, Netto und reduzierte Sozialabgaben an Beispielen',
+        thema: `Übergangsbereich (Midijob) ${JAHR}`,
         eltern: '/',
         stand: '2026-12-10',
         changeFrequency: 'monthly',

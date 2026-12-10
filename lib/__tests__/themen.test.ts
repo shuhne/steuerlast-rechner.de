@@ -8,9 +8,11 @@ import { seitenGraph } from '../strukturierte-daten';
 import {
     themenFaq, THEMEN_PFADE, teilzeit, TEILZEIT_BRUTTO_MONAT, TEILZEIT_WOCHENSTUNDEN,
     steuerklassenPaare, PAAR_BEISPIELE, REFORMSTAND_STEUERKLASSE_V,
+    midijob, MIDIJOB_BEISPIELE,
 } from '../themen';
 import TeilzeitSeite from '../../app/teilzeit/page';
 import SteuerklassenPaareSeite from '../../app/steuerklassen-paare/page';
+import MidijobSeite from '../../app/midijob/page';
 
 /** Sichtbarer Text einer gerenderten Seite: Tags raus, HTML-Entities zurück, Leerraum normalisiert. */
 function sichtbarerText(element: React.ReactElement): string {
@@ -148,5 +150,67 @@ describe('/steuerklassen-paare', () => {
         expect((html.match(/<caption/g) ?? []).length).toBe(PAAR_BEISPIELE.length);
         expect(html).toContain('scope="col"');
         expect(html).toContain('scope="row"');
+    });
+});
+
+describe('/midijob', () => {
+    const m = midijob();
+    const g = SV_2026.geringfuegigkeitsgrenze.wert;
+    const a = SV_2026.uebergangsbereichObergrenze.wert;
+    const f = SV_2026.faktorF.wert;
+
+    /** Normale Arbeitnehmersätze aus den Parametern, unabhängig vom Rechenkern: Hälfte von RV, AV, KV + Zusatz, PV plus Zuschlag für Kinderlose. */
+    const regulaerSatz =
+        SV_2026.rvSatz.wert / 2 +
+        SV_2026.avSatz.wert / 2 +
+        (SV_2026.kvAllgemein.wert + SV_2026.kvZusatzDurchschnitt.wert) / 2 +
+        SV_2026.pvSatz.wert / 2 +
+        SV_2026.pvZuschlagKinderlose.wert;
+
+    it('Grenzen und Faktor F in der Antwort stammen aus den Parametern', () => {
+        expect(m.antwort).toContain(euro(g, 0));
+        expect(m.antwort).toContain(euro(a, 0));
+        expect(m.antwort).toContain(f.toLocaleString('de-DE', { minimumFractionDigits: 4 }));
+        expect(m.grenzenText).toContain(euro(g, 0));
+    });
+
+    it('Beispiele liegen im Übergangsbereich, Abzüge stimmen mit berechne() und der normalen Beitragslast überein', () => {
+        for (const brutto of MIDIJOB_BEISPIELE) {
+            expect(brutto).toBeGreaterThan(g);
+            expect(brutto).toBeLessThanOrEqual(a);
+            const r = berechne(musterfall(brutto, 1).eingabe);
+            const z = m.zeilen.find((x) => x.brutto === brutto)!;
+            expect(r.sozialabgaben.art).toBe('uebergangsbereich');
+            expect(z.svMidijob).toBeCloseTo(r.sozialabgaben.summe / 12, 1);
+            expect(z.netto).toBe(r.netto.monat);
+            expect(z.svRegulaer).toBeCloseTo(brutto * regulaerSatz, 1);
+            expect(z.svMidijob).toBeLessThan(z.svRegulaer);
+        }
+        const mitte = m.zeilen[1];
+        expect(m.antwort).toContain(euro(mitte.svMidijob));
+        expect(m.antwort).toContain(euro(mitte.svRegulaer));
+        expect(m.antwort).toContain(euro(mitte.netto));
+    });
+
+    it('Faktor F stimmt mit seiner Herleitung 28 % / Gesamtbeitragssatz überein', () => {
+        const gesamt =
+            SV_2026.rvSatz.wert + SV_2026.avSatz.wert + SV_2026.kvAllgemein.wert + SV_2026.kvZusatzDurchschnitt.wert + SV_2026.pvSatz.wert;
+        expect(f).toBeCloseTo(0.28 / gesamt, 3);
+    });
+
+    it('Rentenhinweis kommt aus dem Rechenkern', () => {
+        expect(m.rentenHinweis).toContain('Rentenanwartschaft');
+    });
+
+    it('Register, Brotkrumen und FAQ-JSON-LD', () => pruefeRegisterUndFaq('/midijob'));
+
+    it('gerenderte Seite enthält Antwort und FAQ ohne zusammengeklebte Wörter', () => {
+        const text = sichtbarerText(React.createElement(MidijobSeite));
+        expect(text).toContain(norm(m.antwort));
+        for (const x of m.faq) expect(text).toContain(norm(x.answer));
+        expect(ohneKennungen(text).match(ZUSAMMENGEKLEBT) ?? []).toEqual([]);
+        // Rechtsstatus und Quelle der Parameter werden angezeigt.
+        expect(text).toContain(RECHTSSTATUS_LABEL[SV_2026.faktorF.rechtsstatus]);
+        expect(text).toContain(SV_2026.faktorF.quelle.titel);
     });
 });

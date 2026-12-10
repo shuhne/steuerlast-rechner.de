@@ -184,6 +184,7 @@ const ZUSATZ: Record<string, (pfad: string) => Knoten> = {
     '/brutto-netto-tabelle': datensatz,
     '/teilzeit': themenFaqSeite,
     '/steuerklassen-paare': themenFaqSeite,
+    '/midijob': themenFaqSeite,
 };
 
 /** JSON-LD-Dokument einer Seite des Registers. */
