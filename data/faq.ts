@@ -77,8 +77,11 @@ export const FAQ_ITEMS: FAQItem[] = [
             'Einkommensteuerreform zum 1. Januar 2027 verständigt: rund 10 Milliarden Euro ' +
             'Entlastung durch höheren Grundfreibetrag, höheren Kinderfreibetrag, höheres Kindergeld, ' +
             'höheren Arbeitnehmer-Pauschbetrag und eine Abflachung der zweiten Progressionszone. ' +
-            'Beschlossen sind bisher aber nur Richtung und Volumen, nicht die konkreten Beträge. ' +
-            'Ohne Referentenentwurf wäre jede Zahl frei erfunden. Die 2027er Szenarien zeigen ' +
+            'Inzwischen liegt ein Regierungsentwurf vor; laut BMF-Schreiben vom 4. Dezember 2026 ' +
+            'laufen die parlamentarischen Beratungen, beschlossen ist er nicht. Den ' +
+            'Programmablaufplan 2027 hat das BMF noch nicht bekannt gemacht, Arbeitgeber rechnen ' +
+            'vorerst nach dem Plan 2026. Jede Lohnsteuerzahl für 2027 wäre deshalb geschätzt. ' +
+            'Details auf der Seite „Was ändert sich 2027?“. Die 2027er Szenarien zeigen ' +
             'deshalb nur die Sozialabgaben — die tatsächliche Steuerbelastung dürfte niedriger ' +
             'ausfallen als dort dargestellt.',
         category: 'future',

@@ -139,11 +139,11 @@ export function jahr2027() {
     const o = SV_2026;
     const etikettRechengroessen = statusEtikett(p.bbgRvAv.rechtsstatus, p.bbgRvAv.quelle);
     const antwort =
-        `Für ${jahr} gilt: Die Beitragsbemessungsgrenze der Rentenversicherung ${veraenderung(p.bbgRvAv, o.bbgRvAv, 'jahr')}, ` +
+        `Stand ${datumDeutsch(RECHERCHESTAND)} für ${jahr}: Die Beitragsbemessungsgrenze der Rentenversicherung ${veraenderung(p.bbgRvAv, o.bbgRvAv, 'jahr')}, ` +
         `die der Krankenversicherung ${veraenderung(p.bbgKv, o.bbgKv, 'jahr')}. ` +
         `Der Mindestlohn ${veraenderung(p.mindestlohn, o.mindestlohn, 'stunde')}, ` +
         `der durchschnittliche Zusatzbeitrag ${veraenderung(p.kvZusatzDurchschnitt, o.kvZusatzDurchschnitt, 'prozent')}. ` +
-        `Rechtsstatus der Rechengrößen am ${datumDeutsch(RECHERCHESTAND)}: ${etikettRechengroessen}. ` +
+        `Rechtsstatus der Rechengrößen: ${etikettRechengroessen}. ` +
         `Die Lohnsteuer rechnet bis zur Bekanntmachung der Programmablaufpläne ${jahr} weiter nach dem Plan ${PAP_META.jahr}.`;
 
     const papText =
