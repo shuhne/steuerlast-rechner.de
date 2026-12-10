@@ -22,7 +22,7 @@ export function Herkunft() {
                     Programmablaufplan {h.jahr} des BMF
                 </a>{' '}
                 (Version {h.pap.version}, Stand {datumDeutsch(h.pap.stand)}), vor jeder Veröffentlichung
-                automatisch gegen {h.pruefwerte.toLocaleString('de-DE')} Werte der amtlichen Prüftabelle
+                automatisch gegen {`${h.pruefwerte.toLocaleString('de-DE')} Werte der amtlichen Prüftabelle`}{' '}
                 geprüft, Toleranz 0&nbsp;€. Sozialversicherung nach den Rechengrößen {h.jahr}
                 {h.sv.url ? (
                     <>
