@@ -234,7 +234,7 @@ describe('Rechner', () => {
         const heute = berechne(basis({ bruttoJahr: 60000 }));
         const morgen = berechne(basis({ bruttoJahr: 60000, szenarioId: '2027-entwurf' }));
         expect(morgen.sozialabgaben.summe).toBeGreaterThan(heute.sozialabgaben.summe);
-        expect(morgen.rechtsstand.rechtsstatus).toBe('referentenentwurf');
+        expect(morgen.rechtsstand.rechtsstatus).toBe('regierungsentwurf');
         expect(heute.rechtsstand.rechtsstatus).toBe('geltendes_recht');
     });
 

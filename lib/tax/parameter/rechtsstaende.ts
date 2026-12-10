@@ -1,5 +1,5 @@
 import { Parameter, Quelle, Rechtsstatus } from './typen';
-import { SV_2026, SV_2027_ENTWURF, SVBEZGRV_2027_ENTWURF, PNOG_ENTWURF, SvParameter } from './sozialversicherung';
+import { SV_2026, SV_2027_ENTWURF, SVBEZGRV_2027, PNOG_ENTWURF, PNOG_REGIERUNGSENTWURF, SvParameter } from './sozialversicherung';
 import type { SvSaetze } from '../sozialabgaben';
 
 /**
@@ -135,20 +135,21 @@ export const RECHTSSTAND_2027: Rechtsstand = {
     bezeichnung: '2027 nach heutiger Beschluss- und Entwurfslage',
     kurz: '2027',
     jahr: 2027,
-    rechtsstatus: 'referentenentwurf',
+    rechtsstatus: 'regierungsentwurf',
     beschreibung:
-        'Was sich 2027 nach dem heutigen Stand der Gesetzgebung abzeichnet. Die Beitragssätze ' +
-        'stammen aus amtlichen Vorausberechnungen und einem Referentenentwurf, die ' +
-        'Rechengrößen aus dem BMAS-Referentenentwurf vom 21.09.2026. Die Pflegegrenze folgt dem PNOG-Entwurf.',
+        'Was sich 2027 nach dem Stand vom 10.12.2026 abzeichnet. Die Rechengrößen stammen aus der ' +
+        'Sozialversicherungsrechengrößen-Verordnung 2027 (Bundesrat hat am 20.11.2026 zugestimmt, BGBl.-Verkündung nicht belegt), ' +
+        'der Zusatzbeitrag aus der BMG-Festlegung vom 30.10.2026. Der Pflegezuschlag für Kinderlose folgt dem ' +
+        'Regierungsentwurf zum PNOG, das noch nicht beschlossen ist.',
     sv: SV_2027_ENTWURF,
     svUeberschreibungen: {
-        // RV bleibt 2027 in der mittleren und oberen Variante bei 18,6 %.
         rvSatz: 0.186,
         avSatz: 0.026,
-        // Mitte der prognostizierten Spanne 3,3-3,7 %.
-        kvZusatz: 0.035,
+        // Amtlich festgelegter durchschnittlicher Zusatzbeitrag 2027 (BMG, 30.10.2026).
+        kvZusatz: 0.029,
         pvSatz: 0.036,
-        pvZuschlagKinderlose: 0.007,
+        // Regierungsentwurf PNOG (Kabinett 30.09.2026); geltendes Recht wäre 0,6 Punkte.
+        pvZuschlagKinderlose: 0.009,
     },
     annahmen: [
         {
@@ -157,24 +158,30 @@ export const RECHTSSTAND_2027: Rechtsstand = {
             quelle: RVB_2025,
         },
         {
-            text: 'Zuschlag für Kinderlose in der Pflegeversicherung steigt von 0,6 auf 0,7 Punkte.',
-            rechtsstatus: 'referentenentwurf',
-            quelle: PNOG_ENTWURF,
+            text: 'Zuschlag für Kinderlose in der Pflegeversicherung steigt von 0,6 auf 0,9 Punkte (Regierungsentwurf PNOG, nicht beschlossen).',
+            rechtsstatus: 'regierungsentwurf',
+            quelle: PNOG_REGIERUNGSENTWURF,
         },
         {
-            text: 'Durchschnittlicher Zusatzbeitrag zur Krankenversicherung bei 3,5 % (Mitte der Prognosespanne 3,3–3,7 %).',
-            rechtsstatus: 'eigene_annahme',
-            quelle: GKV_LUECKE_2027,
+            text: 'Durchschnittlicher Zusatzbeitrag zur Krankenversicherung 2,9 % (BMG-Festlegung vom 30.10.2026).',
+            rechtsstatus: 'geltendes_recht',
+            quelle: {
+                herausgeber: 'Bundesministerium für Gesundheit',
+                titel: 'Durchschnittlicher Zusatzbeitragssatz 2027',
+                fundstelle: 'Pressemitteilung 30.10.2026; § 242a SGB V',
+                url: 'https://www.bundesgesundheitsministerium.de/presse/pressemitteilungen/zusatzbeitragssatz-gkv-2027-festgelegt',
+                stand: '2026-10-30',
+            },
         },
         {
-            text: `BMAS-Entwurf vom 21.09.2026: Beitragsbemessungsgrenze Rente/Arbeitslosigkeit ${SV_2027_ENTWURF.bbgRvAv.wert.toLocaleString('de-DE')} €/Jahr, Krankenversicherung ${SV_2027_ENTWURF.bbgKv.wert.toLocaleString('de-DE')} €/Jahr; allgemeine Versicherungspflichtgrenze ${SV_2027_ENTWURF.jaeg.wert.toLocaleString('de-DE')} €/Jahr. Die zusätzliche Krankenversicherungs-Anhebung ist bereits enthalten.`,
-            rechtsstatus: 'referentenentwurf',
-            quelle: SVBEZGRV_2027_ENTWURF,
+            text: `Sozialversicherungsrechengrößen-Verordnung 2027 (Bundesrat 20.11.2026): Beitragsbemessungsgrenze Rente/Arbeitslosigkeit ${SV_2027_ENTWURF.bbgRvAv.wert.toLocaleString('de-DE')} €/Jahr, Krankenversicherung ${SV_2027_ENTWURF.bbgKv.wert.toLocaleString('de-DE')} €/Jahr; allgemeine Versicherungspflichtgrenze ${SV_2027_ENTWURF.jaeg.wert.toLocaleString('de-DE')} €/Jahr. Die zusätzliche Krankenversicherungs-Anhebung ist bereits enthalten.`,
+            rechtsstatus: 'regierungsentwurf',
+            quelle: SVBEZGRV_2027,
         },
         {
-            text: `Pflegeversicherung: eigene Beitragsbemessungsgrenze auf Höhe der allgemeinen Versicherungspflichtgrenze (${SV_2027_ENTWURF.bbgPv.wert.toLocaleString('de-DE')} €/Jahr), gemäß PNOG-Entwurf.`,
-            rechtsstatus: 'referentenentwurf',
-            quelle: PNOG_ENTWURF,
+            text: `Pflegeversicherung: Beitragsbemessungsgrenze ${SV_2027_ENTWURF.bbgPv.wert.toLocaleString('de-DE')} €/Jahr nach § 6 Abs. 7 SGB V (hergeleitet, Rechtslage ohne PNOG).`,
+            rechtsstatus: 'regierungsentwurf',
+            quelle: SVBEZGRV_2027,
         },
         {
             text: 'Mindestlohn steigt zum 01.01.2027 auf 14,60 €.',
@@ -187,6 +194,8 @@ export const RECHTSSTAND_2027: Rechtsstand = {
         },
     ],
     nichtModelliert: [
+        'Die im PNOG-Regierungsentwurf vorgesehene Anhebung der Pflege-Beitragsbemessungsgrenze (um 300 € monatlich, ' +
+            'angelehnt an die GKV): der Betrag ist nicht belegt, angesetzt wird die Rechtslage ohne PNOG.',
         'Die Lohnsteuer wird weiterhin mit dem amtlichen Programmablaufplan 2026 berechnet. ' +
             'Die neuen Beitragsbemessungsgrenzen und Pflegebeiträge sind deshalb in der steuerlichen ' +
             'Vorsorgepauschale noch nicht berücksichtigt; das Netto ist eine Modellrechnung.',

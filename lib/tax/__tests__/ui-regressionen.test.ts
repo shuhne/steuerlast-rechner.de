@@ -21,7 +21,8 @@ describe('Regressionen aus der Browserprüfung', () => {
         const eingabe = { ...basis, szenarioId: '2027-entwurf', kvZusatzProzent: 4.5 };
         // 60.000 × (14,6 + 4,5) / 2 % = 5.730.
         expect(berechne({ ...eingabe, eigenerZusatzbeitrag: true }).sozialabgaben.kv).toBe(5730);
-        expect(berechne(eingabe).sozialabgaben.kv).toBe(5430);
+        // Szenario-Zusatzbeitrag 2,9 % (BMG 30.10.2026): 60.000 × (14,6 + 2,9) / 2 % = 5.250.
+        expect(berechne(eingabe).sozialabgaben.kv).toBe(5250);
         expect(berechne({ ...eingabe, eigenerZusatzbeitrag: true }).steuern.lohnsteuer).toBeLessThan(berechne(eingabe).steuern.lohnsteuer);
     });
     it('berechnet Dezemberbonus mit der freien Jahres-BBG (§ 23a Abs. 3 SGB IV)', () => {

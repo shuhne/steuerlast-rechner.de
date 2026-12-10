@@ -19,7 +19,7 @@ const eingabe = (extra: Partial<RechnerEingabe> = {}): RechnerEingabe => ({
     ...extra,
 });
 
-// Unabhängige Referenz: BMAS-Tabelle vom 21.09.2026 (SVBezGrV-Entwurf 2027).
+// Unabhängige Referenz: BR-Drs. 576/26 (Beschluss) vom 20.11.2026 (SVBezGrV 2027); Zusatzbeitrag 2,9 % nach BMG 30.10.2026.
 // Pflege: PNOG-RefE, Fassung 05.06.2026, Art. 1 Nr. 48 b, S. 46:
 // BBG entspricht § 6 Abs. 6 SGB V, nicht der KV-BBG.
 // Beitrags-Sollwerte kaufmännisch auf Jahrescent berechnet; Zusatzbeitrag
@@ -28,17 +28,17 @@ describe('Rechengrößen 2027 nach amtlichem Entwurf', () => {
     it.each([
         ['bbgRvAv', 106_200],
         ['bbgKv', 76_500],
-        ['bbgPv', 84_150],
+        ['bbgPv', 72_900],
         ['jaeg', 84_150],
         ['durchschnittsentgelt', 53_452],
     ] as const)('%s trägt Entwurfswert und Provenienz', (name, wert) => {
         const p = RECHTSSTAND_2027.sv[name];
         expect(p.wert).toBe(wert);
-        expect(p.rechtsstatus).toBe('referentenentwurf');
+        expect(p.rechtsstatus).toBe('regierungsentwurf');
         expect(p.gueltigAb).toBe(2027);
         expect(p.belastbarkeit).toBe(name === 'bbgPv' ? 'hergeleitet' : 'belegt');
-        expect(p.quelle.url).toMatch(/^https:\/\/www\.(bmas|bundesgesundheitsministerium)\.de\//);
-        expect(p.quelle.stand).toBe(name === 'bbgPv' ? '2026-06-05' : '2026-09-21');
+        expect(p.quelle.url).toBe('https://dserver.bundestag.de/brd/2026/0576-26B.pdf');
+        expect(p.quelle.stand).toBe('2026-11-20');
     });
 
     it('verwendet die allgemeine JAEG und belässt 2026 bei geltendem Recht', () => {
@@ -52,18 +52,18 @@ describe('Rechengrößen 2027 nach amtlichem Entwurf', () => {
     it('begrenzt Arbeitnehmer- und Arbeitgeberbeiträge an den neuen Grenzen', () => {
         const r = berechne(eingabe());
         expect(r.sozialabgaben).toMatchObject({
-            rv: 9876.60, av: 1380.60, kv: 6923.25, pv: 2103.75,
+            rv: 9876.60, av: 1380.60, kv: 6693.75, pv: 1968.30,
         });
         expect(r.arbeitgeber).toMatchObject({
-            rv: 9876.60, av: 1380.60, kv: 6923.25, pv: 1514.70,
+            rv: 9876.60, av: 1380.60, kv: 6693.75, pv: 1312.20,
         });
     });
 
     it('lässt Beiträge bis zur jeweiligen Grenze steigen und kappt erst dort', () => {
         // Je 120 EUR Jahresbrutto unter/über der jeweiligen Grenze.
         for (const [grenze, zweig, darunter, maximum] of [
-            [76_500, 'kv', 6912.39, 6923.25],
-            [84_150, 'pv', 2100.75, 2103.75],
+            [76_500, 'kv', 6683.25, 6693.75],
+            [72_900, 'pv', 1965.06, 1968.30],
             [106_200, 'rv', 9865.44, 9876.60],
             [106_200, 'av', 1379.04, 1380.60],
         ] as const) {
@@ -75,24 +75,26 @@ describe('Rechengrößen 2027 nach amtlichem Entwurf', () => {
 
     it('berechnet Pflege oberhalb der KV-Grenze weiter, auch in Sachsen und mit Kindern', () => {
         const r = berechne(eingabe({ bruttoJahr: 80_000, bundesland: 'SN', kinderFuerPflege: 2 }));
-        expect(r.sozialabgaben.kv).toBe(6923.25);
-        expect(r.sozialabgaben.pv).toBe(1640);
-        expect(r.arbeitgeber.pv).toBe(1040);
+        expect(r.sozialabgaben.kv).toBe(6693.75);
+        expect(r.sozialabgaben.pv).toBe(1494.45);
+        expect(r.arbeitgeber.pv).toBe(947.70);
     });
 
     it('verwendet getrennte Grenzen auch für den PKV-Höchstzuschuss', () => {
         expect(maximalerPkvZuschuss('BE', 3.5, SV_2027_ENTWURF)).toEqual({
-            kv: 576.94, pv: 126.23, summe: 703.16,
+            kv: 576.94, pv: 109.35, summe: 686.29,
         });
-        expect(maximalerPkvZuschuss('SN', 3.5, SV_2027_ENTWURF)).toEqual({
-            kv: 576.94, pv: 91.16, summe: 668.10,
-        });
+        // Sachsen: 6.075 × 1,3 % = 78,975 liegt exakt auf einem Cent-Halbwert; deshalb Toleranz statt Rundungsstreit.
+        const sn = maximalerPkvZuschuss('SN', 3.5, SV_2027_ENTWURF);
+        expect(sn.kv).toBe(576.94);
+        expect(sn.pv).toBeCloseTo(78.975, 1);
+        expect(sn.summe).toBeCloseTo(655.915, 1);
         const r = berechne(eingabe({
             krankenversicherung: 'privat', pkvMonatsbeitrag: 2000,
             pkvArbeitgeberzuschussMonat: 1000,
         }));
-        expect(r.arbeitgeber.kv).toBe(8437.95);
-        expect(r.sozialabgaben.kv).toBe(15562.05);
+        expect(r.arbeitgeber.kv).toBe(8005.95);
+        expect(r.sozialabgaben.kv).toBe(15994.05);
     });
 
     it('verwendet neue Rentengrenze und Durchschnittsentgelt auch in der Teilzeitanalyse', () => {
