@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { Calculator } from 'lucide-react';
 import { CalculatorLayout } from '../CalculatorLayout';
 import { datumDeutsch } from '../../lib/herkunft';
-import { letzteAenderung, seite } from '../../lib/seiten';
+import { alleSeiten, letzteAenderung, seite } from '../../lib/seiten';
 import { THEMEN_PFADE } from '../../lib/themen';
 import type { FaqEintrag } from '../../lib/themen';
 import type { Quelle } from '../../lib/tax';
@@ -96,11 +96,9 @@ interface ThemenseiteProps {
 /** Rahmen einer Themenseite: H1 und Antwort zuerst, dann Rechnungen, Erläuterung, FAQ, Verweise. */
 export function Themenseite({ pfad, kicker, icon, h1, antwort, results, inhalt, faq }: ThemenseiteProps) {
     const stand = letzteAenderung(pfad);
-    const weitere = [
-        ...THEMEN_PFADE.filter((p) => p !== pfad),
-        '/brutto-netto-tabelle',
-        '/faq',
-    ];
+    // Nur Seiten, die das Register kennt: eine Themenseite, die (noch) fehlt, darf nicht den Build brechen.
+    const vorhanden = new Set(alleSeiten().map((s) => s.pfad));
+    const weitere = [...THEMEN_PFADE.filter((p) => p !== pfad), '/brutto-netto-tabelle', '/faq'].filter((p) => vorhanden.has(p));
 
     const sidebar = (
         <section className={`${KARTE} h-full space-y-5`}>

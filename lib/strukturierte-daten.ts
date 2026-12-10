@@ -182,6 +182,7 @@ function datensatz(pfad: string): Knoten {
 const ZUSATZ: Record<string, (pfad: string) => Knoten> = {
     '/faq': faqSeite,
     '/brutto-netto-tabelle': datensatz,
+    '/teilzeit': themenFaqSeite,
 };
 
 /** JSON-LD-Dokument einer Seite des Registers. */

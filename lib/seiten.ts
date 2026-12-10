@@ -102,6 +102,19 @@ const STATISCHE_SEITEN: Seite[] = [
         priority: 0.1,
         indexierbar: false,
     },
+    {
+        pfad: '/teilzeit',
+        titel: `Lohnt sich Teilzeit? Netto ${JAHR}`,
+        seitentitel: `Lohnt sich Teilzeit? Netto ${JAHR} im Vergleich zu Vollzeit`,
+        beschreibung: `Teilzeit bringt pro Stunde mehr Netto, in Summe aber weniger: gerechnete Beispiele für ${JAHR} mit Netto je Stunde und Grenzabgabenquote, nach dem amtlichen Verfahren des BMF.`,
+        llms: 'Netto bei Vollzeit, 80 % und 50 %, Netto je Stunde, Grenzabgabenquote',
+        thema: `Netto und Grenzabgabenquote bei Teilzeit ${JAHR}`,
+        eltern: '/',
+        stand: '2026-12-10',
+        changeFrequency: 'monthly',
+        priority: 0.8,
+        indexierbar: true,
+    },
 ];
 
 /**
