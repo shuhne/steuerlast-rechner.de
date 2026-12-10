@@ -44,7 +44,9 @@ export function steuerklassenPaare() {
 
     const [erstes, zweites] = beispiele;
     const alleVarianten = (bsp: (typeof beispiele)[number]) =>
-        bsp.zeilen.map((z) => `${z.bezeichnung} ${euro(z.nettoGesamt)}`).join(', ');
+        bsp.zeilen
+            .map((z) => `${euro(z.nettoGesamt)} bei ${z.bezeichnung}`)
+            .reduce((text, teil, i, alle) => (i === 0 ? teil : `${text}${i === alle.length - 1 ? ' und ' : ', '}${teil}`), '');
     const hoechstes = (bsp: (typeof beispiele)[number]) =>
         bsp.beste.bezeichnung === 'IV / IV'
             ? 'IV / IV liefert das höchste gemeinsame Netto im laufenden Abzug'

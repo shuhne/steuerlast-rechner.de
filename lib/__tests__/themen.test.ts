@@ -132,9 +132,9 @@ describe('/steuerklassen-paare', () => {
         const jahrNetto = (brutto: number, klasse: number) =>
             berechne({ ...musterfall(brutto, 1).eingabe, steuerklasse: klasse }).netto.jahr;
         const gesamt = (ka: number, kb: number) => euro(runden((jahrNetto(a, ka) + jahrNetto(b, kb)) / 12, 2));
-        expect(p.antwort).toContain(`IV / IV ${gesamt(4, 4)}`);
-        expect(p.antwort).toContain(`III / V ${gesamt(3, 5)}`);
-        expect(p.antwort).toContain(`V / III ${gesamt(5, 3)}`);
+        expect(p.antwort).toContain(`${gesamt(4, 4)} bei IV / IV`);
+        expect(p.antwort).toContain(`${gesamt(3, 5)} bei III / V`);
+        expect(p.antwort).toContain(`${gesamt(5, 3)} bei V / III`);
         // Die Netto-Monatswerte der Einzelpersonen stimmen mit berechne() auf den Cent überein (Jahr/12 gerundet).
         const iv = p.beispiele[0].zeilen[0];
         expect(iv.nettoA).toBeCloseTo(netto(a, 4), 1);
