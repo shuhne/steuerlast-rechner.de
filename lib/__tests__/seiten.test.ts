@@ -82,10 +82,11 @@ describe('Strukturierte Daten', () => {
         });
     }
 
-    it('Tabelle trägt zusätzlich ein Dataset ohne erfundene Lizenz, FAQ eine FAQPage', () => {
+    it('Tabelle trägt zusätzlich ein Dataset, dessen license auf die Nutzungserklärung zeigt, FAQ eine FAQPage', () => {
         const ds = knoten('/brutto-netto-tabelle', 'Dataset');
         expect(ds).toHaveLength(1);
-        expect(ds[0]).not.toHaveProperty('license');
+        // Pflichtfeld für Google: eine URL auf die Bedingungen, keine erfundene SPDX-/CC-Lizenz.
+        expect(ds[0].license).toBe(absolut('/impressum#nutzung'));
         expect(ds[0].usageInfo).toBe(absolut('/llms.txt#nutzung'));
         expect(knoten('/faq', 'FAQPage')).toHaveLength(1);
         expect(knoten('/', 'FAQPage')).toHaveLength(0);

@@ -205,8 +205,10 @@ Rechengrößen-Quelle und den Stand; derselbe Absatz steht in llms.txt. JSON-LD 
 `lib/strukturierte-daten.ts` je Seite als ein Graph: WebSite, Betreiber als `Person`
 (natürliche Person laut Impressum, keine Organisation), WebApplication (genau einmal),
 WebPage, BreadcrumbList auf Unterseiten, FAQPage auf /faq, Dataset auf der Tabelle.
-Das Dataset hat bewusst keine `license` (keine LICENSE-Datei im Repository), sondern
-`usageInfo` auf den Abschnitt „Nutzung“ von llms.txt. Die Startseite ist ein
+Das Dataset setzt `license` auf die Nutzungserklärung im Impressum (`/impressum#nutzung`:
+Tabellen mit Quellenangabe und Link zitierbar) - bewusst keine SPDX-/Creative-Commons-
+Lizenz, die niemand erklärt hat; die Search Console meldet sonst „Feld license fehlt“.
+`usageInfo` zeigt zusätzlich auf den Abschnitt „Nutzung“ von llms.txt. Die Startseite ist ein
 Server-Rahmen (`app/page.tsx`) um den Client-Inhalt `components/rechner/Startseite.tsx`.
 
 **Mehrdeutige Zahlen werden abgelehnt.** `bruttoJahr=60.000` wurde in der

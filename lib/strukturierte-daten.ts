@@ -173,8 +173,12 @@ function datensatz(pfad: string): Knoten {
             { '@type': 'DataDownload', encodingFormat: 'text/html', contentUrl: absolut(pfad) },
             { '@type': 'DataDownload', encodingFormat: 'text/plain', contentUrl: absolut('/llms.txt') },
         ],
-        // Es gibt bewusst keine `license`: im Repository liegt keine LICENSE-Datei.
-        // Die Nutzungserklärung steht im Abschnitt „Nutzung“ von llms.txt.
+        // `license` verweist auf die Nutzungserklärung der Seite (Impressum, „Urheberrecht und
+        // Nutzung“: Tabellen dürfen mit Quellenangabe und Link zitiert werden). Das ist eine
+        // URL auf ein Dokument, das die Bedingungen nennt - schema.org erlaubt das ausdrücklich.
+        // Bewusst kein SPDX-/Creative-Commons-Link: eine solche Lizenz hat niemand erklärt,
+        // und im Repository liegt keine LICENSE-Datei für die Daten.
+        license: absolut('/impressum#nutzung'),
         usageInfo: absolut('/llms.txt#nutzung'),
     };
 }
