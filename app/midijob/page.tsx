@@ -2,36 +2,55 @@ import React from 'react';
 import type { Metadata } from 'next';
 import { Layers } from 'lucide-react';
 import { KARTE, QuellenZeile, Tabelle, Themenseite } from '../../components/themen/Bausteine';
+import { Balkendiagramm } from '../../components/themen/Nettobalken';
+import { ANTEIL_FARBEN } from '../../components/themen/Bildmarke';
+import { midijobVerlauf } from '../../lib/themen/diagramme';
+import { beispielLink } from '../../lib/themen/rechner-links';
 import { StructuredData } from '../../components/StructuredData';
 import { PAP_QUELLE } from '../../lib/herkunft';
 import { euro, musterfall } from '../../lib/schnittstelle/nettoabfrage';
 import { metadatenFuer } from '../../lib/seiten';
-import { PAP_META, RECHTSSTATUS_LABEL, SV_2026 } from '../../lib/tax';
+import { PAP_META, RECHTSSTATUS_LABEL, SV_GELTEND, RECHTSSTAND_GELTEND } from '../../lib/tax';
 import { midijob, MIDIJOB_BEISPIELE } from '../../lib/themen';
 
 /**
  * Midijob: der Übergangsbereich der Sozialversicherung.
  *
- * Grenzen und Faktor F stehen in `SV_2026` (lib/tax/parameter) mit Rechtsstatus
+ * Grenzen und Faktor F stehen in `SV_GELTEND` (lib/tax/parameter) mit Rechtsstatus
  * und Quelle; die Beispiele kommen aus `midijob()` und damit aus `berechne()`.
  */
 
 const PFAD = '/midijob';
-const JAHR = PAP_META.jahr;
+const JAHR = RECHTSSTAND_GELTEND.jahr;
 
 export const metadata: Metadata = metadatenFuer(PFAD);
 
 export default function MidijobSeite() {
     const m = midijob();
+    const verlauf = midijobVerlauf();
     const muster = musterfall(MIDIJOB_BEISPIELE[0], 1);
     const parameter = [
-        { name: 'Untere Grenze (Geringfügigkeitsgrenze)', wert: `${euro(m.g, 0)} im Monat`, p: SV_2026.geringfuegigkeitsgrenze },
-        { name: 'Obere Grenze des Übergangsbereichs', wert: `${euro(m.a, 0)} im Monat`, p: SV_2026.uebergangsbereichObergrenze },
-        { name: 'Faktor F', wert: m.fText, p: SV_2026.faktorF },
+        { name: 'Untere Grenze (Geringfügigkeitsgrenze)', wert: `${euro(m.g, 0)} im Monat`, p: SV_GELTEND.geringfuegigkeitsgrenze },
+        { name: 'Obere Grenze des Übergangsbereichs', wert: `${euro(m.a, 0)} im Monat`, p: SV_GELTEND.uebergangsbereichObergrenze },
+        { name: 'Faktor F', wert: m.fText, p: SV_GELTEND.faktorF },
     ];
 
     const results = (
         <>
+            <Balkendiagramm
+                id="diagramm-midijob"
+                titel="Sozialabgaben im Übergangsbereich"
+                kernaussage="Dein Anteil im Monat steigt von der unteren zur oberen Grenze an und erreicht dort die normalen Beitragssätze."
+                maximum={Math.max(...verlauf.map((v) => v.regulaer))}
+                zeilen={verlauf.map((v) => ({
+                    titel: `${euro(v.brutto, 0)} brutto`,
+                    balken: [
+                        { name: 'Midijob', wert: v.midijob, text: euro(v.midijob), farbe: ANTEIL_FARBEN.sozial },
+                        { name: 'bei normalen Sätzen', wert: v.regulaer, text: euro(v.regulaer), farbe: ANTEIL_FARBEN.steuern },
+                    ],
+                }))}
+                quelle={`eigene Berechnung, Parameter ${JAHR}, Steuerklasse I.`}
+            />
             <Tabelle
                 id="tabelle-midijob"
                 titel={`Midijob ${JAHR}: Abzüge und Netto im Monat`}
@@ -98,6 +117,7 @@ export default function MidijobSeite() {
                 icon={<Layers className="h-5 w-5" aria-hidden="true" />}
                 h1={`Midijob ${JAHR}: Grenzen, Faktor F und Netto im Übergangsbereich`}
                 antwort={m.antwort}
+                rechnerHref={beispielLink(musterfall(MIDIJOB_BEISPIELE[1], 1).eingabe, MIDIJOB_BEISPIELE[1], 'monat')}
                 results={results}
                 inhalt={inhalt}
                 faq={m.faq}

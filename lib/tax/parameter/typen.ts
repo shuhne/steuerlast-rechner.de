@@ -22,6 +22,8 @@ export type Rechtsstatus =
     | 'geltendes_recht'
     /** Beschlossen und verkuendet, tritt aber erst spaeter in Kraft. */
     | 'verkuendet'
+    /** Vom Gesetzgeber beschlossen (Bundestag/Bundesrat), Verkündung nicht belegt. */
+    | 'beschlossen'
     /** Regierungsentwurf, im parlamentarischen Verfahren. */
     | 'regierungsentwurf'
     /** Referentenentwurf eines Ministeriums, noch nicht im Kabinett. */
@@ -36,6 +38,7 @@ export type Rechtsstatus =
 export const RECHTSSTATUS_LABEL: Record<Rechtsstatus, string> = {
     geltendes_recht: 'Geltendes Recht',
     verkuendet: 'Verkündet, tritt später in Kraft',
+    beschlossen: 'Beschlossen, noch nicht verkündet',
     regierungsentwurf: 'Regierungsentwurf',
     referentenentwurf: 'Referentenentwurf',
     politische_ankuendigung: 'Politische Ankündigung',

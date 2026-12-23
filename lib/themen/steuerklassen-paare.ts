@@ -65,7 +65,7 @@ export function steuerklassenPaare() {
 
     const faktorText =
         'Das Faktorverfahren (IV / IV mit Faktor) verteilt die Last verursachungsgerecht auf beide Partner. ' +
-        'Es ist in diesem Rechner nicht abgebildet; die Beispiele hier gelten nur für die Klassenkombinationen IV / IV und III / V.';
+        'Die Ermittlung des Faktors ist nicht abgebildet; das Finanzamt nennt ihn auf Antrag, und im Rechner kannst du ihn in Steuerklasse IV eintragen. Die Beispiele hier rechnen ohne Faktor und gelten nur für die Klassenkombinationen IV / IV und III / V.';
 
     const abschaffungText =
         `Eine Abschaffung der Steuerklassen III und V ist nach dem Reformmonitor dieses Projekts (Stand ${datumDeutsch(REFORMSTAND_STEUERKLASSE_V.stand)}) ` +

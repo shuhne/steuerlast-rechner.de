@@ -9,7 +9,40 @@
 @media (max-width: 1023px) {
     body { padding-bottom: calc(6rem + env(safe-area-inset-bottom)); }
 }
+/* Native Bedienelemente und Scrollleisten passend zum dunklen Grund. */
+:root { color-scheme: dark; }
 html { scroll-padding-top: 1rem; }
 @media (prefers-reduced-motion: no-preference) {
     html { scroll-behavior: smooth; }
+}
+
+/*
+ * Druck: weißes Papier, dunkle Schrift, nur Ergebnis und Belege.
+ * Hooks: `druck-aus` blendet im Druck aus, `druck-nur` erscheint nur dort.
+ * Inline gesetzte Hintergrundfarben sind Balken und Legendenpunkte und bleiben.
+ */
+.druck-nur { display: none; }
+@media print {
+    :root { color-scheme: light; }
+    /* Höhere Spezifität als die Sternregel darunter, sonst bliebe der Seitengrund transparent. */
+    html:root, html:root body { background: #fff !important; padding-bottom: 0 !important; }
+    *:not([style*="background-color"]), *::before, *::after {
+        color: #111827 !important;
+        background-color: transparent !important;
+        background-image: none !important;
+        border-color: #9ca3af !important;
+        box-shadow: none !important;
+        transition: none !important;
+    }
+    * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    svg text, svg tspan { fill: #111827 !important; }
+    /* Knöpfe mit Überschrift sind aufklappbare Kartenköpfe und bleiben. */
+    nav, footer, form, input, select, textarea, .fixed, .druck-aus,
+    button:not(:has(h2, h3)) { display: none !important; }
+    .druck-nur { display: revert !important; }
+    aside { position: static !important; }
+    .overflow-x-auto, .overflow-hidden { overflow: visible !important; }
+    details::details-content { content-visibility: visible; }
+    section, article, figure, li, tr, [class*="rounded-xl"] { break-inside: avoid; }
+    h1, h2, h3 { break-after: avoid; }
 }

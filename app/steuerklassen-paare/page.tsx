@@ -2,12 +2,15 @@ import React from 'react';
 import type { Metadata } from 'next';
 import { Users } from 'lucide-react';
 import { KARTE, QuellenZeile, Tabelle, Themenseite } from '../../components/themen/Bausteine';
+import { Balkendiagramm } from '../../components/themen/Nettobalken';
+import { ANTEIL_FARBEN } from '../../components/themen/Bildmarke';
 import { StructuredData } from '../../components/StructuredData';
 import { PAP_QUELLE } from '../../lib/herkunft';
 import { euro, musterfall } from '../../lib/schnittstelle/nettoabfrage';
 import { metadatenFuer } from '../../lib/seiten';
-import { PAP_META } from '../../lib/tax';
+import { PAP_META, RECHTSSTAND_GELTEND } from '../../lib/tax';
 import { PAAR_BEISPIELE, steuerklassenPaare } from '../../lib/themen';
+import { beispielLink } from '../../lib/themen/rechner-links';
 
 /**
  * Steuerklassenkombinationen für Paare: III/V gegen IV/IV.
@@ -17,7 +20,7 @@ import { PAAR_BEISPIELE, steuerklassenPaare } from '../../lib/themen';
  */
 
 const PFAD = '/steuerklassen-paare';
-const JAHR = PAP_META.jahr;
+const JAHR = RECHTSSTAND_GELTEND.jahr;
 
 export const metadata: Metadata = metadatenFuer(PFAD);
 
@@ -27,6 +30,17 @@ export default function SteuerklassenPaareSeite() {
 
     const results = (
         <>
+            <Balkendiagramm
+                id="diagramm-paare"
+                titel="Gemeinsames Netto je Kombination"
+                kernaussage="Netto beider Personen zusammen im Monat. Der Unterschied betrifft nur den laufenden Abzug, nicht die Jahressteuer."
+                maximum={Math.max(...p.beispiele.flatMap((b) => b.zeilen.map((z) => z.nettoGesamt)))}
+                zeilen={p.beispiele.map((b) => ({
+                    titel: `${euro(b.a, 0)} und ${euro(b.b, 0)} brutto`,
+                    balken: b.zeilen.map((z) => ({ name: z.bezeichnung, wert: z.nettoGesamt, text: euro(z.nettoGesamt), farbe: ANTEIL_FARBEN.netto })),
+                }))}
+                quelle={`eigene Berechnung nach dem Programmablaufplan ${PAP_META.jahr}, Annahmen siehe unten.`}
+            />
             {p.beispiele.map((b, i) => (
                 <Tabelle
                     key={`${b.a}-${b.b}`}
@@ -83,6 +97,7 @@ export default function SteuerklassenPaareSeite() {
                 icon={<Users className="h-5 w-5" aria-hidden="true" />}
                 h1={`III/V oder IV/IV? Was Paare ${JAHR} netto bekommen`}
                 antwort={p.antwort}
+                rechnerHref={beispielLink(muster.eingabe, PAAR_BEISPIELE[0][0], 'monat', { steuerklasse: 4, partnerBrutto: PAAR_BEISPIELE[0][1] })}
                 results={results}
                 inhalt={inhalt}
                 faq={p.faq}

@@ -1,4 +1,4 @@
-import { PAP_META, runden, SV_2026 } from '../tax';
+import { RECHTSSTAND_GELTEND, runden, SV_GELTEND } from '../tax';
 import { euro, musterfall } from '../schnittstelle/nettoabfrage';
 import { eur0 } from './gemeinsam';
 import type { FaqEintrag } from './gemeinsam';
@@ -10,9 +10,9 @@ import type { FaqEintrag } from './gemeinsam';
 export const MIDIJOB_BEISPIELE = [700, 1200, 1800] as const;
 
 export function midijob() {
-    const g = SV_2026.geringfuegigkeitsgrenze.wert;
-    const a = SV_2026.uebergangsbereichObergrenze.wert;
-    const f = SV_2026.faktorF.wert;
+    const g = SV_GELTEND.geringfuegigkeitsgrenze.wert;
+    const a = SV_GELTEND.uebergangsbereichObergrenze.wert;
+    const f = SV_GELTEND.faktorF.wert;
     const fText = f.toLocaleString('de-DE', { minimumFractionDigits: 4 });
 
     const zeilen = MIDIJOB_BEISPIELE.map((brutto) => {
@@ -44,15 +44,15 @@ export function midijob() {
 
     const faktorText =
         `Der Faktor F gehört zur Formel, nach der aus dem Bruttoentgelt die beitragspflichtige Einnahme im Übergangsbereich berechnet wird (§ 20 Abs. 2a SGB IV). ` +
-        `Er beträgt ${SV_2026.faktorF.wert.toLocaleString('de-DE', { minimumFractionDigits: 4 })}. ${SV_2026.faktorF.hinweis ?? ''}`.trim();
+        `Er beträgt ${SV_GELTEND.faktorF.wert.toLocaleString('de-DE', { minimumFractionDigits: 4 })}. ${SV_GELTEND.faktorF.hinweis ?? ''}`.trim();
 
     const grenzenText =
         `Die untere Grenze (Geringfügigkeitsgrenze) liegt bei ${eur0(g)} im Monat, die obere bei ${eur0(a)} im Monat. ` +
-        `${SV_2026.geringfuegigkeitsgrenze.hinweis ?? ''} Oberhalb von ${eur0(a)} gelten die normalen Sozialabgaben.`.trim();
+        `${SV_GELTEND.geringfuegigkeitsgrenze.hinweis ?? ''} Oberhalb von ${eur0(a)} gelten die normalen Sozialabgaben.`.trim();
 
     const faq: FaqEintrag[] = [
         {
-            question: `Wo liegen die Grenzen des Übergangsbereichs ${PAP_META.jahr}?`,
+            question: `Wo liegen die Grenzen des Übergangsbereichs ${RECHTSSTAND_GELTEND.jahr}?`,
             answer: grenzenText,
         },
         { question: 'Was ist der Faktor F beim Midijob?', answer: faktorText },

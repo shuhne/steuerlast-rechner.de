@@ -4,6 +4,8 @@ import React, { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
 import { useStickyWennPasst } from './rechner/useStickyWennPasst';
 import { ShieldCheck, Lock, Check, Github } from 'lucide-react';
+import { Bildmarke } from './themen/Bildmarke';
+import { PAP_META } from '../lib/tax/lohnsteuer';
 
 /**
  * Themenseiten in der Fußzeile. Hier fest eingetragen statt aus dem Register
@@ -81,7 +83,10 @@ export function CalculatorLayout({ sidebar, results, content, ueberschrift }: Ca
                 <header className="mb-6 flex flex-wrap items-start justify-between gap-4 border-b border-slate-800/60 pb-5 sm:mb-8 sm:pb-6">
                     <div className="min-w-0 space-y-2">
                         <p className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
-                            <Link href="/" className="hover:text-indigo-400 transition-colors">steuerlast-rechner.de</Link>
+                            <Link href="/" className="inline-flex items-center gap-2 hover:text-indigo-400 transition-colors">
+                                <Bildmarke className="h-2.5 w-7 shrink-0" />
+                                steuerlast-rechner.de
+                            </Link>
                         </p>
                         {ueberschrift ? (
                             <h1 className="text-sm leading-relaxed text-slate-400">{ueberschrift}</h1>
@@ -93,7 +98,7 @@ export function CalculatorLayout({ sidebar, results, content, ueberschrift }: Ca
                     </div>
 
                     {/* Privacy Button & Overlay */}
-                    <div className="relative shrink-0">
+                    <div className="druck-aus relative shrink-0">
                         <button
                             ref={privacyButtonRef}
                             aria-expanded={isPrivacyOpen}
@@ -164,13 +169,17 @@ export function CalculatorLayout({ sidebar, results, content, ueberschrift }: Ca
                         {content}
                     </div>
                 )}
+                {/* Die Fußzeile fällt im Druck weg; Stand und Hinweis müssen aufs Papier. */}
+                <p className="druck-nur mt-6 text-xs">
+                    {`steuerlast-rechner.de. Lohnsteuer nach dem Programmablaufplan ${PAP_META.jahr}, Version ${PAP_META.version}. Keine Steuerberatung.`}
+                </p>
             </div>
             {/* Footer */}
             <footer className="mx-auto max-w-7xl mt-12 pt-8 border-t border-slate-800 flex flex-col md:flex-row justify-between items-center gap-6 text-slate-400 text-sm">
                 <div className="flex flex-col items-center gap-4 md:items-start">
                     <span>&copy; 2026 steuerlast-rechner.de</span>
                     <nav aria-label="Themen" className="flex flex-wrap justify-center gap-x-6 gap-y-2 md:justify-start">
-                        <span className="text-slate-500">Themen:</span>
+                        <span className="text-slate-400">Themen:</span>
                         {FUSSZEILE_THEMEN.map(([pfad, text]) => (
                             <Link key={pfad} href={pfad} className="hover:text-slate-300 transition-colors">{text}</Link>
                         ))}

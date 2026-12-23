@@ -1,5 +1,5 @@
 import { euroRunden } from './runden';
-import { SV_2026, SvParameter, werte } from './parameter/sozialversicherung';
+import { SV_GELTEND, SvParameter, werte } from './parameter/sozialversicherung';
 
 /**
  * Sozialversicherungsbeitraege
@@ -18,6 +18,12 @@ import { SV_2026, SvParameter, werte } from './parameter/sozialversicherung';
  */
 
 export type Beschaeftigungsart = 'regulaer' | 'uebergangsbereich' | 'minijob';
+
+/**
+ * Wer trägt Beiträge in einem Zweig: beide, nur der Arbeitgeber
+ * (versicherungsfrei nach Regelaltersgrenze) oder niemand.
+ */
+export type BeitragsTragung = 'voll' | 'nurArbeitgeber' | 'keine';
 
 export interface SvSaetze {
     rvSatz: number;
@@ -49,6 +55,12 @@ export interface SvEingabe {
     ueberschreibungen?: Partial<Omit<SvSaetze, 'kvZusatz'>> & { kvZusatz?: number };
     /** Bei Minijob: Befreiung von der Rentenversicherungspflicht (Regelfall). */
     minijobRvBefreiung?: boolean;
+    /** Rentenversicherung; Standard 'voll'. */
+    rv?: BeitragsTragung;
+    /** Arbeitslosenversicherung; Standard 'voll'. */
+    av?: BeitragsTragung;
+    /** Ermäßigter KV-Satz ohne Krankengeldanspruch (§ 243 SGB V). */
+    kvErmaessigt?: boolean;
     parameter?: SvParameter;
 }
 
@@ -95,14 +107,18 @@ export function pflegesatzArbeitnehmer(
 }
 
 export function berechneSozialabgaben(e: SvEingabe): SvErgebnis {
-    const p = e.parameter ?? SV_2026;
+    const p = e.parameter ?? SV_GELTEND;
+    const rvTragung = e.rv ?? 'voll';
+    const avTragung = e.av ?? 'voll';
+    const anteil = (t: BeitragsTragung, seite: 'an' | 'ag') =>
+        t === 'voll' || (t === 'nurArbeitgeber' && seite === 'ag') ? 1 : 0;
     const basis = werte(p);
     const o = e.ueberschreibungen ?? {};
 
     const s: SvSaetze = {
         rvSatz: o.rvSatz ?? basis.rvSatz,
         avSatz: o.avSatz ?? basis.avSatz,
-        kvAllgemein: o.kvAllgemein ?? basis.kvAllgemein,
+        kvAllgemein: e.kvErmaessigt ? basis.kvErmaessigt : (o.kvAllgemein ?? basis.kvAllgemein),
         kvZusatz: o.kvZusatz ?? e.kvZusatzProzent / 100,
         pvSatz: o.pvSatz ?? basis.pvSatz,
         pvZuschlagKinderlose: o.pvZuschlagKinderlose ?? basis.pvZuschlagKinderlose,
@@ -137,20 +153,29 @@ export function berechneSozialabgaben(e: SvEingabe): SvErgebnis {
     // ---------------------------------------------------------------- Minijob
     if (bruttoMonat > 0 && bruttoMonat <= G) {
         const rvBefreit = e.minijobRvBefreiung ?? true;
-        // Arbeitgeberpauschalen: 15 % RV, 13 % KV (nur bei gesetzlich Versicherten)
-        const agRv = e.bruttoJahr * 0.15;
-        const agKv = privat ? 0 : e.bruttoJahr * 0.13;
-        const anRv = rvBefreit ? 0 : e.bruttoJahr * (s.rvSatz - 0.15);
+        // Arbeitgeberpauschalen (§ 172 Abs. 3 SGB VI, § 249b SGB V; KV nur bei gesetzlich Versicherten).
+        const agRvSatz = basis.minijobRvPauschaleAg;
+        const agRv = e.bruttoJahr * agRvSatz;
+        const agKv = privat ? 0 : e.bruttoJahr * basis.minijobKvPauschaleAg;
+        const eigenSatz = rvBefreit || rvTragung !== 'voll' ? 0 : s.rvSatz - agRvSatz;
+        const anRv = e.bruttoJahr * eigenSatz;
+        const prozent = (w: number) => (w * 100).toLocaleString('de-DE', { maximumFractionDigits: 1 });
 
         hinweise.push(
             `Geringfügige Beschäftigung: Das Monatsbrutto liegt bei oder unter der ` +
-                `Geringfügigkeitsgrenze von ${G} €. Der Arbeitgeber zahlt Pauschalbeiträge; ` +
+                `Geringfügigkeitsgrenze von ${G} €. Der Arbeitgeber zahlt Pauschalbeiträge ` +
+                `(Rente ${prozent(agRvSatz)} %` + (privat ? '' : `, Krankenversicherung ${prozent(basis.minijobKvPauschaleAg)} %`) + `); ` +
                 `die Lohnsteuer wird üblicherweise pauschal mit 2 % vom Arbeitgeber übernommen ` +
                 `und nicht über die Steuerklasse abgerechnet. Die Steuerberechnung dieses ` +
                 `Rechners bildet den individuellen Lohnsteuerabzug ab und passt hier nicht.`
         );
-        if (!rvBefreit) {
-            hinweise.push('Keine Befreiung von der Rentenversicherungspflicht: Eigenanteil 3,6 %.');
+        if (rvTragung === 'voll') {
+            hinweise.push(
+                rvBefreit
+                    ? `Angesetzt ist die Befreiung von der Rentenversicherungspflicht: kein Eigenanteil, ` +
+                          `dafür nur anteilige Entgeltpunkte aus dem Arbeitgeberbeitrag (§ 76b SGB VI).`
+                    : `Keine Befreiung von der Rentenversicherungspflicht: Eigenanteil ${prozent(s.rvSatz - agRvSatz)} %.`
+            );
         }
 
         const an: SvAnteil = { rv: r2(anRv), av: 0, kv: 0, pv: 0, summe: r2(anRv) };
@@ -159,7 +184,7 @@ export function berechneSozialabgaben(e: SvEingabe): SvErgebnis {
             art: 'minijob',
             arbeitnehmer: an,
             arbeitgeber: ag,
-            saetzeArbeitnehmer: { rv: rvBefreit ? 0 : s.rvSatz - 0.15, av: 0, kv: 0, pv: 0 },
+            saetzeArbeitnehmer: { rv: eigenSatz, av: 0, kv: 0, pv: 0 },
             hinweise,
         };
     }
@@ -174,8 +199,8 @@ export function berechneSozialabgaben(e: SvEingabe): SvErgebnis {
         const beAn = beAnMonat * 12;
 
         const an: SvAnteil = {
-            rv: r2(beAn * (s.rvSatz / 2)),
-            av: r2(beAn * (s.avSatz / 2)),
+            rv: r2(beAn * (s.rvSatz / 2) * anteil(rvTragung, 'an')),
+            av: r2(beAn * (s.avSatz / 2) * anteil(avTragung, 'an')),
             kv: r2(beAn * kvAnSatz),
             pv: r2(beAn * pvAn),
             summe: 0,
@@ -183,8 +208,8 @@ export function berechneSozialabgaben(e: SvEingabe): SvErgebnis {
         an.summe = r2(an.rv + an.av + an.kv + an.pv);
 
         const gesamt = {
-            rv: beGesamt * s.rvSatz,
-            av: beGesamt * s.avSatz,
+            rv: beGesamt * s.rvSatz * anteil(rvTragung, 'ag'),
+            av: beGesamt * s.avSatz * anteil(avTragung, 'ag'),
             kv: beGesamt * (s.kvAllgemein + s.kvZusatz),
             pv: beGesamt * s.pvSatz,
         };
@@ -209,8 +234,8 @@ export function berechneSozialabgaben(e: SvEingabe): SvErgebnis {
             arbeitnehmer: an,
             arbeitgeber: ag,
             saetzeArbeitnehmer: {
-                rv: s.rvSatz / 2,
-                av: s.avSatz / 2,
+                rv: (s.rvSatz / 2) * anteil(rvTragung, 'an'),
+                av: (s.avSatz / 2) * anteil(avTragung, 'an'),
                 kv: kvAnSatz,
                 pv: pvAn,
             },
@@ -228,16 +253,18 @@ export function berechneSozialabgaben(e: SvEingabe): SvErgebnis {
     const basisKv = Math.min(e.bruttoJahr + (e.bonusDezember ?? 0), s.bbgKv);
     const basisPv = Math.min(e.bruttoJahr + (e.bonusDezember ?? 0), s.bbgPv);
 
+    const rvHalb = basisRvAv * (s.rvSatz / 2);
+    const avHalb = basisRvAv * (s.avSatz / 2);
     const an: SvAnteil = {
-        rv: r2(basisRvAv * (s.rvSatz / 2)),
-        av: r2(basisRvAv * (s.avSatz / 2)),
+        rv: r2(rvHalb * anteil(rvTragung, 'an')),
+        av: r2(avHalb * anteil(avTragung, 'an')),
         kv: 0,
         pv: 0,
         summe: 0,
     };
     const ag: SvAnteil = {
-        rv: r2(basisRvAv * (s.rvSatz / 2)),
-        av: r2(basisRvAv * (s.avSatz / 2)),
+        rv: r2(rvHalb * anteil(rvTragung, 'ag')),
+        av: r2(avHalb * anteil(avTragung, 'ag')),
         kv: 0,
         pv: 0,
         summe: 0,
@@ -292,8 +319,8 @@ export function berechneSozialabgaben(e: SvEingabe): SvErgebnis {
         arbeitnehmer: an,
         arbeitgeber: ag,
         saetzeArbeitnehmer: {
-            rv: s.rvSatz / 2,
-            av: s.avSatz / 2,
+            rv: (s.rvSatz / 2) * anteil(rvTragung, 'an'),
+            av: (s.avSatz / 2) * anteil(avTragung, 'an'),
             kv: privat ? 0 : kvAnSatz,
             pv: privat ? 0 : pvAn,
         },
@@ -305,7 +332,7 @@ export function berechneSozialabgaben(e: SvEingabe): SvErgebnis {
 export function maximalerPkvZuschuss(
     bundesland: string,
     kvZusatzProzent: number,
-    p: SvParameter = SV_2026
+    p: SvParameter = SV_GELTEND
 ): { kv: number; pv: number; summe: number } {
     const b = werte(p);
     const monatsBbg = b.bbgKv / 12;

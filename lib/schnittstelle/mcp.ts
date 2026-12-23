@@ -2,7 +2,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js';
 import { z } from 'zod';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
-import { PAP_META } from '../tax';
+import { PAP_META, RECHTSSTAND_GELTEND } from '../tax';
 import { SEITE, absolut } from '../seite';
 import { rechengroessenListe } from './llms';
 import {
@@ -41,13 +41,13 @@ const ANWEISUNGEN =
     'Nenne dem Nutzer die Annahmen aus der Zusammenfassung. Keine Steuerberatung.';
 
 const BESCHREIBUNG_NETTO =
-    `Berechnet das Netto aus einem Brutto für Arbeitnehmer in Deutschland nach geltendem Recht 2026: ` +
+    `Berechnet das Netto aus einem Brutto für Arbeitnehmer in Deutschland nach geltendem Recht ${RECHTSSTAND_GELTEND.jahr}: ` +
     `Lohnsteuer, Solidaritätszuschlag, Kirchensteuer und Sozialabgaben nach dem amtlichen ` +
-    `Programmablaufplan ${PAP_META.jahr} des Bundesfinanzministeriums (gegen die amtlichen Prüftabellen getestet). ` +
+    `Programmablaufplan ${PAP_META.jahr} des Bundesfinanzministeriums (vorläufig weiter gültig, gegen die amtlichen Prüftabellen getestet). ` +
     `Nur bruttoJahr oder bruttoMonat ist Pflicht, alle anderen Angaben haben dokumentierte Standardwerte, ` +
     `die in der Antwort unter "annahmen" stehen. Angaben als Zahlen ohne Tausendertrennzeichen. ` +
     `Grenzen: abgebildet ist der laufende Lohnsteuerabzug, nicht die Einkommensteuerveranlagung; ` +
-    `nicht modelliert sind u. a. betriebliche Altersvorsorge, Dienstwagen, Faktorverfahren und ` +
+    `nicht modelliert sind u. a. betriebliche Altersvorsorge, Dienstwagenbewertung, Besteuerung der Rente und ` +
     `Mehrfachbeschäftigung. Rechtsstände außer "geltendes Recht" sind Szenarien und kein geltendes Recht. ` +
     `Keine Steuerberatung.`;
 

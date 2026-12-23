@@ -1,6 +1,12 @@
-import { berechne, bonusModellUnterstuetzt, RechnerEingabe, RechnerErgebnis } from './rechner';
+import {
+    berechne,
+    eingabeFehlerFuer,
+    entgeltpunkteFuer,
+    RechnerEingabe,
+    RechnerErgebnis,
+} from './rechner';
 import { runden } from './runden';
-import { rechtsstandFuer, RECHTSSTAND_GELTEND } from './parameter/rechtsstaende';
+import { RECHTSSTAENDE, Rechtsstand, RECHTSSTAND_GELTEND } from './parameter/rechtsstaende';
 
 /**
  * Abgeleitete Analysen auf Basis der Kernberechnung.
@@ -39,13 +45,10 @@ export function teilzeitanalyse(
     stufen: number[] = [100, 90, 80, 70, 60, 50],
     durchschnittsentgelt?: number
 ): TeilzeitPunkt[] {
-    const stand = basis.szenarioId ? rechtsstandFuer(basis.szenarioId) : RECHTSSTAND_GELTEND;
-    const entgelt = durchschnittsentgelt ?? stand.sv.durchschnittsentgelt.wert;
-    const bbgRente = stand.svUeberschreibungen?.bbgRvAv ?? stand.sv.bbgRvAv.wert;
     const vollzeit = berechne({ ...basis, bruttoJahr: basis.bruttoJahr });
     const nettoJeStundeVollzeit = vollzeit.netto.jahr / Math.max(1, wochenstundenVollzeit);
 
-    return stufen.filter((anteil) => bonusModellUnterstuetzt({ ...basis, bruttoJahr: basis.bruttoJahr * anteil / 100 })).map((anteil) => {
+    return stufen.filter((anteil) => !eingabeFehlerFuer({ ...basis, bruttoJahr: basis.bruttoJahr * anteil / 100 })).map((anteil) => {
         const faktor = anteil / 100;
         const brutto = runden(basis.bruttoJahr * faktor, 2);
         const r = berechne({ ...basis, bruttoJahr: brutto });
@@ -66,9 +69,7 @@ export function teilzeitanalyse(
                 nettoJeStundeVollzeit > 0
                     ? runden((nettoJeStunde / nettoJeStundeVollzeit - 1) * 100, 2)
                     : 0,
-            entgeltpunkte: entgelt
-                ? runden(Math.min(brutto + (basis.sonstigeBezuege ?? 0), bbgRente) / entgelt, 4)
-                : 0,
+            entgeltpunkte: entgeltpunkteFuer({ ...basis, bruttoJahr: brutto }, durchschnittsentgelt),
         };
     });
 }
@@ -93,7 +94,7 @@ export function gehaltskurve(
     for (let i = 0; i <= schritte; i++) {
         const faktor = (vonProzent + ((bisProzent - vonProzent) * i) / schritte) / 100;
         const brutto = runden(basis.bruttoJahr * faktor, 2);
-        if (!bonusModellUnterstuetzt({ ...basis, bruttoJahr: brutto })) continue;
+        if (eingabeFehlerFuer({ ...basis, bruttoJahr: brutto })) continue;
         const r = berechne({ ...basis, bruttoJahr: brutto });
         punkte.push({
             bruttoJahr: brutto,
@@ -140,8 +141,9 @@ export function steuerklassenvergleich(
         klasseA: number,
         klasseB: number
     ): SteuerklassenVariante => {
-        const a = berechne({ ...partnerA, steuerklasse: klasseA });
-        const b = berechne({ ...partnerB, steuerklasse: klasseB });
+        // Die Varianten vergleichen die Klassen ohne Faktor.
+        const a = berechne({ ...partnerA, faktor: undefined, steuerklasse: klasseA });
+        const b = berechne({ ...partnerB, faktor: undefined, steuerklasse: klasseB });
         return {
             bezeichnung,
             steuerklassen: [klasseA, klasseB],
@@ -170,7 +172,7 @@ export function steuerklassenvergleich(
             'Jahressteuerschuld. Diese ergibt sich erst aus der gemeinsamen Veranlagung. Bei der ' +
             'Kombination III/V besteht Pflicht zur Einkommensteuererklärung, und es kommt häufig ' +
             'zu Nachzahlungen. Das Faktorverfahren (IV/IV mit Faktor) verteilt die Last ' +
-            'verursachungsgerecht; es ist in diesem Rechner noch nicht abgebildet.',
+            'verursachungsgerecht; dieser Vergleich rechnet ohne Faktor.',
     };
 }
 
@@ -219,5 +221,131 @@ export function stundenlohn(
             `Mindestlohn bezieht sich auf tatsächlich geleistete Arbeitsstunden; bei ` +
             `${urlaubstage} Urlaubs- und ${feiertage} Feiertagen entspricht das hier ` +
             `${bruttoJeGeleisteterStunde.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} € je geleisteter Stunde.`,
+    };
+}
+
+export interface NettoZuBruttoErgebnis {
+    bruttoJahr: number;
+    bruttoMonat: number;
+    nettoJahr: number;
+    nettoMonat: number;
+}
+
+/** Obergrenze der Suche, zugleich Obergrenze der Eingabeprüfung. */
+const BRUTTO_MAX = 10_000_000;
+/** Fenster in Euro, in dem Rundungsstufen des Programmablaufplans abgesucht werden. */
+const RUECKBLICK = 300;
+
+/**
+ * Kleinstes Jahresbrutto in vollen Euro, dessen `berechne()` das Zielnetto
+ * (Euro/Jahr) erreicht; null, wenn es bis 10 Mio. € nicht erreichbar ist.
+ *
+ * Das Netto springt an der Minijob- und Midijobgrenze und hat kleine
+ * Rundungsstufen. Deshalb wird jeder Abschnitt getrennt durchsucht: erst
+ * Bisektion, dann euroweise ab `RUECKBLICK` unterhalb des Treffers.
+ */
+export function nettoZuBrutto(
+    zielNettoJahr: number,
+    eingabe: Omit<RechnerEingabe, 'bruttoJahr'>
+): NettoZuBruttoErgebnis | null {
+    if (!Number.isFinite(zielNettoJahr) || zielNettoJahr <= 0) return null;
+    const stand = eingabe.szenarioId
+        ? (RECHTSSTAENDE.find((r) => r.id === eingabe.szenarioId) ?? RECHTSSTAND_GELTEND)
+        : RECHTSSTAND_GELTEND;
+    const ungueltig = eingabeFehlerFuer({ ...eingabe, bruttoJahr: BRUTTO_MAX });
+    if (ungueltig) throw new RangeError(ungueltig);
+
+    const sachbezug = (eingabe.geldwerterVorteilMonat ?? 0) * 12;
+    const ende = (monatsgrenze: number) => Math.floor(monatsgrenze * 12 - sachbezug);
+    const grenzen = [
+        0,
+        Math.max(0, ende(stand.sv.geringfuegigkeitsgrenze.wert)),
+        Math.max(0, ende(stand.sv.uebergangsbereichObergrenze.wert)),
+        BRUTTO_MAX,
+    ];
+    const netto = (bruttoJahr: number) => berechne({ ...eingabe, bruttoJahr }).netto.jahr;
+
+    for (let i = 0; i < grenzen.length - 1; i++) {
+        const unten = grenzen[i] + 1;
+        const oben = grenzen[i + 1];
+        if (unten > oben || eingabeFehlerFuer({ ...eingabe, bruttoJahr: unten })) continue;
+
+        let a = unten;
+        let b = oben;
+        if (netto(oben) >= zielNettoJahr) {
+            while (a < b) {
+                const mitte = Math.floor((a + b) / 2);
+                if (netto(mitte) >= zielNettoJahr) b = mitte;
+                else a = mitte + 1;
+            }
+        }
+        for (let x = Math.max(unten, b - RUECKBLICK); x <= b; x++) {
+            const r = berechne({ ...eingabe, bruttoJahr: x });
+            if (r.netto.jahr >= zielNettoJahr) {
+                return { bruttoJahr: x, bruttoMonat: runden(x / 12, 2), nettoJahr: r.netto.jahr, nettoMonat: r.netto.monat };
+            }
+        }
+    }
+    return null;
+}
+
+export type Abzugsposition = 'lohnsteuer' | 'soli' | 'kirchensteuer' | 'rv' | 'av' | 'kv' | 'pv' | 'netto';
+
+export interface MonatsvergleichPosition {
+    schluessel: Abzugsposition;
+    bezeichnung: string;
+    /** Euro im Monat. */
+    von: number;
+    nach: number;
+    /** nach minus von. */
+    differenz: number;
+}
+
+export interface Monatsvergleich {
+    von: Pick<Rechtsstand, 'id' | 'bezeichnung' | 'rechtsstatus' | 'jahr'>;
+    nach: Pick<Rechtsstand, 'id' | 'bezeichnung' | 'rechtsstatus' | 'jahr'>;
+    positionen: MonatsvergleichPosition[];
+    /** Hinweise des Zielergebnisses. */
+    hinweise: string[];
+}
+
+const POSITIONEN: ReadonlyArray<[Abzugsposition, string, (r: RechnerErgebnis) => number]> = [
+    ['lohnsteuer', 'Lohnsteuer', (r) => r.steuern.lohnsteuer + r.steuern.lohnsteuerSonstigeBezuege],
+    ['soli', 'Solidaritätszuschlag', (r) => r.steuern.soli + r.steuern.soliSonstigeBezuege],
+    ['kirchensteuer', 'Kirchensteuer', (r) => r.steuern.kirchensteuer + r.steuern.kirchensteuerSonstigeBezuege],
+    ['rv', 'Rentenversicherung', (r) => r.sozialabgaben.rv],
+    ['av', 'Arbeitslosenversicherung', (r) => r.sozialabgaben.av],
+    ['kv', 'Krankenversicherung', (r) => r.sozialabgaben.kv],
+    ['pv', 'Pflegeversicherung', (r) => r.sozialabgaben.pv],
+    ['netto', 'Netto', (r) => r.netto.jahr],
+];
+
+/**
+ * Monatsbeträge derselben Eingabe in zwei Rechtsständen ("Januar-Check").
+ * Ein eigener Zusatzbeitrag (`eigenerZusatzbeitrag`) gilt auf beiden Seiten.
+ */
+export function monatsvergleich(
+    eingabe: RechnerEingabe,
+    vonId: string,
+    nachId: string
+): Monatsvergleich {
+    const finde = (id: string) => {
+        const s = RECHTSSTAENDE.find((r) => r.id === id);
+        if (!s) throw new RangeError(`Unbekannter Rechtsstand: ${id}`);
+        return { id: s.id, bezeichnung: s.bezeichnung, rechtsstatus: s.rechtsstatus, jahr: s.jahr };
+    };
+    const von = finde(vonId);
+    const nach = finde(nachId);
+    const alt = berechne({ ...eingabe, szenarioId: vonId });
+    const neu = berechne({ ...eingabe, szenarioId: nachId });
+    return {
+        von,
+        nach,
+        positionen: POSITIONEN.map(([schluessel, bezeichnung, lies]) => {
+            const a = runden(lies(alt) / 12, 2);
+            const b = runden(lies(neu) / 12, 2);
+            return { schluessel, bezeichnung, von: a, nach: b, differenz: runden(b - a, 2) };
+        }),
+        hinweise: neu.hinweise,
     };
 }

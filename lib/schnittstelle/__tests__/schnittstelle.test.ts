@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { berechne, SV_2026 } from '../../tax';
+import { berechne, SV_GELTEND } from '../../tax';
 import type { RechnerEingabe } from '../../tax';
 import { STANDARD } from '../../../components/rechner/useRechner';
 import {
@@ -61,7 +61,7 @@ describe('Agentenabfrage rechnet wie die Oberfläche', () => {
         expect(a.alter).toBe(STANDARD.alter);
         expect(a.krankenversicherung).toBe(STANDARD.krankenversicherung);
         expect(ZUSATZBEITRAG_DURCHSCHNITT_PROZENT).toBe(STANDARD.kvZusatzProzent);
-        expect(ZUSATZBEITRAG_DURCHSCHNITT_PROZENT).toBeCloseTo(SV_2026.kvZusatzDurchschnitt.wert * 100, 10);
+        expect(ZUSATZBEITRAG_DURCHSCHNITT_PROZENT).toBeCloseTo(SV_GELTEND.kvZusatzDurchschnitt.wert * 100, 10);
     });
 
     it('liefert für den Standardfall exakt das Ergebnis von berechne()', () => {
@@ -91,7 +91,9 @@ describe('Agentenabfrage rechnet wie die Oberfläche', () => {
         expect(mit.antwort.eingabe.eigenerZusatzbeitrag).toBe(true);
         // 60.000 × (14,6 + 4,5) / 2 % = 5.730 - siehe ui-regressionen.test.ts.
         expect(mit.antwort.ergebnis.sozialabgaben.kv).toBe(5730);
-        expect(ohne.antwort.annahmen).toContain('laut Szenario');
+        const fern = abfrage('bruttoJahr=60000&rechtsstand=2030-projektion');
+        if (!fern.ok) throw new Error('unerwarteter Fehler');
+        expect(fern.antwort.annahmen).toContain('laut Szenario');
     });
 
     it('kennzeichnet Szenarien als kein geltendes Recht', () => {
@@ -129,7 +131,7 @@ describe('Beschreibungen für Agenten', () => {
         const text = llmsText();
         const netto = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(musterfall(3000, 1).netto.monat);
         expect(text).toContain(netto);
-        expect(text).toContain(SV_2026.bbgRvAv.wert.toLocaleString('de-DE'));
+        expect(text).toContain(SV_GELTEND.bbgRvAv.wert.toLocaleString('de-DE'));
         expect(text).toContain('/api/brutto-netto?');
     });
 });

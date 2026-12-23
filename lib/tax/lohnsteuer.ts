@@ -66,6 +66,10 @@ export interface LohnsteuerEingabe {
     jahresfreibetrag: number;
     /** Sonstige Bezuege des Jahres in Euro, z. B. Bonus (PAP-Merker SONSTB). */
     sonstigeBezuege: number;
+    /** Faktor des Faktorverfahrens (§ 39f EStG), nur Steuerklasse IV (PAP-Merker f). */
+    faktor?: number;
+    /** Kalenderjahr des Lohnabzugs; steuert die Kohorte des Altersentlastungsbetrags. */
+    kalenderjahr?: number;
 }
 
 export interface LohnsteuerErgebnis {
@@ -126,8 +130,9 @@ export function berechneLohnsteuer(e: LohnsteuerEingabe): LohnsteuerErgebnis {
     // liefert eine viel zu niedrige Steuer.
     pap.JRE4 = cent(e.bruttoJahr);
     pap.JFREIB = cent(e.jahresfreibetrag);
+    // af = 1 mit f = 1 entspricht dem Abzug ohne Faktor.
     pap.af = 1;
-    pap.f = 1.0;
+    pap.f = e.faktor ?? 1.0;
 
     // R steuert die Ausgabe der Kirchensteuer-Bemessungsgrundlage BK.
     // Wir setzen es immer, damit BK verfuegbar ist; ob Kirchensteuer
@@ -139,7 +144,7 @@ export function berechneLohnsteuer(e: LohnsteuerEingabe): LohnsteuerErgebnis {
     // Jahr; der PAP waehlt daraus den Kohortensatz aus TAB4/TAB5.
     if (e.alter > 64) {
         pap.ALTER1 = 1;
-        pap.AJAHR = PAP_META.jahr - e.alter + 64;
+        pap.AJAHR = (e.kalenderjahr ?? PAP_META.jahr) - e.alter + 64;
     } else {
         pap.ALTER1 = 0;
     }

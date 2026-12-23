@@ -2,7 +2,7 @@
 
 Was bewusst nicht abgebildet ist, was noch fehlt und was ungeklärt blieb.
 
-**Stand: 27.07.2026**
+**Stand: 23.12.2026**
 
 Diese Liste ist Teil der fachlichen Transparenz. Wer einen Punkt löst: hier
 streichen, im Code umsetzen, Quelle im [Quellenregister](quellenregister.md)
@@ -75,15 +75,14 @@ Veranlagung wirkt, nicht beim laufenden Lohnsteuerabzug.
 
 | Was | Warum | Aufwand |
 |---|---|---|
-| Faktorverfahren (IV/IV mit Faktor) | Der PAP unterstützt es über `af` und `f`; die Ermittlung des Faktors selbst braucht beide Einkommen und eine Veranlagungssimulation | mittel |
+| Ermittlung des Faktors (§ 39f EStG) | Der Faktor ist eingebbar; seine Berechnung braucht beide Einkommen und eine Veranlagungssimulation | mittel |
 | Betriebliche Altersvorsorge, Entgeltumwandlung | Eigene Beitragspflicht- und Steuerregeln, § 3 Nr. 63 EStG | mittel |
-| Geldwerte Vorteile, Dienstwagen | 1-%-Regelung und Fahrtenbuch, eigener Themenblock | mittel |
+| Bewertung von Dienstwagen | Eingebbar ist nur der Betrag laut Lohnzettel; 1-%-Regelung und Fahrtenbuch fehlen | mittel |
 | Versorgungsbezüge, Rentner | Der PAP kann es über `VBEZ`, `VBEZM`, `ZMVB`, `VJAHR`; nur die Oberfläche fehlt | gering |
 | Kurzarbeitergeld, Progressionsvorbehalt | Betrifft die Veranlagung, nicht den laufenden Abzug | mittel |
 | Mehrfachbeschäftigung | Erfordert die Verknüpfung mehrerer Arbeitsverhältnisse | hoch |
 | Beamte, Selbständige, Künstlersozialkasse | Anderes Abgabensystem | hoch |
 | Umlagen U1/U2/U3, Unfallversicherung | Betriebsindividuell; würden die Arbeitgeberkosten genauer machen | gering |
-| Aktivrente | Seit 01.01.2026 geltendes Recht, aber ohne PAP-Merker; wäre über einen Freibetrag abzubilden | gering |
 
 ---
 
@@ -119,17 +118,11 @@ versteuernden Einkommens (Brutto abzüglich Arbeitnehmerbeiträge,
 Arbeitnehmer-Pauschbetrag und Sonderausgaben-Pauschbetrag), nicht das exakte
 zvE der Veranlagung.
 
-**Szenarien (aktualisiert 22.09.2026).** Für 2027 gelten im Entwurfsszenario
-die BMAS-Rechengrößen vom 21.09.2026 sowie die gesonderte Pflegegrenze nach
-PNOG-Entwurf. Erst die weiter entfernten Jahre werden mit einer
-angenommenen Lohnentwicklung fortgeschrieben. Die tatsächlichen Werte legt die
-Sozialversicherungsrechengrößen-Verordnung jeweils im Herbst des Vorjahres fest.
-
-**Lohnsteuer in Szenarien.** Der PAP 2026 bleibt unverändert. Höhere
-Beitragsbemessungsgrenzen und Pflegebeiträge fließen noch nicht in dessen
-Vorsorgepauschale ein. Für exakte Nettozahlen 2027 wird der amtliche PAP 2027
-mit Prüftabellen benötigt. Sonderregeln der JAEG für privat versicherte
-Bestandsfälle werden nicht abgebildet.
+**Lohnsteuer 2027.** Der PAP 2026 gilt laut BMF vorläufig weiter; die Rechengrößen 2027
+fließen nicht in die Vorsorgepauschale ein. Fernszenarien werden aus den Werten 2027 mit
+angenommener Lohnentwicklung fortgeschrieben; Minijob-KV-Pauschale und Faktor F werden aus den
+Szenariosätzen abgeleitet (ohne die PNOG-Änderung des Faktors ab 2028). Sonderregeln der JAEG
+für privat versicherte Bestandsfälle fehlen.
 
 **Steuerfaktor in Szenarien.** Ein Multiplikator auf Lohnsteuer und
 Solidaritätszuschlag. Er kann keine Tarifänderung abbilden — insbesondere keine
@@ -140,18 +133,25 @@ als `eigene_annahme` gekennzeichneten Belastungsszenario verwendet.
 
 ## 4. Produktideen aus der Prüfung
 
-Nach erwartetem Nutzen sortiert, jeweils mit dem Grund.
+1. **Versorgungsbezüge.** Der PAP kann es, es fehlt die Oberfläche.
+2. **Umlagen und Unfallversicherung.** Macht die Arbeitgeberkosten vollständig.
 
-1. **Gehaltserhöhungs-Rechner.** „200 € mehr brutto sind X € netto." Die
-   Grenzabgabenquote liegt bereits vor; es fehlt nur die Darstellung. Direkte
-   Verhandlungshilfe.
-2. **Versorgungsbezüge.** Der Rechenkern kann es bereits, es fehlt die
-   Oberfläche. Erschließt eine große Nutzergruppe.
-3. **Umlagen und Unfallversicherung.** Macht die Arbeitgeberkosten vollständig.
-4. **Rechtsstände nebeneinander vergleichen.** 2025 gegen 2026 gegen 2027 in
-   einer Ansicht — die Datenstruktur trägt das schon.
-5. **Ergebnis als teilbarer Link.** Zustand in der URL, ohne Serverspeicherung.
-   Verträgt sich mit der Datenschutzzusage.
+Im Rechenkern erledigt (23.12.2026, Oberfläche je nach Stand): Netto-zu-Brutto
+(`nettoZuBrutto`), Vergleich zweier Rechtsstände (`monatsvergleich`), Aktivrente und
+Rentenfälle, Faktor, geldwerter Vorteil.
+
+## 5. Grenzen der Funktionen vom 23.12.2026
+
+- **Aktivrente:** Jahresbetrag statt monatsweiser Prüfung; die Vorsorgepauschale wird nur aus
+  dem steuerpflichtigen Teil berechnet (PAP ohne eigenen Merker). Das Erreichen der
+  Regelaltersgrenze ist eine Angabe, keine Altersprüfung.
+- **Rente:** Die Rente selbst und ihre Besteuerung fehlen. Teilrente nicht modelliert.
+  Private KV, Mini- und Midijob mit Renten- oder Aktivrentenmerkmalen werden abgelehnt.
+- **Midijob** ohne volle RV-/AV-Pflicht wird abgelehnt.
+- **Minijob:** Mindestbeitragsbemessungsgrundlage der RV (§ 163 Abs. 8 SGB VI) nicht abgebildet;
+  die Lohnsteuer wird weiter individuell statt pauschal gerechnet.
+- **Geldwerter Vorteil** bei Mini-/Midijob wird abgelehnt.
+- **nettoZuBrutto** liefert volle Euro je Jahr.
 
 ## Modellgrenzen nach UI-Prüfung (22.09.2026)
 

@@ -3,10 +3,12 @@
 import React, { useState } from 'react';
 import { AlertTriangle, Building2, ChevronDown, ChevronUp, HeartPulse, Info, Wallet } from 'lucide-react';
 import type { RechnerErgebnis } from '../../lib/tax';
-import { PAP_META } from '../../lib/tax';
+import { PAP_META, RECHTSSTAND_GELTEND, UEBERGANG_LOHNSTEUER_HINWEIS } from '../../lib/tax';
 import { formatEuro, formatProzent, useRechner } from './useRechner';
+import { einheitenHinweis } from './zustand';
 import { RechtsstatusChip } from './EingabePanel';
 import { Donut } from './Donut';
+import { Teilen } from './Teilen';
 import { cn, KARTE, KARTE_PX, PERIODEN, Umschalter } from './ui';
 
 type Props = ReturnType<typeof useRechner>;
@@ -77,6 +79,11 @@ export function ErgebnisPanel(p: Props) {
         : 'border-indigo-500/30 from-indigo-900/50';
     const akzent = istSzenario ? 'text-rose-400' : 'text-indigo-400';
 
+    const anderesRecht = p.z.szenarioId !== RECHTSSTAND_GELTEND.id;
+    // Der Uebergangshinweis steht einklappbar oben und soll nicht doppelt erscheinen.
+    const vorlaeufig = !istSzenario && e.rechtsstand.jahr > PAP_META.jahr;
+    const hinweise = e.hinweise.filter((h) => h !== UEBERGANG_LOHNSTEUER_HINWEIS);
+
     const zusammensetzung = [
         { name: 'Netto', wert: e.netto.jahr, farbe: '#4f46e5' },
         { name: 'Steuern', wert: steuernSumme, farbe: '#94a3b8' },
@@ -102,8 +109,9 @@ export function ErgebnisPanel(p: Props) {
                                 <RechtsstatusChip status={e.rechtsstand.rechtsstatus} klein />
                             </div>
                             <p className="text-sm leading-relaxed text-amber-100/90">
-                                Eine Modellrechnung, keine Vorhersage: So sähe dein Netto aus,
-                                wenn die zugrunde gelegten Annahmen eintreffen.
+                                {e.rechtsstand.rechtsstatus === 'beschlossen'
+                                    ? 'Beschlossen, aber noch nicht verkündet: So sähe dein Netto mit der Änderung aus.'
+                                    : 'Eine Modellrechnung, keine Vorhersage: So sähe dein Netto aus, wenn die zugrunde gelegten Annahmen eintreffen.'}
                             </p>
                             {p.rechtsstand.nichtModelliert.length > 0 && (
                                 <details className="group">
@@ -123,6 +131,18 @@ export function ErgebnisPanel(p: Props) {
                 </div>
             )}
 
+            {vorlaeufig && p.rechtsstand.nichtModelliert.length > 0 && (
+                <details className={cn('rounded-xl border border-slate-800 bg-slate-900/60 py-3 text-sm text-slate-300', KARTE_PX)}>
+                    <summary className="cursor-pointer leading-relaxed">
+                        Lohnsteuer {e.rechtsstand.jahr} vorläufig nach dem amtlichen Plan {PAP_META.jahr}, Korrektur folgt.{' '}
+                        <span className="text-indigo-300 underline">Was nicht eingerechnet ist</span>
+                    </summary>
+                    <ul className="mt-2 list-disc space-y-1.5 pl-4 text-xs leading-relaxed text-slate-400">
+                        {p.rechtsstand.nichtModelliert.map((t) => <li key={t}>{t}</li>)}
+                    </ul>
+                </details>
+            )}
+
             {/* Netto */}
             <div className={cn(KARTE.hervorgehoben, kartenFarbe)}>
                 <div className="relative z-10">
@@ -130,8 +150,8 @@ export function ErgebnisPanel(p: Props) {
                         <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
                             <Wallet className={cn('h-5 w-5 shrink-0', akzent)} />
                             <h3 className="text-lg font-semibold text-white">Dein Nettogehalt</h3>
-                            {istSzenario && (
-                                <span className="text-sm font-normal text-rose-200/80">
+                            {anderesRecht && (
+                                <span className={cn('text-sm font-normal', istSzenario ? 'text-rose-200/80' : 'text-slate-300')}>
                                     {p.rechtsstand.kurz}
                                 </span>
                             )}
@@ -141,6 +161,7 @@ export function ErgebnisPanel(p: Props) {
                             optionen={PERIODEN}
                             wert={monatlich}
                             setzen={setMonatlich}
+                            className="druck-aus"
                         />
                     </div>
                     <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
@@ -175,7 +196,7 @@ export function ErgebnisPanel(p: Props) {
                             <div className="mt-0.5 text-xs text-slate-400">
                                 {p.z.lohnerhoehungProzent > 0 && `+${p.z.lohnerhoehungProzent} % Gehalt`}
                                 {p.z.lohnerhoehungProzent > 0 && p.z.arbeitszeitProzent !== 100 && ' · '}
-                                {p.z.arbeitszeitProzent !== 100 && `${p.z.arbeitszeitProzent} % Arbeitszeit`}
+                                {p.z.arbeitszeitProzent !== 100 && `${p.wochenstundenEffektiv.toLocaleString('de-DE')} h statt ${p.z.wochenstunden.toLocaleString('de-DE')} h (${p.z.arbeitszeitProzent.toLocaleString('de-DE', { maximumFractionDigits: 1 })} % Arbeitszeit)`}
                             </div>
                         </div>
                     )}
@@ -195,7 +216,7 @@ export function ErgebnisPanel(p: Props) {
                                         : e.netto.jahr - p.referenz.netto.jahr
                                 )}
                                 <span className="ml-2 text-xs font-normal text-slate-400">
-                                    gegenüber geltendem Recht 2026
+                                    gegenüber Rechtsstand {RECHTSSTAND_GELTEND.kurz}
                                 </span>
                             </div>
                         </div>
@@ -203,12 +224,19 @@ export function ErgebnisPanel(p: Props) {
                 </div>
             </div>
 
+            {p.pflegeMehr !== null && (
+                <p className={cn('rounded-xl border border-cyan-500/30 bg-cyan-950/30 py-3 text-sm leading-relaxed text-cyan-100', KARTE_PX)}>
+                    Für Kinderlose: Die Pflegereform ist beschlossen, aber noch nicht verkündet und hier nicht eingerechnet.
+                    Sie kostet dich voraussichtlich {formatEuro(p.pflegeMehr)} im Monat.
+                </p>
+            )}
+
             {/* Kennzahlen. Vier Spalten erst ab 42rem Spaltenbreite (rund 160 px
                 je Kachel) - darunter passen "Grenzabgabenquote" und ein
                 sechsstelliger Arbeitgeberbetrag nicht in die Kachel. */}
             <div className="grid grid-cols-2 gap-3 @2xl:grid-cols-4">
                 {[
-                    { label: 'Abgabenquote', wert: formatProzent(e.quoten.abgabenquote), hinweis: 'Steuern und Beiträge zusammen' },
+                    { label: 'Abgabenquote', wert: formatProzent(e.quoten.abgabenquote), hinweis: e.geldwerterVorteil > 0 ? 'vom Brutto samt Sachbezug' : 'Steuern und Beiträge zusammen' },
                     { label: 'Grenzabgabenquote', wert: formatProzent(e.quoten.grenzabgabenquote), hinweis: 'vom nächsten Euro' },
                     { label: 'Netto je Stunde', wert: p.stunden ? formatEuro(p.stunden.nettoJeStunde) : '–', hinweis: `bei ${p.wochenstundenEffektiv.toLocaleString('de-DE')} h/Woche` },
                     { label: 'Arbeitgeberkosten', wert: formatEuro(monatlich ? e.arbeitgeber.gesamtkosten / 12 : e.arbeitgeber.gesamtkosten), hinweis: `Brutto plus AG-Anteile, ${monatlich ? 'pro Monat' : 'pro Jahr'}` },
@@ -220,6 +248,21 @@ export function ErgebnisPanel(p: Props) {
                     </div>
                 ))}
             </div>
+
+            {/* Nicht bei vermuteter Monat/Jahr-Verwechslung: dann ist der Stundenlohn selbst Unsinn. */}
+            {p.stunden?.unterMindestlohn && !einheitenHinweis(p.z.bruttoEingabe, p.z.periode) && (
+                <div role="status" className={cn('rounded-xl border border-amber-500/30 bg-amber-500/10 py-4 text-sm leading-relaxed text-amber-100', KARTE_PX)}>
+                    <p className="font-semibold">
+                        Dein Stundenlohn liegt rechnerisch unter dem Mindestlohn von {formatEuro(p.stunden.mindestlohn)} ({p.rechtsstand.kurz}).
+                    </p>
+                    <p className="mt-1 text-amber-100/90">
+                        Das ist eine Näherung. {p.stunden.hinweis} Für manche Gruppen gilt der Mindestlohn nicht,
+                        z. B. für Auszubildende, Pflichtpraktika oder unter 18-Jährige ohne Berufsabschluss.
+                    </p>
+                </div>
+            )}
+
+            <Teilen {...p} />
 
             {/* Zusammensetzung - der schnelle Blick auf die Anteile */}
             <div className={KARTE.standard}>
@@ -327,12 +370,19 @@ export function ErgebnisPanel(p: Props) {
                             <div className="border-t border-slate-800 pt-2">
                                 <Zeile name="Summe Sozialabgaben" betrag={sv.summe} monatlich={monatlich} stark />
                             </div>
+                            <p className="pt-1 text-xs leading-relaxed text-slate-400">
+                                {e.minijob && (e.minijob.rvBefreit ? 'Minijob: von der Rentenversicherung befreit. ' : 'Minijob: mit eigenem Rentenbeitrag. ')}
+                                Rentenpunkte aus diesem Jahresentgelt: {e.entgeltpunkte.toLocaleString('de-DE', { maximumFractionDigits: 3 })}
+                            </p>
                         </div>
                     </div>
 
                     <div className="rounded-lg border border-indigo-500/20 bg-indigo-950/30 p-3">
                         <Zeile name="Bruttogehalt" betrag={e.brutto} monatlich={monatlich} />
+                        {e.geldwerterVorteil > 0 && <Zeile name="zuzüglich geldwerter Vorteil" betrag={e.geldwerterVorteil} monatlich={monatlich} />}
+                        {e.aktivrenteSteuerfrei > 0 && <Zeile name="davon steuerfrei (Aktivrente)" betrag={e.aktivrenteSteuerfrei} monatlich={monatlich} />}
                         <Zeile name="abzüglich Steuern und Beiträge" betrag={-(steuernSumme + sv.summe)} monatlich={monatlich} />
+                        {e.geldwerterVorteil > 0 && <Zeile name="abzüglich Sachbezug (nicht ausgezahlt)" betrag={-e.geldwerterVorteil} monatlich={monatlich} />}
                         <div className="mt-2 border-t border-indigo-500/20 pt-2">
                             <Zeile name="Nettogehalt" betrag={e.netto.jahr} monatlich={monatlich} stark />
                         </div>
@@ -372,9 +422,9 @@ export function ErgebnisPanel(p: Props) {
             </div>
 
             {/* Hinweise */}
-            {e.hinweise.length > 0 && (
+            {hinweise.length > 0 && (
                 <div className={cn('space-y-2 rounded-xl border border-slate-800 bg-slate-900/60 py-4', KARTE_PX)}>
-                    {e.hinweise.map((h, i) => (
+                    {hinweise.map((h, i) => (
                         <div key={i} className="flex gap-2 text-sm leading-relaxed text-slate-400">
                             <Info className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
                             <span>{h}</span>
@@ -454,8 +504,8 @@ export function ErgebnisPanel(p: Props) {
                         <p className="border-t border-slate-800 pt-3 text-slate-400">
                             Die Berechnung bildet den laufenden Lohnsteuerabzug ab. Die endgültige
                             Steuer ergibt sich erst aus der Einkommensteuerveranlagung. Nicht
-                            abgebildet sind unter anderem betriebliche Altersvorsorge,
-                            geldwerte Vorteile, Faktorverfahren und Mehrfachbeschäftigung.
+                            abgebildet sind unter anderem betriebliche Altersvorsorge
+                            und Mehrfachbeschäftigung.
                         </p>
                     </div>
                 )}

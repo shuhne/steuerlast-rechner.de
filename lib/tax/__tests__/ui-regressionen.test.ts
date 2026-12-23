@@ -4,7 +4,7 @@ import { kinderlosenzuschlagPflege, berechneLohnsteuer } from '../lohnsteuer';
 import { RechnerEingabeSchema } from '../validation';
 import { teilzeitanalyse, gehaltskurve } from '../analysen';
 
-const basis: RechnerEingabe = { bruttoJahr: 60000, steuerklasse: 1, bundesland: 'BE', kirchensteuer: false, alter: 30, kinderfreibetraege: 0, kinderFuerPflege: 0, krankenversicherung: 'gesetzlich', kvZusatzProzent: 2.9 };
+const basis: RechnerEingabe = { bruttoJahr: 60000, steuerklasse: 1, bundesland: 'BE', kirchensteuer: false, alter: 30, kinderfreibetraege: 0, kinderFuerPflege: 0, krankenversicherung: 'gesetzlich', kvZusatzProzent: 2.9, szenarioId: '2026' };
 
 describe('Regressionen aus der Browserprüfung', () => {
     it('unterscheidet Elternstatus, Kinder unter 25 und ELStAM-Zähler (§ 55 SGB XI)', () => {
@@ -18,12 +18,16 @@ describe('Regressionen aus der Browserprüfung', () => {
         expect(berechne({ ...eltern, bundesland: 'SN' }).sozialabgaben.pv).toBe(1380);
     });
     it('verwendet den eigenen Zusatzbeitrag auch im Szenario', () => {
-        const eingabe = { ...basis, szenarioId: '2027-entwurf', kvZusatzProzent: 4.5 };
+        const eingabe = { ...basis, szenarioId: '2030-projektion', kvZusatzProzent: 4.5 };
         // 60.000 × (14,6 + 4,5) / 2 % = 5.730.
         expect(berechne({ ...eingabe, eigenerZusatzbeitrag: true }).sozialabgaben.kv).toBe(5730);
-        // Szenario-Zusatzbeitrag 2,9 % (BMG 30.10.2026): 60.000 × (14,6 + 2,9) / 2 % = 5.250.
-        expect(berechne(eingabe).sozialabgaben.kv).toBe(5250);
-        expect(berechne({ ...eingabe, eigenerZusatzbeitrag: true }).steuern.lohnsteuer).toBeLessThan(berechne(eingabe).steuern.lohnsteuer);
+        // Szenario-Zusatzbeitrag 4,5 % (Fortschreibung 2030): 60.000 × (14,6 + 4,5) / 2 % = 5.730,
+        // deshalb Vergleich mit abweichendem eigenen Satz.
+        expect(berechne(eingabe).sozialabgaben.kv).toBe(5730);
+        expect(berechne({ ...eingabe, kvZusatzProzent: 2.9, eigenerZusatzbeitrag: true }).sozialabgaben.kv).toBe(5250);
+        expect(berechne({ ...eingabe, eigenerZusatzbeitrag: true }).steuern.lohnsteuer).toBeLessThan(
+            berechne({ ...eingabe, kvZusatzProzent: 2.9, eigenerZusatzbeitrag: true }).steuern.lohnsteuer
+        );
     });
     it('berechnet Dezemberbonus mit der freien Jahres-BBG (§ 23a Abs. 3 SGB IV)', () => {
         const r = berechne({ ...basis, sonstigeBezuege: 12000 });

@@ -1,9 +1,14 @@
-import { euroRunden } from './runden';
-import { berechneLohnsteuer, LohnsteuerEingabe } from './lohnsteuer';
-import { berechneSozialabgaben, maximalerPkvZuschuss, SvErgebnis } from './sozialabgaben';
+import { euroRunden, runden } from './runden';
+import { berechneLohnsteuer, LohnsteuerEingabe, PAP_META } from './lohnsteuer';
+import { berechneSozialabgaben, maximalerPkvZuschuss, BeitragsTragung, SvErgebnis } from './sozialabgaben';
 import { KIRCHENSTEUER } from './parameter/kirchensteuer';
 import { SV_2026, werte } from './parameter/sozialversicherung';
-import { Rechtsstand, RECHTSSTAND_GELTEND, rechtsstandFuer } from './parameter/rechtsstaende';
+import {
+    Rechtsstand,
+    RECHTSSTAND_GELTEND,
+    rechtsstandFuer,
+    UEBERGANG_LOHNSTEUER_HINWEIS,
+} from './parameter/rechtsstaende';
 
 /**
  * Zentrale Berechnung
@@ -49,12 +54,32 @@ export interface RechnerEingabe {
     sonstigeBezuege?: number;
     rentenversicherungspflichtig?: boolean;
     arbeitslosenversicherungspflichtig?: boolean;
+    /** Faktor nach § 39f EStG: nur Steuerklasse IV, 0 < f < 1, höchstens drei Nachkommastellen. */
+    faktor?: number;
+    /** Steuer- und beitragspflichtiger Sachbezug laut Lohnzettel, Euro/Monat. */
+    geldwerterVorteilMonat?: number;
+    regelaltersgrenzeErreicht?: boolean;
+    /** Bezug einer Vollrente wegen Alters. */
+    vollrente?: boolean;
+    /** Aktivrente nach § 3 Nr. 21 EStG, nur ab der Regelaltersgrenze. */
+    aktivrente?: boolean;
+    /** Minijob: Befreiung von der Rentenversicherungspflicht; Standard true. */
+    minijobRvBefreiung?: boolean;
     /** Kennung eines Zukunftsszenarios aus parameter/rechtsstaende.ts. */
     szenarioId?: string | null;
 }
 
 export interface RechnerErgebnis {
+    /** Barlohn einschließlich Einmalzahlungen, ohne geldwerten Vorteil. */
     brutto: number;
+    /** Sachbezug im Jahr: versteuert und verbeitragt, nicht ausgezahlt. */
+    geldwerterVorteil: number;
+    /** Nach § 3 Nr. 21 EStG steuerfrei gestellter Lohn im Jahr. */
+    aktivrenteSteuerfrei: number;
+    /** Entgeltpunkte der Rentenversicherung aus diesem Jahresentgelt. */
+    entgeltpunkte: number;
+    /** Nur beim Minijob gesetzt. */
+    minijob?: { rvBefreit: boolean };
     steuern: {
         lohnsteuer: number;
         soli: number;
@@ -112,6 +137,27 @@ const r2 = euroRunden;
  */
 const GRENZ_DELTA = 1200;
 
+function standVon(e: Pick<RechnerEingabe, 'szenarioId'>): Rechtsstand {
+    return e.szenarioId ? rechtsstandFuer(e.szenarioId) : RECHTSSTAND_GELTEND;
+}
+
+/** Laufender beitragspflichtiger Jahreslohn: Barlohn plus Sachbezug. */
+function pflichtBrutto(e: RechnerEingabe): number {
+    return e.bruttoJahr + (e.geldwerterVorteilMonat ?? 0) * 12;
+}
+
+/** Wer trägt RV und AV (§ 5 Abs. 4, § 172 Abs. 1 SGB VI; § 28, § 346 Abs. 3 SGB III). */
+function tragung(e: RechnerEingabe): { rv: BeitragsTragung; av: BeitragsTragung } {
+    return {
+        rv: e.rentenversicherungspflichtig === false
+            ? 'keine'
+            : e.vollrente && e.regelaltersgrenzeErreicht ? 'nurArbeitgeber' : 'voll',
+        av: e.arbeitslosenversicherungspflichtig === false
+            ? 'keine'
+            : e.regelaltersgrenzeErreicht ? 'nurArbeitgeber' : 'voll',
+    };
+}
+
 function berechneRoh(e: RechnerEingabe, stand: Rechtsstand) {
     const kvArt = e.krankenversicherung;
     const ueberschreibungen = { ...stand.svUeberschreibungen };
@@ -125,8 +171,21 @@ function berechneRoh(e: RechnerEingabe, stand: Rechtsstand) {
                 : e.pkvArbeitgeberzuschussMonat
             : 0;
 
+    const { rv, av } = tragung(e);
+    const laufend = pflichtBrutto(e);
+    const bonus = e.sonstigeBezuege ?? 0;
+    // § 3 Nr. 21 EStG: nur steuerfrei, die Beiträge bleiben auf dem vollen Entgelt.
+    const freibetrag = e.aktivrente ? stand.sv.aktivrenteFreibetrag.wert : 0;
+    const freiLaufend = Math.min(laufend, freibetrag);
+    const freiBonus = Math.min(bonus, freibetrag - freiLaufend);
+    const steuerBrutto = r2(laufend - freiLaufend);
+
     const sv = berechneSozialabgaben({
-        bruttoJahr: e.bruttoJahr,
+        rv,
+        av,
+        kvErmaessigt: e.vollrente,
+        minijobRvBefreiung: e.minijobRvBefreiung,
+        bruttoJahr: laufend,
         bundesland: e.bundesland,
         kvZusatzProzent: e.kvZusatzProzent,
         kinderFuerPflege: e.kinderFuerPflege,
@@ -146,7 +205,9 @@ function berechneRoh(e: RechnerEingabe, stand: Rechtsstand) {
     });
 
     const steuerEingabe: LohnsteuerEingabe = {
-        bruttoJahr: e.bruttoJahr,
+        bruttoJahr: steuerBrutto,
+        faktor: e.faktor,
+        kalenderjahr: stand.jahr,
         steuerklasse: e.steuerklasse,
         kinderfreibetraege: e.kinderfreibetraege,
         alter: e.alter,
@@ -163,10 +224,11 @@ function berechneRoh(e: RechnerEingabe, stand: Rechtsstand) {
                       arbeitgeberzuschussMonat: sv.arbeitgeber.kv / 12,
                   }
                 : { art: 'gesetzlich' },
-        arbeitslosenversicherungspflichtig: e.arbeitslosenversicherungspflichtig ?? true,
-        rentenversicherungspflichtig: e.rentenversicherungspflichtig ?? true,
+        // Die PAP-Merker beschreiben den Arbeitnehmeranteil.
+        arbeitslosenversicherungspflichtig: av === 'voll',
+        rentenversicherungspflichtig: rv === 'voll',
         jahresfreibetrag: e.jahresfreibetrag ?? 0,
-        sonstigeBezuege: e.sonstigeBezuege ?? 0,
+        sonstigeBezuege: r2(bonus - freiBonus),
     };
 
     const steuer = berechneLohnsteuer(steuerEingabe);
@@ -183,7 +245,7 @@ function berechneRoh(e: RechnerEingabe, stand: Rechtsstand) {
     let kirchensteuer = r2(steuer.kirchensteuer * faktor);
     let kirchensteuerSonst = r2(steuer.kirchensteuerSonstigeBezuege * faktor);
     if (e.kirchensteuer && e.kirchensteuerKappungProzent) {
-        const zvE = Math.max(0, e.bruttoJahr - sv.arbeitnehmer.summe - 1230 - 36);
+        const zvE = Math.max(0, steuerBrutto - sv.arbeitnehmer.summe - 1230 - 36);
         const gekappt = KIRCHENSTEUER.kappung.anwenden(
             kirchensteuer + kirchensteuerSonst,
             zvE,
@@ -198,28 +260,89 @@ function berechneRoh(e: RechnerEingabe, stand: Rechtsstand) {
 
     const steuerSumme = r2(lohnsteuer + soli + kirchensteuer + lstSonst + soliSonst + kirchensteuerSonst);
 
-    return { sv, steuerSumme, lohnsteuer, soli, kirchensteuer, lstSonst, soliSonst, kirchensteuerSonst };
+    return { sv, aktivrenteSteuerfrei: r2(freiLaufend + freiBonus), steuerSumme, lohnsteuer, soli, kirchensteuer, lstSonst, soliSonst, kirchensteuerSonst };
 }
 
 /** Das Bonusmodell setzt eine reguläre, ganzjährige Beschäftigung voraus. */
 export function bonusModellUnterstuetzt(e: RechnerEingabe): boolean {
-    const stand = e.szenarioId ? rechtsstandFuer(e.szenarioId) : RECHTSSTAND_GELTEND;
-    return !(e.sonstigeBezuege && e.sonstigeBezuege > 0) || e.bruttoJahr / 12 > werte(stand.sv).uebergangsbereichObergrenze;
+    return !(e.sonstigeBezuege && e.sonstigeBezuege > 0) ||
+        pflichtBrutto(e) / 12 > werte(standVon(e).sv).uebergangsbereichObergrenze;
+}
+
+/** Liegt das laufende Entgelt im Mini- oder Midijob-Bereich? */
+function imMiniOderMidijob(e: RechnerEingabe): boolean {
+    return pflichtBrutto(e) / 12 <= werte(standVon(e).sv).uebergangsbereichObergrenze;
+}
+
+/** Warum eine Eingabe nicht modelliert ist, oder null. */
+export function eingabeFehlerFuer(e: RechnerEingabe): string | null {
+    if (!bonusModellUnterstuetzt(e)) return 'Bonus bei Mini- und Midijobs ist nicht modelliert.';
+    if (e.faktor !== undefined) {
+        if (e.steuerklasse !== 4) return 'Ein Faktor ist nur in Steuerklasse IV möglich (§ 39f EStG).';
+        if (!(e.faktor > 0 && e.faktor < 1) || Math.abs(e.faktor * 1000 - Math.round(e.faktor * 1000)) > 1e-9) {
+            return 'Der Faktor muss größer als 0 und kleiner als 1 sein, mit höchstens drei Nachkommastellen.';
+        }
+    }
+    if (e.geldwerterVorteilMonat && imMiniOderMidijob(e)) {
+        return 'Ein geldwerter Vorteil bei Mini- und Midijobs ist nicht modelliert.';
+    }
+    if (e.aktivrente && !e.regelaltersgrenzeErreicht) {
+        return 'Die Aktivrente setzt das Erreichen der Regelaltersgrenze voraus (§ 3 Nr. 21 EStG).';
+    }
+    if (e.regelaltersgrenzeErreicht || e.vollrente || e.aktivrente) {
+        if (e.krankenversicherung === 'privat') return 'Rente und Aktivrente mit privater Krankenversicherung sind nicht modelliert.';
+        if (imMiniOderMidijob(e)) return 'Rente und Aktivrente in Mini- und Midijobs sind nicht modelliert.';
+    }
+    if (e.aktivrente && tragung(e).rv === 'keine') {
+        return 'Die Aktivrente setzt Rentenversicherungsbeiträge des Arbeitgebers voraus (§ 3 Nr. 21 EStG).';
+    }
+    const werteStand = werte(standVon(e).sv);
+    const monat = pflichtBrutto(e) / 12;
+    if (
+        (e.rentenversicherungspflichtig === false || e.arbeitslosenversicherungspflichtig === false) &&
+        e.krankenversicherung === 'gesetzlich' &&
+        monat > werteStand.geringfuegigkeitsgrenze &&
+        monat <= werteStand.uebergangsbereichObergrenze
+    ) {
+        return 'Midijob ohne volle Renten- und Arbeitslosenversicherungspflicht ist nicht modelliert.';
+    }
+    return null;
+}
+
+/**
+ * Entgeltpunkte eines Jahres. Bei befreitem Minijob nur im Verhältnis des
+ * Arbeitgeberbeitrags zum vollen Beitrag (§ 76b Abs. 2 SGB VI).
+ */
+export function entgeltpunkteFuer(e: RechnerEingabe, durchschnittsentgelt?: number): number {
+    const stand = standVon(e);
+    const basis = werte(stand.sv);
+    const entgelt = durchschnittsentgelt ?? basis.durchschnittsentgelt;
+    if (!entgelt || tragung(e).rv !== 'voll') return 0;
+    const brutto = pflichtBrutto(e) + (e.sonstigeBezuege ?? 0);
+    const bbg = stand.svUeberschreibungen?.bbgRvAv ?? basis.bbgRvAv;
+    const minijob = pflichtBrutto(e) / 12 <= basis.geringfuegigkeitsgrenze;
+    const quote = minijob && (e.minijobRvBefreiung ?? true)
+        ? basis.minijobRvPauschaleAg / (stand.svUeberschreibungen?.rvSatz ?? basis.rvSatz)
+        : 1;
+    return runden((Math.min(brutto, bbg) / entgelt) * quote, 4);
 }
 
 export function berechne(e: RechnerEingabe): RechnerErgebnis {
-    const stand = e.szenarioId ? rechtsstandFuer(e.szenarioId) : RECHTSSTAND_GELTEND;
-    if (!bonusModellUnterstuetzt(e)) throw new RangeError('Bonus bei Mini- und Midijobs ist nicht modelliert.');
+    const stand = standVon(e);
+    const fehler = eingabeFehlerFuer(e);
+    if (fehler) throw new RangeError(fehler);
     const roh = berechneRoh(e, stand);
     const { sv } = roh;
 
-    const bruttoGesamt = e.bruttoJahr + (e.sonstigeBezuege ?? 0);
-    const netto = r2(bruttoGesamt - sv.arbeitnehmer.summe - roh.steuerSumme);
+    // bruttoGesamt ist die Abgabenbasis; der Sachbezug wird nicht ausgezahlt.
+    const geldwerterVorteil = r2((e.geldwerterVorteilMonat ?? 0) * 12);
+    const bruttoGesamt = pflichtBrutto(e) + (e.sonstigeBezuege ?? 0);
+    const netto = r2(bruttoGesamt - geldwerterVorteil - sv.arbeitnehmer.summe - roh.steuerSumme);
 
     // Grenzabgabenquote: numerisch, inklusive Sozialabgaben.
     const oben = berechneRoh({ ...e, bruttoJahr: e.bruttoJahr + GRENZ_DELTA }, stand);
     const nettoOben =
-        e.bruttoJahr + GRENZ_DELTA + (e.sonstigeBezuege ?? 0) -
+        bruttoGesamt + GRENZ_DELTA - geldwerterVorteil -
         oben.sv.arbeitnehmer.summe -
         oben.steuerSumme;
     const grenzabgabenquote = bruttoGesamt > 0 ? ((GRENZ_DELTA - (nettoOben - netto)) / GRENZ_DELTA) * 100 : 0;
@@ -242,9 +365,35 @@ export function berechne(e: RechnerEingabe): RechnerErgebnis {
     if (e.kirchensteuerKappungProzent) {
         hinweise.push(KIRCHENSTEUER.kappung.hinweis);
     }
+    if (stand.jahr > PAP_META.jahr && stand.jahr === RECHTSSTAND_GELTEND.jahr) {
+        hinweise.push(UEBERGANG_LOHNSTEUER_HINWEIS);
+    }
+    if (e.faktor !== undefined) {
+        hinweise.push('Faktorverfahren: angesetzt ist der eingegebene Faktor laut Finanzamt (§ 39f EStG).');
+    }
+    if (geldwerterVorteil > 0) {
+        hinweise.push('Der geldwerte Vorteil erhöht Steuer- und Beitragsbemessung und wird nicht ausgezahlt.');
+    }
+    if (e.vollrente) {
+        hinweise.push('Vollrente: ermäßigter Krankenversicherungssatz ohne Krankengeldanspruch (§ 243 SGB V). Die Rente selbst und ihre Besteuerung sind nicht enthalten.');
+    }
+    if (e.regelaltersgrenzeErreicht) {
+        hinweise.push('Ab der Regelaltersgrenze entfällt dein Beitrag zur Arbeitslosenversicherung; mit Vollrente auch dein Rentenbeitrag. Der Arbeitgeberanteil bleibt.');
+    }
+    if (e.aktivrente) {
+        hinweise.push(
+            `Aktivrente (§ 3 Nr. 21 EStG): Bis ${stand.sv.aktivrenteFreibetrag.wert.toLocaleString('de-DE')} € Lohn im Jahr sind steuerfrei, nicht beitragsfrei. ` +
+                'Vereinfachung: Jahresbetrag statt monatsweiser Prüfung; die Vorsorgepauschale wird nur aus dem steuerpflichtigen Teil berechnet.' +
+                (e.steuerklasse === 6 ? ' In Steuerklasse VI nur mit Bestätigung gegenüber dem Arbeitgeber.' : '')
+        );
+    }
 
     return {
-        brutto: r2(bruttoGesamt),
+        brutto: r2(bruttoGesamt - geldwerterVorteil),
+        geldwerterVorteil,
+        aktivrenteSteuerfrei: roh.aktivrenteSteuerfrei,
+        entgeltpunkte: entgeltpunkteFuer(e),
+        ...(sv.art === 'minijob' ? { minijob: { rvBefreit: e.minijobRvBefreiung ?? true } } : {}),
         steuern: {
             lohnsteuer: roh.lohnsteuer,
             soli: roh.soli,
@@ -291,8 +440,7 @@ export function berechne(e: RechnerEingabe): RechnerErgebnis {
 
 /** Jahresarbeitsentgeltgrenze des aktiven Rechtsstands. */
 export function jaeg(szenarioId?: string | null): number {
-    const stand = szenarioId ? rechtsstandFuer(szenarioId) : RECHTSSTAND_GELTEND;
-    return stand.sv.jaeg.wert;
+    return standVon({ szenarioId }).sv.jaeg.wert;
 }
 
 export { SV_2026 };

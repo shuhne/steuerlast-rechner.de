@@ -141,7 +141,7 @@ rechnerischen Wert, der Rechner lässt den eigenen Kassensatz eingeben.
 | **Was** | Geringfügigkeitsgrenze, obere Grenze des Übergangsbereichs, Faktor F |
 | **Fundstelle** | § 8 und § 20 Abs. 2a SGB IV |
 | **Wo** | BMAS-Bekanntmachung des Faktors F, jährlich |
-| **Stand 2026** | Geringfügigkeitsgrenze 603 € (dynamisch: Mindestlohn × 130 / 3, aufgerundet), Obergrenze 2.000 €, Faktor F = 0,6619 |
+| **Stand 2026** | Geringfügigkeitsgrenze 603 € (dynamisch: Mindestlohn × 130 / 3, aufgerundet), Obergrenze 2.000 €, Faktor F = 0,6619 (2027: 633 € und 0,7683) |
 
 Faktor F lässt sich gegenrechnen: 28 % geteilt durch den
 Gesamtsozialversicherungsbeitragssatz. 2026: 0,28 / 0,423 = 0,6619.
@@ -154,6 +154,25 @@ Gesamtsozialversicherungsbeitragssatz. 2026: 0,28 / 0,423 = 0,6619.
 | RV-Beitragsbemessungsgrenzen ab 1891 | Anlage 2 SGB VI: <https://www.gesetze-im-internet.de/sgb_6/anlage_2.html> |
 | Durchschnittsentgelte ab 1891 | Anlage 1 SGB VI |
 | Zeitreihen der Rentenversicherung | Deutsche Rentenversicherung, „Rentenversicherung in Zeitreihen" |
+
+---
+
+### Fundstellen zum Rechtsstand 2027 (Stand 23.12.2026)
+
+| Wert | Fundstelle |
+|---|---|
+| Rechengrößen 2027 | SVBezGrV 2027, BGBl. 2026 I Nr. 387, <https://www.recht.bund.de/bgbl/1/2026/387/VO.html> |
+| RV 18,6 % | BGBl. 2026 I Nr. 375, 14.12.2026 |
+| Minijob-KV 17,5 % | § 249b Satz 1 SGB V i. d. F. BGBl. 2026 I Nr. 228, Art. 1 Nr. 64 |
+| Minijob-RV 15 % | § 172 Abs. 3 SGB VI |
+| Faktor F 0,7683 | § 20 Abs. 2a SGB IV i. d. F. BGBl. 2026 I Nr. 228, Art. 2 Nr. 1; BMAS-Pressemitteilung 21.12.2026 |
+| Ermäßigter KV-Satz 14,0 % | § 243 SGB V |
+| Versicherungsfreiheit im Rentenalter | § 5 Abs. 4, § 172 Abs. 1 SGB VI; § 28 Abs. 1, § 346 Abs. 3 SGB III |
+| Aktivrente | § 3 Nr. 21 EStG, BGBl. 2025 I Nr. 361 |
+| Faktorverfahren | § 39f EStG |
+| Entgeltpunkte im befreiten Minijob | § 76b Abs. 2 SGB VI |
+| Pflegereform (beschlossen) | <https://www.bundesrat.de/SharedDocs/beratungsvorgaenge/2026/0701-0800/0727-26.html> |
+| Einkommensteuerreform (Entwurf) | <https://www.bundesregierung.de/breg-de/aktuelles/einkommensteuerreform-2027-2451192> |
 
 ---
 

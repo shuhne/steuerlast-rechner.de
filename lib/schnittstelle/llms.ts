@@ -1,4 +1,12 @@
-import { PAP_META, RECHTSSTAENDE, RECHTSSTATUS_LABEL, runden, SV_2026 } from '../tax';
+import {
+    PAP_META,
+    RECHTSSTAENDE,
+    RECHTSSTAND_GELTEND,
+    RECHTSSTATUS_LABEL,
+    runden,
+    SV_GELTEND,
+    UEBERGANG_LOHNSTEUER_HINWEIS,
+} from '../tax';
 import type { Parameter } from '../tax';
 import { SEITE, absolut } from '../seite';
 import { herkunftAbsatz } from '../herkunft';
@@ -39,18 +47,19 @@ function quelleText(p: Parameter<number>): string {
 }
 
 const RECHENGROESSEN: Array<[string, Parameter<number>]> = [
-    ['Beitragsbemessungsgrenze Renten- und Arbeitslosenversicherung', SV_2026.bbgRvAv],
-    ['Beitragsbemessungsgrenze Kranken- und Pflegeversicherung', SV_2026.bbgKv],
-    ['Versicherungspflichtgrenze (Jahresarbeitsentgeltgrenze)', SV_2026.jaeg],
-    ['Beitragssatz Rentenversicherung (Arbeitnehmer und Arbeitgeber zusammen)', SV_2026.rvSatz],
-    ['Beitragssatz Arbeitslosenversicherung (zusammen)', SV_2026.avSatz],
-    ['Allgemeiner Beitragssatz Krankenversicherung (zusammen)', SV_2026.kvAllgemein],
-    ['Durchschnittlicher Zusatzbeitrag Krankenversicherung (zusammen)', SV_2026.kvZusatzDurchschnitt],
-    ['Beitragssatz Pflegeversicherung (zusammen)', SV_2026.pvSatz],
-    ['Zuschlag Pflegeversicherung für Kinderlose (nur Arbeitnehmer)', SV_2026.pvZuschlagKinderlose],
-    ['Geringfügigkeitsgrenze (Minijob)', SV_2026.geringfuegigkeitsgrenze],
-    ['Obergrenze Übergangsbereich (Midijob)', SV_2026.uebergangsbereichObergrenze],
-    ['Gesetzlicher Mindestlohn', SV_2026.mindestlohn],
+    ['Beitragsbemessungsgrenze Renten- und Arbeitslosenversicherung', SV_GELTEND.bbgRvAv],
+    ['Beitragsbemessungsgrenze Krankenversicherung', SV_GELTEND.bbgKv],
+    ['Beitragsbemessungsgrenze Pflegeversicherung', SV_GELTEND.bbgPv],
+    ['Versicherungspflichtgrenze (Jahresarbeitsentgeltgrenze)', SV_GELTEND.jaeg],
+    ['Beitragssatz Rentenversicherung (Arbeitnehmer und Arbeitgeber zusammen)', SV_GELTEND.rvSatz],
+    ['Beitragssatz Arbeitslosenversicherung (zusammen)', SV_GELTEND.avSatz],
+    ['Allgemeiner Beitragssatz Krankenversicherung (zusammen)', SV_GELTEND.kvAllgemein],
+    ['Durchschnittlicher Zusatzbeitrag Krankenversicherung (zusammen)', SV_GELTEND.kvZusatzDurchschnitt],
+    ['Beitragssatz Pflegeversicherung (zusammen)', SV_GELTEND.pvSatz],
+    ['Zuschlag Pflegeversicherung für Kinderlose (nur Arbeitnehmer)', SV_GELTEND.pvZuschlagKinderlose],
+    ['Geringfügigkeitsgrenze (Minijob)', SV_GELTEND.geringfuegigkeitsgrenze],
+    ['Obergrenze Übergangsbereich (Midijob)', SV_GELTEND.uebergangsbereichObergrenze],
+    ['Gesetzlicher Mindestlohn', SV_GELTEND.mindestlohn],
 ];
 
 /** Rechengrößen mit Wert und Quelle als Daten, für das MCP-Werkzeug `rechengroessen_abrufen`. */
@@ -70,7 +79,8 @@ export function rechengroessenListe() {
 /** Kurzliste für Agenten; vollständig in docs/wissensspeicher/offene-punkte.md. */
 const GRENZEN = [
     'Abgebildet ist der laufende Lohnsteuerabzug, nicht die Einkommensteuerveranlagung; Erstattungen oder Nachzahlungen aus der Steuererklärung sind nicht enthalten.',
-    'Nicht abgebildet: betriebliche Altersvorsorge und Entgeltumwandlung, geldwerte Vorteile (Dienstwagen), Faktorverfahren, Mehrfachbeschäftigung.',
+    'Nicht abgebildet: betriebliche Altersvorsorge und Entgeltumwandlung, Bewertung von Dienstwagen (nur der Betrag laut Lohnzettel ist eingebbar), Ermittlung des Faktors im Faktorverfahren, Mehrfachbeschäftigung, Besteuerung der Rente.',
+    UEBERGANG_LOHNSTEUER_HINWEIS,
     'Einmalzahlungen nur als Dezemberzahlung bei ganzjähriger Beschäftigung; bei Mini- und Midijobs nicht.',
     'Minijobs: Die übliche Pauschalsteuer des Arbeitgebers wird nicht über die Steuerklasse abgerechnet; das Ergebnis weist darauf hin.',
 ];
@@ -100,12 +110,12 @@ function beispieltabelle(): string {
 }
 
 export function llmsText(): string {
-    const jahr = PAP_META.jahr;
+    const jahr = RECHTSSTAND_GELTEND.jahr;
     const muster = musterfall(BEISPIEL_STUFEN[0], 1);
 
     return `# ${SEITE.name}
 
-> Brutto-Netto-Rechner für Deutschland, Rechtsstand ${jahr}. Lohnsteuer, Solidaritätszuschlag und Kirchensteuer folgen dem amtlichen Programmablaufplan ${jahr} des Bundesfinanzministeriums (Version ${PAP_META.version}, Stand ${PAP_META.stand}); der Rechenkern wird automatisch gegen die amtlichen Prüftabellen getestet. Kostenlos, ohne Anmeldung, ohne Tracking.
+> Brutto-Netto-Rechner für Deutschland, Rechtsstand ${jahr}. Lohnsteuer, Solidaritätszuschlag und Kirchensteuer folgen dem amtlichen Programmablaufplan ${PAP_META.jahr} (für ${jahr} vorläufig weiter gültig) des Bundesfinanzministeriums (Version ${PAP_META.version}, Stand ${PAP_META.stand}); der Rechenkern wird automatisch gegen die amtlichen Prüftabellen getestet. Kostenlos, ohne Anmeldung, ohne Tracking.
 
 Betreiber: ${SEITE.betreiber.name}. Keine Steuerberatung. Die Zahlen beschreiben den laufenden Lohnsteuerabzug; die endgültige Steuer ergibt sich erst aus der Einkommensteuerveranlagung. Zukunftsszenarien sind als solche gekennzeichnet und kein geltendes Recht.
 

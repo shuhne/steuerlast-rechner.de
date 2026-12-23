@@ -24,6 +24,32 @@ stehen im [Quellenregister](quellenregister.md).
 
 ---
 
+## Offen für 2027: zwei Ereignisse
+
+### Sobald das PNOG verkündet ist
+
+1. BGBl.-Fundstelle und Inkrafttreten prüfen (Zuschlag, Pflege-BBG, Faktor F ab 2028).
+2. `sozialversicherung.ts`: `bbgPv` und `pvZuschlagKinderlose` aus `SV_2027_ENTWURF` nach
+   `SV_2027` übernehmen, `rechtsstatus: 'geltendes_recht'`, Quelle = BGBl.
+3. `rechtsstaende.ts`: Szenario `2027-entwurf` auf denselben Inhalt wie `2027` setzen (ID wegen
+   API-Kompatibilität behalten) oder als Alias führen; Texte „noch nicht verkündet“ ändern
+   (`RECHTSSTAND_GELTEND.beschreibung`, Fern-Annahme, `lib/themen/jahr2027.ts`).
+4. Handrechnungen in `lib/tax/__tests__/rechtsstand2027.test.ts` und `rechengroessen2027.test.ts`
+   anpassen (48.000 € kinderlos: Pflege 1.296 € statt 1.152 €).
+5. Faktor F ab 2028 (Art. 4) in `mitFernWerten` abbilden.
+
+### Sobald der PAP 2027 bekannt gemacht ist
+
+1. Schritt 1 unten (XML, Generator, Prüftabellen-Fixture 2027).
+2. `lohnsteuer.ts` muss je Jahr den passenden Plan wählen: Der Rechtsstand `2026` und die
+   Prüftabelle 2026 müssen mit dem PAP 2026 weiterlaufen.
+3. `UEBERGANG_LOHNSTEUER_HINWEIS` und „vorläufig weiter gültig“ entfernen (Suche danach in `lib/`
+   und `app/`), `PRUEFTABELLEN` in `lib/herkunft.ts` ergänzen.
+4. Einkommensteuerreform: erst dann entfallen `REFORM_2027`-Anzeige und der Eintrag unter
+   `nichtModelliert`; die Beträge kommen aus dem PAP, nicht aus `reform2027.ts`.
+
+---
+
 ## Schritt 1 — Programmablaufplan einspielen
 
 Der einzige Weg, den Rechenkern zu ändern.
@@ -111,8 +137,8 @@ Zu prüfen:
 
 Bei jedem Wert `quelle.stand` und `gueltigAb` mitpflegen.
 
-Faktor F gegenrechnen: 28 % geteilt durch die Summe aller Beitragssätze
-einschließlich durchschnittlichem Zusatzbeitrag. Weicht das Ergebnis von der
+Faktor F gegenrechnen (seit 2027): (allgemeiner KV-Satz + durchschnittlicher Zusatzbeitrag +
+15 %) geteilt durch den Gesamtsozialversicherungsbeitragssatz. Weicht das Ergebnis von der
 BMAS-Bekanntmachung ab, stimmt eine der eingetragenen Zahlen nicht.
 
 ---
@@ -121,7 +147,7 @@ BMAS-Bekanntmachung ab, stimmt eine der eingetragenen Zahlen nicht.
 
 Datei: `lib/tax/parameter/rechtsstaende.ts`
 
-- [ ] Neues Jahr wird `RECHTSSTAND_GELTEND`
+- [ ] Neues Jahr wird `RECHTSSTAND_GELTEND` und `SV_GELTEND`; die Jahresangaben der Seite folgen daraus
 - [ ] Bisheriges Jahr bleibt als Vergleich wählbar
 - [ ] Entwurfsszenarien prüfen: Ist aus dem Entwurf Gesetz geworden? Dann
       Status hochstufen und die Zahlen durch die verkündeten ersetzen

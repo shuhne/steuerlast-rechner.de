@@ -35,7 +35,7 @@ Angaben verlassen das Gerät nicht.
 
 ## Funktionen
 
-- Netto nach geltendem Recht 2026, wahlweise nach einem anderen Rechtsstand
+- Netto nach dem Rechtsstand 2027 (verkündetes Recht, Lohnsteuer vorläufig nach dem Plan 2026), wahlweise 2026 oder ein anderer Rechtsstand
 - Vollständige Abzugsliste: Lohnsteuer, Solidaritätszuschlag, Kirchensteuer,
   Renten-, Arbeitslosen-, Kranken- und Pflegeversicherung
 - Arbeitgeberanteile und Gesamtkosten der Stelle
@@ -140,8 +140,10 @@ npx firebase login --reauth
 
 Der Rechner bildet den laufenden Lohnsteuerabzug ab. Die endgültige Steuer
 ergibt sich erst aus der Einkommensteuerveranlagung. Nicht abgebildet sind unter
-anderem betriebliche Altersvorsorge, geldwerte Vorteile, das Faktorverfahren und
-Mehrfachbeschäftigung. Die vollständige Liste steht in
+anderem betriebliche Altersvorsorge, die Bewertung von Dienstwagen (eingebbar ist
+der geldwerte Vorteil laut Lohnzettel), die Ermittlung des Faktors im
+Faktorverfahren (eingebbar ist der Faktor laut Finanzamt), Mehrfachbeschäftigung
+und die Besteuerung der Rente. Die vollständige Liste steht in
 [`offene-punkte.md`](docs/wissensspeicher/offene-punkte.md).
 
 Keine Steuerberatung.

@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { berechne, RechnerEingabe } from '../rechner';
 import { berechneSozialabgaben, maximalerPkvZuschuss } from '../sozialabgaben';
 import { beitragsabschlaegePflege, kinderlosenzuschlagPflege } from '../lohnsteuer';
+import { SV_2026 } from '../parameter/sozialversicherung';
 
 const basis = (o: Partial<RechnerEingabe> = {}): RechnerEingabe => ({
     bruttoJahr: 60000,
@@ -13,6 +14,7 @@ const basis = (o: Partial<RechnerEingabe> = {}): RechnerEingabe => ({
     kinderFuerPflege: 0,
     krankenversicherung: 'gesetzlich',
     kvZusatzProzent: 2.9,
+    szenarioId: '2026',
     ...o,
 });
 
@@ -37,6 +39,7 @@ describe('Sozialabgaben', () => {
     it('Beitragsbemessungsgrenzen greifen', () => {
         const r = berechneSozialabgaben({
             bruttoJahr: 150000,
+            parameter: SV_2026,
             bundesland: 'BE',
             kvZusatzProzent: 2.9,
             kinderFuerPflege: 0,
@@ -120,11 +123,11 @@ describe('Sozialabgaben', () => {
     });
 
     it('Maximaler Arbeitgeberzuschuss zur PKV 2026', () => {
-        const z = maximalerPkvZuschuss('BE', 2.9);
+        const z = maximalerPkvZuschuss('BE', 2.9, SV_2026);
         expect(z.kv).toBeCloseTo(508.59, 2);
         expect(z.pv).toBe(104.63); // 5.812,50 x 1,8 %
         expect(z.summe).toBe(613.22);
-        expect(maximalerPkvZuschuss('SN', 2.9).pv).toBe(75.56);
+        expect(maximalerPkvZuschuss('SN', 2.9, SV_2026).pv).toBe(75.56);
     });
 });
 
@@ -234,7 +237,7 @@ describe('Rechner', () => {
         const heute = berechne(basis({ bruttoJahr: 60000 }));
         const morgen = berechne(basis({ bruttoJahr: 60000, szenarioId: '2027-entwurf' }));
         expect(morgen.sozialabgaben.summe).toBeGreaterThan(heute.sozialabgaben.summe);
-        expect(morgen.rechtsstand.rechtsstatus).toBe('regierungsentwurf');
+        expect(morgen.rechtsstand.rechtsstatus).toBe('beschlossen');
         expect(heute.rechtsstand.rechtsstatus).toBe('geltendes_recht');
     });
 

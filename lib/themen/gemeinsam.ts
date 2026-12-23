@@ -13,9 +13,8 @@ import { euro } from '../schnittstelle/nettoabfrage';
  * fertige Zeichenketten sind davor sicher.
  *
  * Beim Jahreswechsel: Die Beispiele rechnen mit dem geltenden Recht
- * (`SV_2026` bzw. dem Rechtsstand des Kerns); `/2027` vergleicht `SV_2026`
- * mit `SV_2027` und dem Szenario `2027-entwurf`. Dort Jahre und Verweise
- * nachführen, siehe docs/wissensspeicher/runbook-jahreswechsel.md.
+ * (`SV_GELTEND`); `/2027` vergleicht den Rechtsstand 2026 mit 2027 und nennt
+ * die Pflegereform aus `2027-entwurf`. Dort Jahre und Verweise nachführen, siehe docs/wissensspeicher/runbook-jahreswechsel.md.
  */
 
 export interface FaqEintrag {
@@ -24,7 +23,7 @@ export interface FaqEintrag {
 }
 
 /** Datum der letzten Recherche für Rechtsstand-Aussagen der Themenseiten (JJJJ-MM-TT). */
-export const RECHERCHESTAND = '2026-12-10';
+export const RECHERCHESTAND = '2026-12-23';
 
 export const pct = (wert: number, nachkomma = 1): string =>
     `${wert.toLocaleString('de-DE', { minimumFractionDigits: nachkomma, maximumFractionDigits: nachkomma })} %`;

@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, createElement, useContext, useMemo, useState } from 'react';
+import { createContext, createElement, useCallback, useContext, useMemo, useState } from 'react';
 import {
     berechne,
     berechne1958,
@@ -9,15 +9,32 @@ import {
     stundenlohn,
     teilzeitanalyse,
     jaeg,
-    svWerte,
-    SV_2026,
+    eingabeFehlerFuer,
+    monatsvergleich,
+    nettoZuBrutto,
     rechtsstandFuer,
     RECHTSSTAND_GELTEND,
+    RECHTSSTAND_2026,
+    RECHTSSTAND_2027,
 } from '../../lib/tax';
-import { bonusModellUnterstuetzt } from '../../lib/tax/rechner';
 import type { RechnerEingabe } from '../../lib/tax';
 import { einordnen } from '../../lib/statistik/verdienste';
 import { kaufkraftreihe } from '../../lib/statistik/kaufkraft';
+import {
+    alsEingabe,
+    bruttoAus,
+    eingabeAus,
+    elternteilSetzen,
+    parseFaktor,
+    parseZahl,
+    partnerEingabe,
+    STANDARD,
+    wochenstundenAus,
+    type RechnerZustand,
+} from './zustand';
+
+export { parseZahl, STANDARD };
+export type { RechnerZustand };
 
 /**
  * Zustand und Berechnung des Rechners.
@@ -30,67 +47,6 @@ import { kaufkraftreihe } from '../../lib/statistik/kaufkraft';
  */
 
 export type Ansicht = 'rechner' | 'historisch';
-
-export interface RechnerZustand {
-    bruttoEingabe: string;
-    periode: 'jahr' | 'monat';
-    steuerklasse: number;
-    bundesland: string;
-    kirchensteuer: boolean;
-    alter: number;
-    kinderfreibetraege: number;
-    hatKinder: boolean;
-    kinderUnter25: number;
-    eigenerZusatzbeitrag: boolean;
-    krankenversicherung: 'gesetzlich' | 'privat';
-    kvZusatzProzent: number;
-    pkvMonatsbeitrag: number;
-    wochenstunden: number;
-    sonstigeBezuege: number;
-    jahresfreibetrag: number;
-    kirchensteuerKappungProzent: number | null;
-    szenarioId: string;
-    bereinigung1958: 'lohn' | 'preis';
-    /** Was-waere-wenn: Gehaltserhoehung in Prozent auf das eingegebene Brutto. */
-    lohnerhoehungProzent: number;
-    /** Was-waere-wenn: Arbeitszeitanteil in Prozent. Wirkt auf Brutto und Stunden. */
-    arbeitszeitProzent: number;
-}
-
-export const STANDARD: RechnerZustand = {
-    bruttoEingabe: '',
-    periode: 'jahr',
-    steuerklasse: 1,
-    bundesland: 'BE',
-    kirchensteuer: false,
-    alter: 30,
-    kinderfreibetraege: 0,
-    hatKinder: false,
-    kinderUnter25: 0,
-    eigenerZusatzbeitrag: false,
-    krankenversicherung: 'gesetzlich',
-    kvZusatzProzent: 2.9,
-    pkvMonatsbeitrag: 0,
-    wochenstunden: 40,
-    sonstigeBezuege: 0,
-    jahresfreibetrag: 0,
-    kirchensteuerKappungProzent: null,
-    szenarioId: RECHTSSTAND_GELTEND.id,
-    bereinigung1958: 'lohn',
-    lohnerhoehungProzent: 0,
-    arbeitszeitProzent: 100,
-};
-
-export function parseZahl(text: string): number {
-    const wert = text.trim();
-    if (!wert) return 0;
-    // Deutsche Gruppierung oder Dezimalpunkt mit höchstens zwei Centstellen.
-    // Ungültige Eingaben bleiben sichtbar; niemals Zeichen still entfernen.
-    if (/^\d+(?:,\d{1,2})?$/.test(wert)) return Number(wert.replace(',', '.'));
-    if (/^\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?$/.test(wert)) return Number(wert.replace(/\./g, '').replace(',', '.'));
-    if (/^\d+\.\d{1,2}$/.test(wert)) return Number(wert);
-    return Number.NaN;
-}
 
 /**
  * Wechselt die Einheit, in der ueber das Gehalt gesprochen wird.
@@ -111,15 +67,19 @@ export function periodeWechseln(
 ): RechnerZustand {
     if (zustand.periode === neuePeriode) return zustand;
 
-    const wert = parseZahl(zustand.bruttoEingabe);
-    if (!Number.isFinite(wert) || wert <= 0) return { ...zustand, periode: neuePeriode };
-
-    const umgerechnet = neuePeriode === 'monat' ? wert / 12 : wert * 12;
+    // Beide Gehaltsfelder teilen sich die Einheit und werden gemeinsam umgerechnet.
+    const umrechnen = (text: string) => {
+        const wert = parseZahl(text);
+        if (!Number.isFinite(wert) || wert <= 0) return text;
+        return alsEingabe(neuePeriode === 'monat' ? wert / 12 : wert * 12);
+    };
 
     return {
         ...zustand,
         periode: neuePeriode,
-        bruttoEingabe: umgerechnet.toLocaleString('de-DE', { maximumFractionDigits: 2 }),
+        bruttoEingabe: umrechnen(zustand.bruttoEingabe),
+        partnerBrutto: umrechnen(zustand.partnerBrutto),
+        wunschNetto: umrechnen(zustand.wunschNetto),
     };
 }
 
@@ -163,12 +123,6 @@ export function useRechner() {
         setAnsicht('rechner');
     };
 
-    /** Das eingegebene Gehalt, ohne die Was-waere-wenn-Regler. */
-    const bruttoBasisJahr = useMemo(() => {
-        const v = parseZahl(z.bruttoEingabe);
-        return z.periode === 'monat' ? v * 12 : v;
-    }, [z.bruttoEingabe, z.periode]);
-
     /**
      * Die Regler veraendern nicht das Eingabefeld, sondern nur das Ergebnis.
      * Frueher wurde der berechnete Wert in das Feld zurueckgeschrieben - damit
@@ -177,24 +131,36 @@ export function useRechner() {
      */
     const hatAnpassung = z.lohnerhoehungProzent !== 0 || z.arbeitszeitProzent !== 100;
 
-    const bruttoJahr = useMemo(
-        () =>
-            bruttoBasisJahr *
-            (1 + z.lohnerhoehungProzent / 100) *
-            (z.arbeitszeitProzent / 100),
-        [bruttoBasisJahr, z.lohnerhoehungProzent, z.arbeitszeitProzent]
-    );
+    /** `basis`: Eingabe ohne Regler; `jahr`: womit gerechnet wird. */
+    const { basis: bruttoBasisJahr, jahr: bruttoJahr } = bruttoAus(z);
 
     /** Wochenstunden, auf die sich der Stundenlohn bezieht. */
-    const wochenstundenEffektiv = z.wochenstunden * (z.arbeitszeitProzent / 100);
+    const wochenstundenEffektiv = wochenstundenAus(z);
+
+    const setElternteil = (ja: boolean) => setZ((alt) => elternteilSetzen(alt, ja));
+
+    /** Ein geoeffneter Link: geteilte ersetzen den Zustand, andere legen sich darueber. */
+    const linkAnwenden = useCallback((werte: Partial<RechnerZustand>, vollstaendig: boolean) => {
+        setZ((alt) => ({
+            ...(vollstaendig ? STANDARD : alt),
+            // Ein neues Gehalt aus einem Link soll nicht durch alte Regler verzerrt werden.
+            ...(werte.bruttoEingabe ? { lohnerhoehungProzent: 0, arbeitszeitProzent: 100 } : {}),
+            ...werte,
+        }));
+        setAnsicht('rechner');
+    }, [setZ, setAnsicht]);
 
     const bruttoFehler = z.bruttoEingabe.trim() && (!Number.isFinite(bruttoJahr) || bruttoJahr <= 0 || bruttoJahr > 10_000_000)
         ? 'Bitte ein positives Gehalt eingeben, z. B. 5.000,00 oder 5000.00 (höchstens 10 Mio. € pro Jahr).' : null;
-    const eingabeFehler = bruttoFehler
+    const eingabe: RechnerEingabe = useMemo(() => eingabeAus(z, bruttoJahr), [bruttoJahr, z]);
+
+    const formFehler = bruttoFehler
         || (z.krankenversicherung === 'privat' && !(z.pkvMonatsbeitrag > 0) ? 'Bitte deinen PKV-Monatsbeitrag inklusive Pflegepflichtversicherung ergänzen.' : null)
         || (![z.alter, z.wochenstunden, z.kvZusatzProzent, z.kinderUnter25, z.kinderfreibetraege].every(Number.isFinite) ? 'Bitte die leeren Zahlenfelder ergänzen.' : null)
         || (!Number.isInteger(z.alter) || z.alter < 14 || z.alter > 100 || z.wochenstunden < 1 || z.wochenstunden > 80 || z.kvZusatzProzent < 0 || z.kvZusatzProzent > 10 || !Number.isInteger(z.kinderUnter25) || z.kinderUnter25 < 0 || z.kinderUnter25 > 20 || z.kinderfreibetraege < 0 || z.kinderfreibetraege > 20 || !Number.isInteger(z.kinderfreibetraege * 2) ? 'Bitte die gültigen Wertebereiche beachten: Alter und Kinder unter 25 in ganzen Zahlen, Kinderfreibeträge in halben Schritten.' : null)
-        || (z.sonstigeBezuege > 0 && bruttoJahr / 12 <= svWerte(SV_2026).uebergangsbereichObergrenze ? 'Bonus bei Mini- und Midijobs ist nicht modelliert. Bitte den Bonus entfernen.' : null);
+        || (z.steuerklasse === 4 && Number.isNaN(parseFaktor(z.faktor)) ? 'Der Faktor steht zwischen 0 und 1 mit höchstens drei Nachkommastellen, z. B. 0,957.' : null);
+    // Was der Rechenkern nicht abbildet, meldet er selbst - sonst wuerfe berechne() einen RangeError.
+    const eingabeFehler = formFehler || (bruttoJahr > 0 ? eingabeFehlerFuer(eingabe) : null);
     const hatEingabe = bruttoJahr > 0 && !eingabeFehler;
 
     /**
@@ -205,38 +171,15 @@ export function useRechner() {
     const setPeriode = (neue: 'jahr' | 'monat') => setZ((alt) => periodeWechseln(alt, neue));
     const setMonatlich = (m: boolean) => setPeriode(m ? 'monat' : 'jahr');
 
-    const eingabe: RechnerEingabe = useMemo(
-        () => ({
-            bruttoJahr,
-            steuerklasse: z.steuerklasse,
-            bundesland: z.bundesland,
-            kirchensteuer: z.kirchensteuer,
-            kirchensteuerKappungProzent: z.kirchensteuerKappungProzent,
-            alter: z.alter,
-            kinderfreibetraege: z.kinderfreibetraege,
-            kinderFuerPflege: z.hatKinder ? z.kinderUnter25 : 0,
-            hatKinder: z.hatKinder,
-            eigenerZusatzbeitrag: z.eigenerZusatzbeitrag,
-            krankenversicherung: z.krankenversicherung,
-            kvZusatzProzent: z.kvZusatzProzent,
-            pkvMonatsbeitrag: z.pkvMonatsbeitrag,
-            pkvArbeitgeberzuschussMonat: 'maximal',
-            jahresfreibetrag: z.jahresfreibetrag,
-            sonstigeBezuege: z.sonstigeBezuege,
-            szenarioId: z.szenarioId === RECHTSSTAND_GELTEND.id ? null : z.szenarioId,
-        }),
-        [bruttoJahr, z]
-    );
-
     const ergebnis = useMemo(
         () => (hatEingabe ? berechne(eingabe) : null),
         [hatEingabe, eingabe]
     );
 
-    /** Vergleichsergebnis nach geltendem Recht, wenn ein Szenario aktiv ist. */
+    /** Vergleichsergebnis nach dem Standard-Rechtsstand, wenn ein anderer gewaehlt ist. */
     const referenz = useMemo(
         () =>
-            hatEingabe && z.szenarioId !== RECHTSSTAND_GELTEND.id
+            hatEingabe && z.szenarioId !== RECHTSSTAND_GELTEND.id && !eingabeFehlerFuer({ ...eingabe, szenarioId: null })
                 ? berechne({ ...eingabe, szenarioId: null })
                 : null,
         [hatEingabe, eingabe, z.szenarioId]
@@ -245,7 +188,7 @@ export function useRechner() {
     /** Ergebnis ohne die Regler, als Vergleichsmassstab. */
     const basisErgebnis = useMemo(
         () =>
-            hatEingabe && hatAnpassung && bruttoBasisJahr > 0 && bonusModellUnterstuetzt({ ...eingabe, bruttoJahr: bruttoBasisJahr })
+            hatEingabe && hatAnpassung && bruttoBasisJahr > 0 && !eingabeFehlerFuer({ ...eingabe, bruttoJahr: bruttoBasisJahr })
                 ? berechne({ ...eingabe, bruttoJahr: bruttoBasisJahr })
                 : null,
         [hatEingabe, hatAnpassung, bruttoBasisJahr, eingabe]
@@ -257,7 +200,7 @@ export function useRechner() {
      * gegen eine Modellrechnung fuer 2035" waere unter der Ueberschrift
      * "heutiges Recht" schlicht falsch beschriftet.
      */
-    const ergebnisGeltendesRecht = referenz ?? ergebnis;
+    const ergebnisGeltendesRecht = z.szenarioId === RECHTSSTAND_GELTEND.id ? ergebnis : referenz;
 
     const teilzeit = useMemo(
         () =>
@@ -265,7 +208,7 @@ export function useRechner() {
                 ? teilzeitanalyse(
                       eingabe,
                       wochenstundenEffektiv,
-                      [100, 90, 80, 70, 60, 50]
+                      [100, 90, 80, 75, 70, 60, 50]
                   )
                 : null,
         [hatEingabe, eingabe, wochenstundenEffektiv]
@@ -279,9 +222,9 @@ export function useRechner() {
     const stunden = useMemo(
         () =>
             ergebnis
-                ? stundenlohn(ergebnis, wochenstundenEffektiv, svWerte(SV_2026).mindestlohn)
+                ? stundenlohn(ergebnis, wochenstundenEffektiv, rechtsstandFuer(z.szenarioId).sv.mindestlohn.wert)
                 : null,
-        [ergebnis, wochenstundenEffektiv]
+        [ergebnis, wochenstundenEffektiv, z.szenarioId]
     );
 
     const einordnung = useMemo(
@@ -294,10 +237,61 @@ export function useRechner() {
         [hatEingabe, ergebnis]
     );
 
+    const partner = useMemo(() => (hatEingabe ? partnerEingabe(eingabe, z) : null), [hatEingabe, eingabe, z]);
+    const partnerFehler = hatEingabe && !partner
+        ? 'Bitte ein positives Gehalt eingeben (höchstens 10 Mio. € pro Jahr) oder das Feld leeren.' : null;
     const paarvergleich = useMemo(
-        () => (hatEingabe && bonusModellUnterstuetzt({ ...eingabe, bruttoJahr: bruttoJahr * 0.6 }) ? steuerklassenvergleich(eingabe, { ...eingabe, bruttoJahr: bruttoJahr * 0.6 }) : null),
-        [hatEingabe, eingabe, bruttoJahr]
+        () => (partner && !eingabeFehlerFuer(partner) ? steuerklassenvergleich(eingabe, partner) : null),
+        [partner, eingabe]
     );
+
+    /** Netto-Plus fuer ein erhoehtes Brutto, voll durchgerechnet statt aus der Grenzquote. */
+    const mehrGehalt = useMemo(() => {
+        const plus = parseZahl(z.mehrBrutto);
+        if (!ergebnis || !(plus > 0) || plus > 1_000_000) return null;
+        const erhoeht = { ...eingabe, bruttoJahr: eingabe.bruttoJahr + plus * 12 };
+        if (eingabeFehlerFuer(erhoeht)) return null;
+        const neu = berechne(erhoeht);
+        return { plusMonat: plus, nettoMehrMonat: (neu.netto.jahr - ergebnis.netto.jahr) / 12 };
+    }, [z.mehrBrutto, ergebnis, eingabe]);
+
+    /** Januar-Check: immer 2026 gegen den Standard-Rechtsstand, unabhaengig von der Auswahl. */
+    const januar = useMemo(() => {
+        if (!hatEingabe) return null;
+        const fehler = [RECHTSSTAND_2026.id, RECHTSSTAND_GELTEND.id]
+            .map((szenarioId) => eingabeFehlerFuer({ ...eingabe, szenarioId }))
+            .find(Boolean);
+        return fehler
+            ? { fehler, vergleich: null }
+            : { fehler: null, vergleich: monatsvergleich(eingabe, RECHTSSTAND_2026.id, RECHTSSTAND_GELTEND.id) };
+    }, [hatEingabe, eingabe]);
+
+    /** Kinderlose: Monatswirkung der beschlossenen, noch nicht verkuendeten Pflegereform. */
+    const pflegeMehr = useMemo(() => {
+        if (!ergebnis || z.hatKinder || z.szenarioId !== RECHTSSTAND_GELTEND.id) return null;
+        const mitReform = { ...eingabe, szenarioId: RECHTSSTAND_2027.id };
+        if (eingabeFehlerFuer(mitReform)) return null;
+        const weniger = ergebnis.netto.monat - berechne(mitReform).netto.monat;
+        return weniger >= 0.005 ? weniger : null;
+    }, [ergebnis, eingabe, z.hatKinder, z.szenarioId]);
+
+    /** Netto -> Brutto: `null` ohne Wunsch, `{ brutto: null }` wenn nicht erreichbar. */
+    const wunsch = useMemo(() => {
+        const v = parseZahl(z.wunschNetto);
+        if (!hatEingabe || !(v > 0) || eingabeFehlerFuer({ ...eingabe, bruttoJahr: 10_000_000 })) return null;
+        return { brutto: nettoZuBrutto(z.periode === 'monat' ? v * 12 : v, eingabe) };
+    }, [hatEingabe, eingabe, z.wunschNetto, z.periode]);
+
+    const wunschUebernehmen = () => {
+        const b = wunsch?.brutto;
+        if (!b) return;
+        setZ((alt) => ({
+            ...alt,
+            bruttoEingabe: alsEingabe(alt.periode === 'monat' ? b.bruttoMonat : b.bruttoJahr),
+            lohnerhoehungProzent: 0,
+            arbeitszeitProzent: 100,
+        }));
+    };
 
     const historisch = useMemo(
         () =>
@@ -319,6 +313,10 @@ export function useRechner() {
     return {
         z,
         setzen,
+        eingabe,
+        ergebnisMinijob: bruttoJahr > 0 && bruttoJahr / 12 + z.geldwerterVorteilMonat <= rechtsstand.sv.geringfuegigkeitsgrenze.wert,
+        setElternteil,
+        linkAnwenden,
         zuruecksetzen,
         ansicht,
         setAnsicht,
@@ -342,6 +340,12 @@ export function useRechner() {
         einordnung,
         kaufkraft,
         paarvergleich,
+        partnerFehler,
+        mehrGehalt,
+        januar,
+        pflegeMehr,
+        wunsch,
+        wunschUebernehmen,
         historisch,
         rechtsstand,
         pkvMoeglich,

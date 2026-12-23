@@ -3,7 +3,7 @@
 Stand der steuer-, abgaben- und sozialpolitischen Vorhaben, die den Rechner
 betreffen.
 
-**Rechengrößen aktualisiert: 22.09.2026; PAP 2027 und Einkommensteuerreform 2027: 10.12.2026; übrige Reformstände: 27.07.2026**
+**Stand 23.12.2026** (III/V und AV-Beitrag: 27.07.2026)
 
 **Für Recherche-Agenten:** Prüfe zuerst, ob ein Vorhaben seinen Status
 gewechselt hat. Ein Referentenentwurf, der Gesetz geworden ist, muss von
@@ -13,6 +13,17 @@ mit den tatsächlich verkündeten Zahlen ersetzt werden.
 Statusdefinitionen: siehe `lib/tax/parameter/typen.ts`.
 
 ---
+
+## A0 — Geltendes Recht 2027 (Standard-Rechtsstand `2027`)
+
+| Vorhaben | Inhalt | Fundstelle |
+|---|---|---|
+| SVBezGrV 2027 | BBG RV/AV 106.200 €, BBG KV 76.500 €, JAEG 84.150 €, § 6 Abs. 7 SGB V 72.900 €, Abs. 8 80.550 €, vorl. Durchschnittsentgelt 53.452 €, Bezugsgröße 49.560 € | [BGBl. 2026 I Nr. 387](https://www.recht.bund.de/bgbl/1/2026/387/VO.html), 18.12.2026 |
+| Rentenbeitrag 2027 | 18,6 % | BGBl. 2026 I Nr. 375, 14.12.2026 |
+| AV / KV / Zusatzbeitrag | 2,6 % / 14,6 % / 2,9 % | § 341 Abs. 2 SGB III, § 241 SGB V, BMG 30.10.2026 |
+| GKV-Beitragssatzstabilisierungsgesetz | Minijob-KV-Pauschale 17,5 % (bisher 13 %); Faktor F nach neuer Formel = 0,7683 | BGBl. 2026 I Nr. 228, Art. 1 Nr. 64 und Art. 2 Nr. 1; [BMAS 21.12.2026](https://www.bmas.de/DE/Service/Presse/Pressemitteilungen/2026/das-aendert-sich-im-neuen-jahr.html) (Bundesanzeiger zum Faktor F nicht belegt) |
+| Mindestlohn / Minijobgrenze | 14,60 € / 633 € | MiLoAV 5 |
+| Lohnsteuer | PAP 2026 gilt ab Januar 2027 vorläufig weiter, spätere Korrektur nach § 41c EStG | BMF-Schreiben 04.12.2026 |
 
 ## A — Geltendes Recht 2026
 
@@ -29,146 +40,42 @@ Im Rechner vollständig abgebildet.
 | Mindestlohn | 13,90 € | Fünfte Mindestlohnanpassungsverordnung |
 | Rentenniveau | Haltelinie 48 % bis einschließlich der Anpassung zum 01.07.2031 | Rentenpaket 2025 |
 
-**Nicht abgebildet, obwohl geltendes Recht:** Die Aktivrente ist ein
-Steuerfreibetrag für eine besondere Personengruppe und im Rechner nicht
-vorgesehen. Wer sie ergänzen will: Der PAP kennt dafür keinen Merker; sie wäre
-über einen Freibetrag abzubilden. Vorher fachlich prüfen.
+**Aktivrente:** im Rechenkern seit 23.12.2026 abgebildet (`aktivrente`, § 3 Nr. 21 EStG,
+BGBl. 2025 I Nr. 361); Grenzen siehe offene-punkte.md.
 
 ---
 
-## B — Veröffentlichte Entwürfe
-
-Im Rechner als Szenario `2027-entwurf` abgebildet, gekennzeichnet als
-`regierungsentwurf` (Stand 10.12.2026; Parametersatz `SV_2027`).
-
-### Sozialversicherungsrechengrößen-Verordnung 2027
-
-Kabinett 07.10.2026, **Bundesrat stimmte am 20.11.2026 zu**
-([BR-Drs. 576/26 (Beschluss)](https://dserver.bundestag.de/brd/2026/0576-26B.pdf)).
-Die BGBl.-Verkündung ist am 10.12.2026 **nicht belegt**; deshalb Status
-`regierungsentwurf` statt `geltendes_recht`. Bei Verkündung hochstufen.
-
-| Größe | Monat | Jahr |
-|---|---:|---:|
-| BBG Rente / Arbeitslosigkeit | 8.850 € | 106.200 € |
-| BBG Krankenversicherung | 6.375 € | 76.500 € |
-| Allgemeine JAEG (§ 6 Abs. 6 SGB V) | 7.012,50 € | 84.150 € |
-| Besondere JAEG (§ 6 Abs. 7 SGB V) | 6.075 € | 72.900 € |
-| Vorläufiges Durchschnittsentgelt | — | 53.452 € |
-
-Die KV-Grenze enthält die Sonderanhebung (+300 €/Monat) bereits.
-Die Szenarien ab 2030 behalten ihre ausdrücklich eigene Fortschreibung.
-
-Pflegegrenze: Ohne PNOG verweist § 55 Abs. 2 SGB XI auf § 6 Abs. 7 SGB V, also
-72.900 €/Jahr (hergeleitet, `belastbarkeit: 'hergeleitet'`). Die im PNOG
-vorgesehene Anhebung ist **nichtModelliert**: RefE (05.06.2026) verwies auf § 6 Abs. 6
-(84.150 €), der Regierungsentwurf nennt „+300 €/Monat, angelehnt an die GKV" ohne Betrag.
-
-Weitere 2027-Werte in `SV_2027`: durchschnittlicher Zusatzbeitrag **2,9 %**
-([BMG-Pressemitteilung 30.10.2026](https://www.bundesgesundheitsministerium.de/presse/pressemitteilungen/zusatzbeitragssatz-gkv-2027-festgelegt),
-Schätzerkreis 14.10.2026; Bundesanzeiger-Fundstelle nicht belegt), RV 18,6 % (Projektion),
-AV 2,6 %, KV 14,6 %, PV 3,6 %, Kinderlosenzuschlag nach geltendem Recht 0,6;
-Mindestlohn 14,60 €, Minijobgrenze 633 € (hergeleitet), Faktor F 0,6619 (hergeleitet).
+## B — Beschlossen, noch nicht verkündet
 
 ### Pflegeneuordnungsgesetz (PNOG)
 
 | | |
 |---|---|
-| **Stand** | Regierungsentwurf, [Kabinett 30.09.2026](https://www.bundesgesundheitsministerium.de/presse/pressemitteilungen/kabinett-beschliesst-pflegeneuordnungsgesetz); erste Lesung im Bundestag, nicht beschlossen |
-| **Vorgeschichte** | Bund-Länder-Arbeitsgruppe „Zukunftspakt Pflege", Ergebnisse am 11.12.2025; RefE BMG vom 04.06.2026 |
-| **Für den Rechner relevant** | Zuschlag für Kinderlose steigt von 0,6 auf **0,9** Punkte (RefE: 0,7); Anhebung der Pflege-BBG; Pauschalbeitrag für Minijobs geplant |
-| **Im Rechner** | Szenario `2027-entwurf` nutzt 0,9 als `regierungsentwurf`; `SV_2027` (geltendes Recht) bleibt bei 0,6. Widerstand in der SPD-Fraktion gemeldet, Änderungen möglich |
-| **Zu beobachten** | Bundestag, Bundesrat, Verkündung. Dann Zuschlag und BBG in `SV_2027` festschreiben |
-
-### Programmablaufplan 2027
-
-Am 10.12.2026 **nicht bekannt gemacht**. Primärquelle: [BMF-Schreiben vom 04.12.2026](https://www.bundesfinanzministerium.de/Content/DE/Downloads/Steuern/Steuerarten/Lohnsteuer/Programmablaufplan/2026-12-04-berechnung-ermittlung-LSt-ab-Januar-2027.pdf?__blob=publicationFile&v=3)
-(GZ IV C 5 - S 2361/00025/017/034, auf der [BMF-Seite zum Programmablaufplan](https://www.bundesfinanzministerium.de/Web/DE/Themen/Steuern/Steuerarten/Lohnsteuer/Programmablaufplan/programmablaufplan.html) der jüngste
-Eintrag): Arbeitgeber rechnen ab Januar 2027 bis zu einem noch zu bestimmenden Zeitpunkt nach der
-Bekanntmachung der PAP 2027 nach den PAP 2026; danach in der Regel Korrektur nach § 41c EStG.
-Anlass ist das laufende Gesetzgebungsverfahren zum Einkommensteuerreformgesetz 2027. Erst mit der
-endgültigen XML einspielen (Runbook Schritt 1). Dargestellt auf der Themenseite `/2027`.
-
-### GKV-Beitragssatzstabilisierungsgesetz
-
-| | |
-|---|---|
-| **Stand** | Kabinettsentwurf |
-| **Hintergrund** | BMG beziffert die strukturelle Finanzierungslücke 2027 auf bis zu 15 Mrd. €, entsprechend rund 0,75 Beitragssatzpunkten. Das IGES-Institut rechnet mit 11,8 Mrd. € ungedecktem Bedarf, entsprechend rund 0,6 Punkten |
-| **Ergebnis** | Durchschnittlicher Zusatzbeitrag 2027 am 30.10.2026 auf 2,9 % festgelegt (unverändert zu 2026) |
-
-Die Lohnsteuer bleibt beim amtlichen PAP 2026. Die steuerliche Rückwirkung
-höherer Grenzen wird noch nicht vollständig abgebildet und im Szenario benannt.
-Regressionstests prüfen die Grenzen, getrennte KV/PV-Beiträge, Sachsen und
-PKV-Zuschüsse mit unabhängig aus den Quellen hergeleiteten Sollbeträgen.
-
----|---|
-| **Stand** | Referentenentwurf BMG vom 04.06.2026 |
-| **Vorgeschichte** | Bund-Länder-Arbeitsgruppe „Zukunftspakt Pflege", Ergebnisse am 11.12.2025 |
-| **Für den Rechner relevant** | Zuschlag für Kinderlose steigt von 0,6 auf 0,7 Beitragssatzpunkte; Anhebung der Beitragsbemessungsgrenze; Pauschalbeitrag für Minijobs geplant |
-| **Zu beobachten** | Kabinettsbeschluss, Bundestag, Bundesrat. Bei Verkündung Status hochstufen und `pvZuschlagKinderlose` in `SV_2027` festschreiben |
-
-### GKV-Beitragssatzstabilisierungsgesetz
-
-| | |
-|---|---|
-| **Stand** | Kabinettsentwurf |
-| **Hintergrund** | BMG beziffert die strukturelle Finanzierungslücke 2027 auf bis zu 15 Mrd. €, entsprechend rund 0,75 Beitragssatzpunkten. Das IGES-Institut rechnet mit 11,8 Mrd. € ungedecktem Bedarf, entsprechend rund 0,6 Punkten |
-| **Für den Rechner relevant** | Höhe des durchschnittlichen Zusatzbeitrags ab 2027 |
-| **Zu beobachten** | Die maßgebliche Zahl kommt nicht aus diesem Gesetz, sondern aus der BMG-Bekanntmachung nach § 242a SGB V im November 2026 |
+| **Stand** | Bundestag 11.12.2026, BR-Drs. 727/26, [Bundesrat 18.12.2026](https://www.bundesrat.de/SharedDocs/beratungsvorgaenge/2026/0701-0800/0727-26.html) ohne Vermittlungsausschuss; Verkündung am 23.12.2026 nicht belegt |
+| **Relevant** | Kinderlosenzuschlag 0,9 (Art. 1 Nr. 47); Pflege-BBG = KV-Grenze (§ 223 Abs. 4 SGB V), 76.500 €; ab 2028 Pflegesatz im Zähler des Faktors F (Art. 4) |
+| **Im Rechner** | Szenario `2027-entwurf` („2027 mit Pflegereform“), Status `beschlossen`. Fernszenarien mit Zuschlag 0,9; die Faktor-F-Änderung ab 2028 ist nur als Hinweis genannt |
+| **Zu tun** | Verkündung beobachten, siehe Runbook |
 
 ---
 
-## C — Politische Ankündigungen
-
-**Nicht im Rechner abgebildet.** Unter `nichtModelliert` benannt.
+## C — Entwürfe im Verfahren und Ankündigungen
 
 ### Einkommensteuerreform 2027
 
 | | |
 |---|---|
-| **Stand** | Politische Einigung im Koalitionsausschuss am 01.07.2026. Laut [BMF-Schreiben vom 04.12.2026](https://www.bundesfinanzministerium.de/Content/DE/Downloads/Steuern/Steuerarten/Lohnsteuer/Programmablaufplan/2026-12-04-berechnung-ermittlung-LSt-ab-Januar-2027.pdf?__blob=publicationFile&v=3) liegt ein **Regierungsentwurf** zum Einkommensteuerreformgesetz 2027 vor (Inkrafttreten 01.01.2027 vorgesehen, Beratungen laufen); **keine Beträge aus einer Primärquelle belegt** |
-| **Volumen** | rund 10 Mrd. € Entlastung pro Jahr |
-| **Geplant** | Anhebung von Grundfreibetrag, Kinderfreibetrag, Kindergeld und Arbeitnehmer-Pauschbetrag; Abflachung der zweiten Progressionszone mit Rechtsverschiebung des Spitzensteuersatz-Eckwerts |
-| **Gegenrichtung** | Reichensteuersatz 45 % bereits ab 250.000 € statt 277.826 €; neue Stufe 47 % ab 280.000 €; Minijob-Pauschsteuer von 2 % auf 5 % |
-| **Geplantes Inkrafttreten** | 01.01.2027 |
-
-**Warum nicht abgebildet:** Belegt sind Richtung, Volumen und das laufende
-Verfahren (BMF-Schreiben), nicht die Beträge. In Sekundärquellen kursieren Zahlen — etwa ein Grundfreibetrag von
-12.900 € bis 2028 in zwei Stufen und ein Kinderfreibetrag von 5.123 €. Beide
-ließen sich nicht gegen eine Primärquelle absichern, und die zweite passt nicht
-zur heutigen Systematik von Kinderfreibetrag plus BEA-Freibetrag.
-
-**Auswirkung auf die Szenarien:** Die 2027er und späteren Szenarien zeigen die
-Belastung deshalb **zu hoch**. Das steht so in `nichtModelliert` und wird in der
-Oberfläche angezeigt.
-
-**Was zu tun ist, sobald der Referentenentwurf vorliegt:** Neuen Rechtsstand
-`2027` mit `rechtsstatus: 'referentenentwurf'` anlegen. Da die Tarifänderung im
-PAP steckt, ist ein eigener generierter Rechenkern nötig — der PAP 2027
-erscheint aber erst im November 2026. Bis dahin ist die Tarifseite nicht
-seriös abbildbar. Der `steuerfaktor` ist dafür **kein** Ersatz: Er kann keine
-Entlastung im unteren und Belastung im oberen Bereich gleichzeitig darstellen.
+| **Stand** | Kabinettsbeschluss 02.09.2026; Bundestag und Bundesrat müssen noch zustimmen ([Bundesregierung, 18.12.2026](https://www.bundesregierung.de/breg-de/aktuelles/einkommensteuerreform-2027-2451192)) |
+| **Geplante Beträge 2027** | Grundfreibetrag 12.564 €, Kindergeld 267 € (bisher 259 €), Kinderfreibetrag 10.056 €, Arbeitnehmer-Pauschbetrag 1.430 € |
+| **Im Rechner** | `parameter/reform2027.ts` (`regierungsentwurf`), auf `/2027` angezeigt, **nicht** eingerechnet. Die Tarifänderung kommt erst mit dem PAP 2027 |
 
 ### Erhöhung des Beitrags zur Arbeitslosenversicherung
 
-| | |
-|---|---|
-| **Stand** | Öffentliche Äußerung der BA-Vorstandsvorsitzenden, Juli 2026 |
-| **Hintergrund** | Defizit der Bundesagentur für Arbeit von rund 10 Mrd. € im Jahr 2026 |
-| **Optionen** | zinsloses Darlehen des Bundes, Bundeszuschuss oder Beitragserhöhung. 0,1 Punkte entsprächen rund 1,6 Mrd. € Mehreinnahmen |
-| **Bewertung** | Die BA strebt eine Erhöhung ausdrücklich nicht an. Nicht als wahrscheinlich behandeln |
+Für 2027 gilt 2,6 %. Äußerungen der BA aus Juli 2026 sind nicht als wahrscheinlich zu behandeln.
 
 ### Abschaffung der Steuerklassen III und V
 
-| | |
-|---|---|
-| **Stand** | **Nicht in Umsetzung** |
-| **Historie** | Das Steuerfortentwicklungsgesetz sah eine Überführung zum 01.01.2030 vor. Nach dem Bruch der Ampelkoalition wurde die Regelung gestrichen |
-| **Aktuell** | Die Koalition aus CDU/CSU und SPD setzt die Reform nicht um |
-
-Frühere Fassungen der FAQ behaupteten, das Faktorverfahren werde „seit 2026
-stärker gefördert". Das war unbelegt und sachlich überholt.
+**Nicht in Umsetzung.** Das Steuerfortentwicklungsgesetz sah eine Überführung zum 01.01.2030 vor;
+nach dem Bruch der Ampelkoalition wurde die Regelung gestrichen.
 
 ---
 

@@ -1,5 +1,5 @@
 import type { Metadata, MetadataRoute } from 'next';
-import { PAP_META, SV_2026, SV_2027 } from './tax';
+import { RECHTSSTAND_GELTEND, SV_GELTEND, SV_2027 } from './tax';
 import { MIDIJOB_BEISPIELE } from './themen/midijob';
 import { SEITE } from './seite';
 import { rechtsstandDatum } from './herkunft';
@@ -53,7 +53,7 @@ export interface Seite {
     inLlms?: boolean;
 }
 
-const JAHR = PAP_META.jahr;
+const JAHR = RECHTSSTAND_GELTEND.jahr;
 
 const STATISCHE_SEITEN: Seite[] = [
     {
@@ -63,7 +63,7 @@ const STATISCHE_SEITEN: Seite[] = [
         beschreibung: `Netto ${JAHR} nach dem amtlichen Verfahren des Bundesfinanzministeriums berechnen – mit Teilzeitanalyse, Grenzbelastung und Szenarien. Kostenlos, ohne Tracking, im Browser.`,
         llms: 'interaktiv mit Teilzeitanalyse, Grenzbelastung, Paarvergleich und Szenarien; rechnet vollständig im Browser',
         thema: 'Brutto-Netto-Berechnung in Deutschland',
-        stand: '2026-10-23',
+        stand: '2026-12-23',
         changeFrequency: 'weekly',
         priority: 1,
         indexierbar: true,
@@ -79,7 +79,7 @@ const STATISCHE_SEITEN: Seite[] = [
         llms: 'Netto für typische Gehälter nach Steuerklasse',
         thema: `Monatsnetto ${JAHR} nach Steuerklasse`,
         eltern: '/',
-        stand: '2026-10-23',
+        stand: '2026-12-23',
         changeFrequency: 'monthly',
         priority: 0.9,
         indexierbar: true,
@@ -92,7 +92,7 @@ const STATISCHE_SEITEN: Seite[] = [
         llms: 'Methode, Sozialabgaben, Grenzabgabenquote, Teilzeit',
         thema: 'Fragen zu Lohnsteuer, Sozialabgaben und Netto',
         eltern: '/',
-        stand: '2026-10-23',
+        stand: '2026-12-23',
         changeFrequency: 'monthly',
         priority: 0.8,
         indexierbar: true,
@@ -117,7 +117,7 @@ const STATISCHE_SEITEN: Seite[] = [
         llms: 'Netto bei Vollzeit, 80 % und 50 %, Netto je Stunde, Grenzabgabenquote',
         thema: `Netto und Grenzabgabenquote bei Teilzeit ${JAHR}`,
         eltern: '/',
-        stand: '2026-12-10',
+        stand: '2026-12-23',
         changeFrequency: 'monthly',
         priority: 0.8,
         indexierbar: true,
@@ -130,7 +130,7 @@ const STATISCHE_SEITEN: Seite[] = [
         llms: 'III/V gegen IV/IV mit gerechneten Beispielen; Faktorverfahren und Reformstand',
         thema: `Steuerklassenkombinationen für Ehepaare ${JAHR}`,
         eltern: '/',
-        stand: '2026-12-10',
+        stand: '2026-12-23',
         changeFrequency: 'monthly',
         priority: 0.8,
         indexierbar: true,
@@ -140,12 +140,12 @@ const STATISCHE_SEITEN: Seite[] = [
         titel: `Midijob ${JAHR}: Übergangsbereich und Faktor F`,
         seitentitel: `Midijob ${JAHR}: Grenzen, Faktor F und Netto im Übergangsbereich`,
         beschreibung:
-            `Zwischen ${euro(SV_2026.geringfuegigkeitsgrenze.wert, 0)} und ${euro(SV_2026.uebergangsbereichObergrenze.wert, 0)} brutto im Monat zahlst du ${JAHR} reduzierte Sozialabgaben: ` +
+            `Zwischen ${euro(SV_GELTEND.geringfuegigkeitsgrenze.wert, 0)} und ${euro(SV_GELTEND.uebergangsbereichObergrenze.wert, 0)} brutto im Monat zahlst du ${JAHR} reduzierte Sozialabgaben: ` +
             `Grenzen, Faktor F und gerechnete Beispiele für ${MIDIJOB_BEISPIELE.map((b) => euro(b, 0)).join(', ')}.`,
         llms: 'Grenzen und Faktor F des Übergangsbereichs, Netto und reduzierte Sozialabgaben an Beispielen',
         thema: `Übergangsbereich (Midijob) ${JAHR}`,
         eltern: '/',
-        stand: '2026-12-10',
+        stand: '2026-12-23',
         changeFrequency: 'monthly',
         priority: 0.8,
         indexierbar: true,
@@ -160,7 +160,7 @@ const STATISCHE_SEITEN: Seite[] = [
         llms: 'Rechengrößen 2027 mit Rechtsstatus und Quelle; Stand von Programmablaufplan und Einkommensteuerreform',
         thema: `Änderungen bei Sozialabgaben und Lohnsteuer ${SV_2027.jahr}`,
         eltern: '/',
-        stand: '2026-12-10',
+        stand: '2026-12-23',
         changeFrequency: 'weekly',
         priority: 0.8,
         indexierbar: true,
@@ -200,7 +200,7 @@ function stufenSeiten(): Seite[] {
                       `Mit Steuerklasse II bis VI, Kirchensteuer, Kind, Abzügen und Grenzbelastung.`,
             thema: `${s.zeitraum === 'monat' ? 'Monatsnetto' : 'Jahresnetto'} ${JAHR} bei ${brutto} brutto`,
             eltern: '/brutto-netto-tabelle',
-            stand: '2026-12-10',
+            stand: '2026-12-23',
             changeFrequency: 'monthly' as const,
             priority: 0.6,
             indexierbar: true,

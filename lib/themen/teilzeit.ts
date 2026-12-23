@@ -1,4 +1,4 @@
-import { berechne, runden, stundenlohn, SV_2026, teilzeitanalyse } from '../tax';
+import { berechne, runden, stundenlohn, SV_GELTEND, teilzeitanalyse } from '../tax';
 import { euro, musterfall } from '../schnittstelle/nettoabfrage';
 import { eur0, pct } from './gemeinsam';
 import type { FaqEintrag } from './gemeinsam';
@@ -18,7 +18,7 @@ export function teilzeit() {
     const zeilen = punkte.map((p) => {
         const stunden = (TEILZEIT_WOCHENSTUNDEN * p.anteilProzent) / 100;
         const r = berechne({ ...muster.eingabe, bruttoJahr: p.bruttoJahr });
-        const s = stundenlohn(r, stunden, SV_2026.mindestlohn.wert);
+        const s = stundenlohn(r, stunden, SV_GELTEND.mindestlohn.wert);
         return {
             anteil: p.anteilProzent,
             stunden,
@@ -52,7 +52,7 @@ export function teilzeit() {
         `${vz.anteil} % ${vz.entgeltpunkte.toLocaleString('de-DE', { minimumFractionDigits: 2 })} Entgeltpunkte, bei ` +
         `${t80.anteil} % ${t80.entgeltpunkte.toLocaleString('de-DE', { minimumFractionDigits: 2 })} und bei ` +
         `${t50.anteil} % ${t50.entgeltpunkte.toLocaleString('de-DE', { minimumFractionDigits: 2 })} ` +
-        `(Brutto geteilt durch das vorläufige Durchschnittsentgelt von ${eur0(SV_2026.durchschnittsentgelt.wert)}).`;
+        `(Brutto geteilt durch das vorläufige Durchschnittsentgelt von ${eur0(SV_GELTEND.durchschnittsentgelt.wert)}).`;
 
     const faq: FaqEintrag[] = [
         {

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { bonusModellUnterstuetzt } from './rechner';
+import { bonusModellUnterstuetzt, eingabeFehlerFuer } from './rechner';
 import { RECHTSSTAENDE } from './parameter/rechtsstaende';
 
 /**
@@ -37,8 +37,19 @@ export const RechnerEingabeSchema = z.object({
     sonstigeBezuege: z.number().min(0).max(10_000_000).optional(),
     rentenversicherungspflichtig: z.boolean().optional(),
     arbeitslosenversicherungspflichtig: z.boolean().optional(),
+    faktor: z.number().gt(0).lt(1).optional(),
+    geldwerterVorteilMonat: z.number().min(0).max(100_000).optional(),
+    regelaltersgrenzeErreicht: z.boolean().optional(),
+    vollrente: z.boolean().optional(),
+    aktivrente: z.boolean().optional(),
+    minijobRvBefreiung: z.boolean().optional(),
     szenarioId: z.enum(szenarioIds).nullable().optional(),
 }).refine(bonusModellUnterstuetzt, { message: 'Bonus bei Mini- und Midijobs ist nicht modelliert.', path: ['sonstigeBezuege'] })
+.superRefine((e, ctx) => {
+    if (!bonusModellUnterstuetzt(e)) return;
+    const fehler = eingabeFehlerFuer(e);
+    if (fehler) ctx.addIssue({ code: 'custom', message: fehler });
+})
 .refine((e) => e.krankenversicherung !== 'privat' || (e.pkvMonatsbeitrag ?? 0) > 0, { message: 'PKV-Beitrag fehlt.', path: ['pkvMonatsbeitrag'] });
 
 export const Eingabe1958Schema = z.object({

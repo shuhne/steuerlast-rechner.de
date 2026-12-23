@@ -74,6 +74,14 @@ export interface SvParameter {
     faktorF: Parameter<number>;
     /** Gesetzlicher Mindestlohn, Euro/Stunde. */
     mindestlohn: Parameter<number>;
+    /** Arbeitgeber-Pauschale Krankenversicherung im Minijob. */
+    minijobKvPauschaleAg: Parameter<number>;
+    /** Arbeitgeber-Pauschale Rentenversicherung im Minijob. */
+    minijobRvPauschaleAg: Parameter<number>;
+    /** Ermäßigter Beitragssatz der Krankenversicherung (ohne Krankengeldanspruch). */
+    kvErmaessigt: Parameter<number>;
+    /** Steuerfreibetrag der Aktivrente, Euro/Jahr. */
+    aktivrenteFreibetrag: Parameter<number>;
 }
 
 export const SV_2026: SvParameter = {
@@ -124,27 +132,42 @@ export const SV_2026: SvParameter = {
         url: 'https://www.bmas.de/DE/Service/Gesetze-und-Gesetzesvorhaben/fuenfte-mindestlohnanpassungsverordnung-milov5.html',
         stand: '2026-01-01',
     }, 2026, { einheit: 'EUR/Stunde' }),
+    minijobKvPauschaleAg: belegt(0.13, {
+        herausgeber: 'Gesetzgeber',
+        titel: 'Pauschalbeitrag des Arbeitgebers zur Krankenversicherung bei geringfügiger Beschäftigung',
+        fundstelle: '§ 249b Satz 1 SGB V (Fassung bis 31.12.2026)',
+        url: 'https://www.gesetze-im-internet.de/sgb_5/__249b.html',
+        stand: '2026-01-01',
+    }, 2006, { gueltigBis: 2026 }),
+    minijobRvPauschaleAg: belegt(0.15, {
+        herausgeber: 'Gesetzgeber',
+        titel: 'Arbeitgeberanteil zur Rentenversicherung bei geringfügiger Beschäftigung',
+        fundstelle: '§ 172 Abs. 3 SGB VI',
+        url: 'https://www.gesetze-im-internet.de/sgb_6/__172.html',
+        stand: '2026-01-01',
+    }, 2006),
+    kvErmaessigt: belegt(0.14, {
+        herausgeber: 'Gesetzgeber',
+        titel: 'Ermäßigter Beitragssatz der Krankenversicherung',
+        fundstelle: '§ 243 SGB V',
+        url: 'https://www.gesetze-im-internet.de/sgb_5/__243.html',
+        stand: '2026-01-01',
+    }, 2015),
+    aktivrenteFreibetrag: belegt(24_000, {
+        herausgeber: 'Gesetzgeber',
+        titel: 'Aktivrentengesetz',
+        fundstelle: '§ 3 Nr. 21 EStG, BGBl. 2025 I Nr. 361',
+        url: 'https://www.gesetze-im-internet.de/estg/__3.html',
+        stand: '2026-01-01',
+    }, 2026, { einheit: 'EUR/Jahr' }),
 };
 
-/** Frühere Entwurfsquelle (BMAS-Tabelle); ersetzt durch den Bundesratsbeschluss. */
-export const SVBEZGRV_2027_ENTWURF: Quelle = {
-    herausgeber: 'Bundesministerium für Arbeit und Soziales',
-    titel: 'Referentenentwurf zur Sozialversicherungsrechengrößen-Verordnung 2027',
-    fundstelle: 'BMAS-Tabelle vom 21.09.2026',
-    url: 'https://www.bmas.de/DE/Service/Presse/Meldungen/2026/referentenentwurf-zur-sozialversicherungsrechengroessen-verordnung-2027.html',
-    stand: '2026-09-21',
-};
-
-/**
- * Bundesratsbeschluss zur SVBezGrV 2027. Verkündung im BGBl. am 10.12.2026
- * nicht belegt (Drucksache trägt noch Platzhalter) - daher nicht `geltendes_recht`.
- */
 export const SVBEZGRV_2027: Quelle = {
-    herausgeber: 'Bundesrat / Bundesregierung',
-    titel: 'Sozialversicherungsrechengrößen-Verordnung 2027 (Kabinett 07.10.2026)',
-    fundstelle: 'BR-Drs. 576/26 (Beschluss): Zustimmung des Bundesrates am 20.11.2026, 1070. Sitzung; BGBl.-Fundstelle noch offen',
-    url: 'https://dserver.bundestag.de/brd/2026/0576-26B.pdf',
-    stand: '2026-11-20',
+    herausgeber: 'Bundesregierung',
+    titel: 'Sozialversicherungsrechengrößen-Verordnung 2027 (SVBezGrV 2027)',
+    fundstelle: 'BGBl. 2026 I Nr. 387, ausgegeben am 18.12.2026',
+    url: 'https://www.recht.bund.de/bgbl/1/2026/387/VO.html',
+    stand: '2026-12-18',
 };
 
 export const PNOG_ENTWURF: Quelle = {
@@ -155,12 +178,13 @@ export const PNOG_ENTWURF: Quelle = {
     stand: '2026-06-05',
 };
 
-export const PNOG_REGIERUNGSENTWURF: Quelle = {
-    herausgeber: 'Bundesministerium für Gesundheit',
-    titel: 'Kabinettsbeschluss Pflegeneuordnungsgesetz (PNOG)',
-    fundstelle: 'Kabinett 30.09.2026: Kinderlosenzuschlag ab 01.01.2027 von 0,6 auf 0,9 Punkte; Bundestag: erste Lesung, nicht beschlossen',
-    url: 'https://www.bundesgesundheitsministerium.de/presse/pressemitteilungen/kabinett-beschliesst-pflegeneuordnungsgesetz',
-    stand: '2026-09-30',
+/** Verkündung im BGBl. am 23.12.2026 nicht belegt - deshalb nicht im geltenden Recht. */
+export const PNOG_BESCHLUSS: Quelle = {
+    herausgeber: 'Deutscher Bundestag / Bundesrat',
+    titel: 'Pflegeneuordnungsgesetz (PNOG), Gesetzesbeschluss',
+    fundstelle: 'Bundestag 11.12.2026, BR-Drs. 727/26, Bundesrat 18.12.2026 ohne Vermittlungsausschuss; Art. 1 Nr. 47; BGBl.-Fundstelle noch offen',
+    url: 'https://www.bundesrat.de/SharedDocs/beratungsvorgaenge/2026/0701-0800/0727-26.html',
+    stand: '2026-12-18',
 };
 
 const BMG_ZUSATZBEITRAG_2027: Quelle = {
@@ -171,12 +195,12 @@ const BMG_ZUSATZBEITRAG_2027: Quelle = {
     stand: '2026-10-30',
 };
 
-const RVB_2025_QUELLE: Quelle = {
-    herausgeber: 'Bundesregierung / BMAS',
-    titel: 'Rentenversicherungsbericht 2025',
-    fundstelle: 'BT-Drs. 21/3080, Übersicht B 2.1: 18,6 % im Jahr 2027 (mittlere Variante)',
-    url: 'https://dserver.bundestag.de/btd/21/030/2103080.pdf',
-    stand: '2025-11-26',
+const RV_SATZ_2027: Quelle = {
+    herausgeber: 'Bundesgesetzblatt',
+    titel: 'Beitragssatz der allgemeinen Rentenversicherung 2027: 18,6 %',
+    fundstelle: 'BGBl. 2026 I Nr. 375, ausgegeben am 14.12.2026',
+    url: 'https://www.recht.bund.de/bgbl/1/2026/375/VO.html',
+    stand: '2026-12-14',
 };
 
 const MILOAV5_2027: Quelle = {
@@ -187,20 +211,22 @@ const MILOAV5_2027: Quelle = {
     stand: '2025-10-29',
 };
 
-/** Rechengrößen aus dem Bundesratsbeschluss: Inhalt feststehend, Verkündung nicht belegt. */
+const BMAS_JAHRESWECHSEL_2027: Quelle = {
+    herausgeber: 'Bundesministerium für Arbeit und Soziales',
+    titel: 'Das ändert sich im neuen Jahr (Pressemitteilung): Faktor F 2027',
+    fundstelle: '§ 20 Abs. 2a Satz 2 SGB IV i. d. F. BGBl. 2026 I Nr. 228, Art. 2 Nr. 1; Bundesanzeiger-Fundstelle nicht belegt',
+    url: 'https://www.bmas.de/DE/Service/Presse/Pressemitteilungen/2026/das-aendert-sich-im-neuen-jahr.html',
+    stand: '2026-12-21',
+};
+
+/** Rechengrößen der SVBezGrV 2027 (verkündet, gelten ab 01.01.2027). */
 function rechengroesse(wert: number, hinweis?: string): Parameter<number> {
-    return belegt(wert, SVBEZGRV_2027, 2027, {
-        einheit: 'EUR/Jahr',
-        rechtsstatus: 'regierungsentwurf',
-        hinweis:
-            'Bundesrat hat am 20.11.2026 zugestimmt; Verkündung im BGBl. nicht belegt. ' +
-            'Bei Verkündung auf geltendes_recht hochstufen.' + (hinweis ? ' ' + hinweis : ''),
-    });
+    return belegt(wert, SVBEZGRV_2027, 2027, { einheit: 'EUR/Jahr', hinweis });
 }
 
 /**
- * Sozialversicherung 2027 nach Rechtslage zum 10.12.2026: Rechengrößen laut
- * Bundesratsbeschluss, Sätze nach geltendem Recht. Pflegereform (PNOG) NICHT enthalten.
+ * Sozialversicherung 2027, ausschließlich verkündetes Recht (Stand 23.12.2026).
+ * Die Pflegereform (PNOG) ist NICHT enthalten, siehe SV_2027_ENTWURF.
  */
 export const SV_2027: SvParameter = {
     ...SV_2026,
@@ -211,42 +237,53 @@ export const SV_2027: SvParameter = {
         ...rechengroesse(72_900),
         belastbarkeit: 'hergeleitet',
         hinweis:
-            'Ohne PNOG gilt für die Pflegeversicherung die Grenze nach § 6 Abs. 7 SGB V (2026: 5.812,50 EUR/Monat = KV-BBG; ' +
-            '2027: besondere JAEG 6.075 EUR/Monat = 72.900 EUR/Jahr laut BR-Drs. 576/26). Hergeleitet, nicht wörtlich in der Verordnung. ' +
-            'Das PNOG sieht eine Anhebung vor (Regierungsentwurf: um 300 EUR monatlich, angelehnt an die GKV; Betrag nicht belegt).',
+            'Für die Pflegeversicherung gilt die Grenze nach § 6 Abs. 7 SGB V (2027: 6.075 EUR im Monat = 72.900 EUR im Jahr). ' +
+            'Die beschlossene, noch nicht verkündete Pflegereform hebt sie an.',
     },
     jaeg: rechengroesse(84_150, 'Allgemeine Jahresarbeitsentgeltgrenze nach § 6 Abs. 6 SGB V.'),
     durchschnittsentgelt: rechengroesse(53_452, 'Vorläufiges Durchschnittsentgelt 2027 der allgemeinen Rentenversicherung.'),
-    rvSatz: belegt(0.186, RVB_2025_QUELLE, 2027, {
-        rechtsstatus: 'amtliche_projektion',
-        belastbarkeit: 'hergeleitet',
-        hinweis: 'Projektion mittlere Variante; die Beitragssatzverordnung 2027 wurde nicht geprüft. 2026: 18,6 %.',
-    }),
-    // avSatz, kvAllgemein, pvSatz, pvZuschlagKinderlose (0,6), pvAbschlagJeKind, pvArbeitgeberSachsen: geltendes Recht aus SV_2026 (SGB_SAETZE), unverändert.
+    rvSatz: belegt(0.186, RV_SATZ_2027, 2027),
+    // avSatz, kvAllgemein, pvSatz, pvZuschlagKinderlose (0,6), pvAbschlagJeKind, pvArbeitgeberSachsen: unverändert aus SV_2026.
     kvZusatzDurchschnitt: belegt(0.029, BMG_ZUSATZBEITRAG_2027, 2027, {
         hinweis: 'Rechnerischer Durchschnitt nach § 242a SGB V; der eigene Kassenbeitrag kann deutlich abweichen.',
     }),
     geringfuegigkeitsgrenze: belegt(633, MILOAV5_2027, 2027, {
         einheit: 'EUR/Monat',
-        rechtsstatus: 'verkuendet',
         belastbarkeit: 'hergeleitet',
         hinweis: 'Mindestlohn 14,60 × 130 / 3 = 632,67, aufgerundet auf 633 (§ 8 Abs. 1a SGB IV).',
     }),
-    // uebergangsbereichObergrenze 2.000 und faktorF 0,6619 (28 % / 42,3 %; Summe der Sätze 2027 unverändert) wie 2026.
-    faktorF: belegt(0.6619, BMAS_UEBERGANGSBEREICH_2026, 2027, {
-        belastbarkeit: 'hergeleitet',
-        hinweis: '28 % / 42,3 %: RV 18,6 + AV 2,6 + KV 14,6 + Zusatz 2,9 + PV 3,6 = 42,3 %; offizielle Bekanntgabe 2027 nicht geprüft.',
+    faktorF: belegt(0.7683, BMAS_JAHRESWECHSEL_2027, 2027, {
+        hinweis:
+            'Seit 2027 gilt: (allgemeiner KV-Satz 14,6 % + durchschnittlicher Zusatzbeitrag 2,9 % + 15 %) / ' +
+            'Gesamtsozialversicherungsbeitragssatz 42,3 % = 32,5 / 42,3 = 0,7683.',
     }),
-    // Verordnet für 2027, tritt aber erst am 01.01.2027 in Kraft: verkuendet, nicht geltendes_recht
-    // (wie die Annahme im Rechtsstand 2027-entwurf).
-    mindestlohn: belegt(14.6, MILOAV5_2027, 2027, { einheit: 'EUR/Stunde', rechtsstatus: 'verkuendet' }),
+    mindestlohn: belegt(14.6, MILOAV5_2027, 2027, { einheit: 'EUR/Stunde' }),
+    minijobKvPauschaleAg: belegt(0.175, {
+        herausgeber: 'Gesetzgeber',
+        titel: 'GKV-Beitragssatzstabilisierungsgesetz: Pauschalbeitrag bei geringfügiger Beschäftigung',
+        fundstelle: '§ 249b Satz 1 SGB V i. d. F. BGBl. 2026 I Nr. 228, Art. 1 Nr. 64, ab 01.01.2027',
+        url: 'https://www.gesetze-im-internet.de/sgb_5/__249b.html',
+        stand: '2026-12-23',
+    }, 2027, { hinweis: 'Allgemeiner Beitragssatz 14,6 % + durchschnittlicher Zusatzbeitrag 2,9 % = 17,5 %.' }),
 };
 
-/**
- * Szenario-Parameter `2027-entwurf`: SV_2027 plus Pflegekinderlosenzuschlag
- * nach Regierungsentwurf PNOG (0,9 statt 0,6) wird über svUeberschreibungen gesetzt.
- */
-export const SV_2027_ENTWURF: SvParameter = SV_2027;
+/** Die Sozialversicherungsparameter des geltenden Rechts. Beim Jahreswechsel umhängen. */
+export const SV_GELTEND: SvParameter = SV_2027;
+
+/** Parameter eines beschlossenen, noch nicht verkündeten Gesetzes. */
+function beschlossen(wert: number, extra: Partial<Parameter<number>> = {}): Parameter<number> {
+    return belegt(wert, PNOG_BESCHLUSS, 2027, { rechtsstatus: 'beschlossen', ...extra });
+}
+
+/** Szenario `2027-entwurf`: SV_2027 plus die beschlossene Pflegereform. */
+export const SV_2027_ENTWURF: SvParameter = {
+    ...SV_2027,
+    bbgPv: beschlossen(76_500, {
+        einheit: 'EUR/Jahr',
+        hinweis: 'Das PNOG koppelt die Pflege-Grenze an die Grenze der Krankenversicherung (§ 223 Abs. 4 SGB V).',
+    }),
+    pvZuschlagKinderlose: beschlossen(0.009),
+};
 
 /** Bequemer Zugriff auf die reinen Werte. */
 export function werte(p: SvParameter) {
@@ -268,5 +305,9 @@ export function werte(p: SvParameter) {
         uebergangsbereichObergrenze: p.uebergangsbereichObergrenze.wert,
         faktorF: p.faktorF.wert,
         mindestlohn: p.mindestlohn.wert,
+        minijobKvPauschaleAg: p.minijobKvPauschaleAg.wert,
+        minijobRvPauschaleAg: p.minijobRvPauschaleAg.wert,
+        kvErmaessigt: p.kvErmaessigt.wert,
+        aktivrenteFreibetrag: p.aktivrenteFreibetrag.wert,
     };
 }

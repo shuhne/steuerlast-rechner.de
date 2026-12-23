@@ -32,14 +32,14 @@ export function FAQClient() {
                         placeholder="Frage suchen..."
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        className="w-full bg-slate-950 border border-slate-700 text-white pl-4 pr-10 py-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all placeholder:text-slate-600"
+                        className="w-full bg-slate-950 border border-slate-700 text-white pl-4 pr-10 py-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all placeholder:text-slate-400"
                     />
                     <Search className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 group-focus-within:text-indigo-400 transition-colors" />
                 </div>
             </div>
 
             <div>
-                <h3 className="text-sm font-bold text-slate-500 uppercase tracking-wider mb-3">Kategorien</h3>
+                <h3 className="text-sm font-bold text-slate-400 uppercase tracking-wider mb-3">Kategorien</h3>
                 <nav className="space-y-1">
                     <button
                         onClick={() => setActiveFilter(null)}
@@ -99,7 +99,7 @@ export function FAQClient() {
                             </div>
                         ))
                     ) : (
-                        <div className="text-center py-12 text-slate-500">
+                        <div className="text-center py-12 text-slate-400">
                             <Search className="w-12 h-12 mx-auto mb-4 opacity-20" />
                             <p>Keine Ergebnisse für &bdquo;{searchQuery}&ldquo; gefunden.</p>
                             <button onClick={() => { setSearchQuery(''); setActiveFilter(null) }} className="text-indigo-400 hover:text-indigo-300 mt-2 text-sm font-bold">Suche zurücksetzen</button>

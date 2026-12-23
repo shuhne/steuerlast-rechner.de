@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { berechne, BMF_UEBERGANG_LSTABZUG_2027, RECHTSSTAND_2027, RECHTSSTATUS_LABEL, runden, SV_2026, SV_2027 } from '../tax';
+import { berechne, BMF_UEBERGANG_LSTABZUG_2027, RECHTSSTAND_2027, RECHTSSTATUS_LABEL, runden, SV_2026, SV_2027, SV_GELTEND, REFORM_2027 } from '../tax';
 import { euro, musterfall } from '../schnittstelle/nettoabfrage';
 import { alleSeiten, brotkrumen, indexierbareSeiten, metadatenFuer } from '../seiten';
 import { seitenGraph } from '../strukturierte-daten';
@@ -107,7 +107,7 @@ describe('/teilzeit', () => {
         expect(t.grenzabgabenText).toContain(
             `${vz.grenzabgabenquote.toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} %`
         );
-        expect(t.rentenText).toContain(SV_2026.durchschnittsentgelt.wert.toLocaleString('de-DE'));
+        expect(t.rentenText).toContain(SV_GELTEND.durchschnittsentgelt.wert.toLocaleString('de-DE'));
     });
 
     it('Register, Brotkrumen und FAQ-JSON-LD', () => pruefeRegisterUndFaq('/teilzeit'));
@@ -172,17 +172,17 @@ describe('/steuerklassen-paare', () => {
 
 describe('/midijob', () => {
     const m = midijob();
-    const g = SV_2026.geringfuegigkeitsgrenze.wert;
-    const a = SV_2026.uebergangsbereichObergrenze.wert;
-    const f = SV_2026.faktorF.wert;
+    const g = SV_GELTEND.geringfuegigkeitsgrenze.wert;
+    const a = SV_GELTEND.uebergangsbereichObergrenze.wert;
+    const f = SV_GELTEND.faktorF.wert;
 
     /** Normale Arbeitnehmersätze aus den Parametern, unabhängig vom Rechenkern: Hälfte von RV, AV, KV + Zusatz, PV plus Zuschlag für Kinderlose. */
     const regulaerSatz =
-        SV_2026.rvSatz.wert / 2 +
-        SV_2026.avSatz.wert / 2 +
-        (SV_2026.kvAllgemein.wert + SV_2026.kvZusatzDurchschnitt.wert) / 2 +
-        SV_2026.pvSatz.wert / 2 +
-        SV_2026.pvZuschlagKinderlose.wert;
+        SV_GELTEND.rvSatz.wert / 2 +
+        SV_GELTEND.avSatz.wert / 2 +
+        (SV_GELTEND.kvAllgemein.wert + SV_GELTEND.kvZusatzDurchschnitt.wert) / 2 +
+        SV_GELTEND.pvSatz.wert / 2 +
+        SV_GELTEND.pvZuschlagKinderlose.wert;
 
     it('Grenzen und Faktor F in der Antwort stammen aus den Parametern', () => {
         expect(m.antwort).toContain(euro(g, 0));
@@ -209,10 +209,11 @@ describe('/midijob', () => {
         expect(m.antwort).toContain(euro(mitte.netto));
     });
 
-    it('Faktor F stimmt mit seiner Herleitung 28 % / Gesamtbeitragssatz überein', () => {
-        const gesamt =
-            SV_2026.rvSatz.wert + SV_2026.avSatz.wert + SV_2026.kvAllgemein.wert + SV_2026.kvZusatzDurchschnitt.wert + SV_2026.pvSatz.wert;
-        expect(f).toBeCloseTo(0.28 / gesamt, 3);
+    it('Faktor F stimmt mit der Formel ab 2027 überein: (KV + Zusatz + 15 %) / Gesamtbeitragssatz', () => {
+        const s = SV_GELTEND;
+        const kv = s.kvAllgemein.wert + s.kvZusatzDurchschnitt.wert;
+        const gesamt = s.rvSatz.wert + s.avSatz.wert + kv + s.pvSatz.wert;
+        expect(f).toBeCloseTo((kv + 0.15) / gesamt, 4);
     });
 
     it('Rentenhinweis kommt aus dem Rechenkern', () => {
@@ -227,22 +228,21 @@ describe('/midijob', () => {
         for (const x of m.faq) expect(text).toContain(norm(x.answer));
         expect(ohneKennungen(text).match(ZUSAMMENGEKLEBT) ?? []).toEqual([]);
         // Rechtsstatus und Quelle der Parameter werden angezeigt.
-        expect(text).toContain(RECHTSSTATUS_LABEL[SV_2026.faktorF.rechtsstatus]);
-        expect(text).toContain(SV_2026.faktorF.quelle.titel);
+        expect(text).toContain(RECHTSSTATUS_LABEL[SV_GELTEND.faktorF.rechtsstatus]);
+        expect(text).toContain(SV_GELTEND.faktorF.quelle.titel);
     });
 });
 
 describe('/2027', () => {
     const j = jahr2027();
 
-    it('Antwort nennt Werte und Rechtsstatus aus SV_2027 und SV_2026', () => {
+    it('Antwort besteht aus zwei Sätzen mit den Werten aus SV_2027 und SV_2026', () => {
         expect(j.antwort).toContain(euro(SV_2026.bbgRvAv.wert, 0));
         expect(j.antwort).toContain(euro(SV_2027.bbgRvAv.wert, 0));
-        expect(j.antwort).toContain(euro(SV_2026.bbgKv.wert, 0));
-        expect(j.antwort).toContain(euro(SV_2027.bbgKv.wert, 0));
         expect(j.antwort).toContain(euro(SV_2027.mindestlohn.wert));
-        expect(j.antwort).toContain(RECHTSSTATUS_LABEL[SV_2027.bbgRvAv.rechtsstatus]);
-        expect(j.antwort).toContain('10.12.2026');
+        expect(j.antwort).toContain('noch nicht verkündet');
+        expect(j.antwort).toContain('23.12.2026');
+        expect(j.antwort.split(/(?<=[a-zä)]\.) (?=[A-ZÄ])/)).toHaveLength(2);
     });
 
     it('jede Tabellenzeile zeigt den Rechtsstatus aus den Metadaten', () => {
@@ -255,7 +255,7 @@ describe('/2027', () => {
         expect(rv.rechtsstatus).toBe(SV_2027.bbgRvAv.rechtsstatus);
         expect(rv.quelle).toBe(SV_2027.bbgRvAv.quelle);
         const kind = j.zeilen.find((z) => z.bezeichnung.includes('Kinderlose'))!;
-        expect(kind.rechtsstatus).toBe('regierungsentwurf');
+        expect(kind.rechtsstatus).toBe('beschlossen');
         expect(kind.wert2027).toBe('0,9 %');
         // Der Pflegezuschlag steht im Szenario, nicht in SV_2027: dort gilt weiter das geltende Recht.
         expect(SV_2027.pvZuschlagKinderlose.wert).toBe(SV_2026.pvZuschlagKinderlose.wert);
@@ -276,8 +276,8 @@ describe('/2027', () => {
         for (const brutto of BEISPIELE_2027) {
             const b = j.beispiele.find((x) => x.brutto === brutto)!;
             const eingabe = musterfall(brutto, 1).eingabe;
-            const alt = berechne(eingabe).sozialabgaben.summe / 12;
-            const neu = berechne({ ...eingabe, szenarioId: RECHTSSTAND_2027.id }).sozialabgaben.summe / 12;
+            const alt = berechne({ ...eingabe, szenarioId: '2026' }).sozialabgaben.summe / 12;
+            const neu = berechne({ ...eingabe, szenarioId: '2027' }).sozialabgaben.summe / 12;
             expect(b.sv26).toBeCloseTo(alt, 1);
             expect(b.sv27).toBeCloseTo(neu, 1);
         }
@@ -289,7 +289,10 @@ describe('/2027', () => {
         expect(BMF_UEBERGANG_LSTABZUG_2027.url).toContain('bundesfinanzministerium.de');
         expect(j.reformText).toContain('nicht eingerechnet');
         expect(j.reformText).not.toContain('nichtModelliert');
-        expect(j.reformText).not.toMatch(/\d+\.\d{3}\s*€/); // keine erfundenen Beträge
+        for (const p of [REFORM_2027.grundfreibetrag, REFORM_2027.kinderfreibetrag, REFORM_2027.arbeitnehmerPauschbetrag]) {
+            expect(p.rechtsstatus).toBe('regierungsentwurf');
+            expect(j.reformText).toContain(euro(p.wert, 0));
+        }
         expect(j.nichtModelliert).toEqual(RECHTSSTAND_2027.nichtModelliert);
     });
 

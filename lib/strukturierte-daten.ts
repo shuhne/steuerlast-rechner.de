@@ -1,4 +1,4 @@
-import { PAP_META } from './tax';
+import { PAP_META, RECHTSSTAND_GELTEND } from './tax';
 import { SEITE, absolut } from './seite';
 import { amtlicheQuellen } from './herkunft';
 import { brotkrumen, letzteAenderung, seite } from './seiten';
@@ -60,7 +60,7 @@ function grundKnoten(): Knoten[] {
         {
             '@type': 'WebApplication',
             '@id': ID.rechner,
-            name: `Brutto-Netto-Rechner ${PAP_META.jahr}`,
+            name: `Brutto-Netto-Rechner ${RECHTSSTAND_GELTEND.jahr}`,
             url: SEITE.url,
             applicationCategory: 'FinanceApplication',
             operatingSystem: 'Web',
@@ -76,7 +76,7 @@ function grundKnoten(): Knoten[] {
                 'Szenarien künftiger Beitragssätze mit ausgewiesenem Rechtsstatus',
                 'Öffentliche Rechenschnittstelle (OpenAPI) für Software-Agenten',
             ],
-            description: `Kostenloser Brutto-Netto-Rechner für ${PAP_META.jahr}. Die Lohnsteuer folgt dem amtlichen Programmablaufplan des Bundesfinanzministeriums und wird gegen die amtlichen Prüftabellen getestet.`,
+            description: `Kostenloser Brutto-Netto-Rechner für ${RECHTSSTAND_GELTEND.jahr}. Die Lohnsteuer folgt dem amtlichen Programmablaufplan ${PAP_META.jahr} des Bundesfinanzministeriums (für ${RECHTSSTAND_GELTEND.jahr} vorläufig weiter gültig) und wird gegen die amtlichen Prüftabellen getestet.`,
             isBasedOn: quellenKnoten(),
             sameAs: [SEITE.quellcode],
         },
@@ -141,7 +141,7 @@ function themenFaqSeite(pfad: string): Knoten {
 }
 
 function datensatz(pfad: string): Knoten {
-    const jahr = PAP_META.jahr;
+    const jahr = RECHTSSTAND_GELTEND.jahr;
     const klassen = TABELLEN_STEUERKLASSEN.map((k) => STEUERKLASSE_ROEMISCH[k]).join(', ');
     const [von, bis] = [TABELLEN_STUFEN_MONAT[0], TABELLEN_STUFEN_MONAT[TABELLEN_STUFEN_MONAT.length - 1]];
     return {
@@ -150,7 +150,7 @@ function datensatz(pfad: string): Knoten {
         name: `Brutto-Netto-Tabelle ${jahr}`,
         description:
             `Monatsnetto für Monatsbrutto von ${von} bis ${bis} Euro in den Steuerklassen ${klassen}, ` +
-            `berechnet nach dem amtlichen Programmablaufplan ${jahr} des Bundesfinanzministeriums und den ` +
+            `berechnet nach dem amtlichen Programmablaufplan ${PAP_META.jahr} des Bundesfinanzministeriums (vorläufig weiter gültig) und den ` +
             `Sozialversicherungs-Rechengrößen ${jahr}, mit allen Annahmen.`,
         url: absolut(pfad),
         inLanguage: SEITE.sprache,

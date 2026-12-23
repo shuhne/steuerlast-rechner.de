@@ -1,5 +1,15 @@
 import { Parameter, Quelle, Rechtsstatus } from './typen';
-import { SV_2026, SV_2027_ENTWURF, SVBEZGRV_2027, PNOG_ENTWURF, PNOG_REGIERUNGSENTWURF, SvParameter } from './sozialversicherung';
+import { runden } from '../runden';
+import {
+    SV_2026,
+    SV_2027,
+    SV_2027_ENTWURF,
+    SVBEZGRV_2027,
+    PNOG_ENTWURF,
+    PNOG_BESCHLUSS,
+    SvParameter,
+} from './sozialversicherung';
+import { REFORM_2027_QUELLE } from './reform2027';
 import type { SvSaetze } from '../sozialabgaben';
 
 /**
@@ -105,110 +115,150 @@ function fortgeschrieben(
     };
 }
 
+/** Kinderlosenzuschlag der Fernszenarien: mindestens der beschlossene Satz des PNOG. */
+const PNOG_ZUSCHLAG = SV_2027_ENTWURF.pvZuschlagKinderlose.wert;
+
+/**
+ * Werte, die das Gesetz an die Beitragssätze koppelt, aus den Sätzen des
+ * Szenarios ableiten: Minijob-Pauschale der Krankenversicherung (§ 249b SGB V)
+ * und Faktor F (§ 20 Abs. 2a SGB IV in der Fassung ab 2027).
+ */
+function mitFernWerten(
+    p: SvParameter,
+    s: { rvSatz: number; avSatz: number; kvZusatz: number; pvSatz: number }
+): SvParameter {
+    const kv = p.kvAllgemein.wert + s.kvZusatz;
+    const faktorF = (kv + p.minijobRvPauschaleAg.wert) / (s.rvSatz + s.avSatz + kv + s.pvSatz);
+    const abgeleitet = (basis: Parameter<number>, wert: number): Parameter<number> => ({
+        ...basis,
+        wert,
+        rechtsstatus: 'eigene_annahme',
+        belastbarkeit: 'hergeleitet',
+        gueltigAb: p.jahr,
+        hinweis: 'Nach der Formel des geltenden Rechts aus den Beitragssätzen des Szenarios abgeleitet.',
+    });
+    return {
+        ...p,
+        minijobKvPauschaleAg: abgeleitet(p.minijobKvPauschaleAg, runden(kv, 4)),
+        faktorF: abgeleitet(p.faktorF, runden(faktorF, 4)),
+    };
+}
+
+/** Annahmen, die für alle Fernszenarien gelten. */
+const FERN_ANNAHMEN: Annahme[] = [
+    {
+        text: 'Zuschlag für Kinderlose mindestens 0,9 Punkte: Das beschlossene, noch nicht verkündete Pflegeneuordnungsgesetz wird fortgeschrieben. Dass das PNOG ab 2028 den Pflegesatz in den Zähler des Faktors F einrechnet (Art. 4), ist nicht modelliert.',
+        rechtsstatus: 'eigene_annahme',
+        quelle: PNOG_BESCHLUSS,
+    },
+];
+
 /** Durchschnittliche Lohnentwicklung der letzten Jahre, als Fortschreibungsbasis. */
 const LOHNWACHSTUM_ANNAHME = 4.0;
 
 // ---------------------------------------------------------------------------
-// S0 - Geltendes Recht
+// S0 - Geltendes Recht (nur Verkündetes)
 // ---------------------------------------------------------------------------
 
+/**
+ * Übergangsregelung des BMF für den Lohnsteuerabzug ab Januar 2027. Keine Zahl,
+ * sondern Rechtsstand: Solange die Programmablaufpläne 2027 nicht bekannt
+ * gemacht sind, gilt der PAP 2026 weiter.
+ */
+export const BMF_UEBERGANG_LSTABZUG_2027: Quelle = {
+    herausgeber: 'Bundesministerium der Finanzen',
+    titel: 'Berechnung bzw. Ermittlung der Lohnsteuer ab Januar 2027 (BMF-Schreiben vom 04.12.2026)',
+    fundstelle:
+        'GZ IV C 5 - S 2361/00025/017/034: Arbeitgeber berechnen die Lohnsteuer bis zu einem noch zu bestimmenden ' +
+        'Zeitpunkt nach Bekanntmachung der Programmablaufpläne 2027 nach den Programmablaufplänen 2026; ' +
+        'danach in der Regel Korrektur nach § 41c EStG',
+    url: 'https://www.bundesfinanzministerium.de/Content/DE/Downloads/Steuern/Steuerarten/Lohnsteuer/Programmablaufplan/2026-12-04-berechnung-ermittlung-LSt-ab-Januar-2027.pdf?__blob=publicationFile&v=3',
+    stand: '2026-12-04',
+};
+
+/** Der Übergangshinweis, wortgleich in Rechtsstand und Ergebnis. */
+export const UEBERGANG_LOHNSTEUER_HINWEIS =
+    'Die Lohnsteuer wird nach dem amtlichen Programmablaufplan 2026 berechnet: Er gilt laut BMF-Schreiben vom ' +
+    '04.12.2026 ab Januar 2027 vorläufig weiter. Nach Bekanntmachung des Plans 2027 wird der Abzug in der Regel ' +
+    'rückwirkend korrigiert (§ 41c EStG). Die Rechengrößen 2027 fließen noch nicht in die steuerliche ' +
+    'Vorsorgepauschale ein.';
+
+const NICHT_IN_2027 = [
+    UEBERGANG_LOHNSTEUER_HINWEIS,
+    'Die Einkommensteuerreform 2027 (Kabinettsbeschluss 02.09.2026): Bundestag und Bundesrat müssen noch zustimmen, ' +
+        'die geplanten Beträge sind nicht eingerechnet.',
+    'Die besonderen Versicherungspflichtgrenzen für privat versicherte Bestandsfälle nach § 6 Abs. 7 und 8 SGB V; ' +
+        'angezeigt wird die allgemeine Grenze nach Abs. 6.',
+];
+
 export const RECHTSSTAND_GELTEND: Rechtsstand = {
+    id: '2027',
+    bezeichnung: 'Rechtsstand 2027 (gültig ab 01.01.2027)',
+    kurz: '2027',
+    jahr: 2027,
+    rechtsstatus: 'geltendes_recht',
+    beschreibung:
+        'Verkündetes Recht für 2027 (Stand 23.12.2026): Sozialversicherungsrechengrößen-Verordnung 2027, gesetzliche ' +
+        'Beitragssätze und der amtliche Programmablaufplan 2026, der laut BMF vorläufig weiter gilt. ' +
+        'Die beschlossene Pflegereform ist noch nicht verkündet und deshalb nicht enthalten.',
+    sv: SV_2027,
+    annahmen: [
+        {
+            text: `Beitragsbemessungsgrenzen: Rente/Arbeitslosigkeit ${SV_2027.bbgRvAv.wert.toLocaleString('de-DE')} €/Jahr, Krankenversicherung ${SV_2027.bbgKv.wert.toLocaleString('de-DE')} €/Jahr, Pflege ${SV_2027.bbgPv.wert.toLocaleString('de-DE')} €/Jahr.`,
+            rechtsstatus: 'geltendes_recht',
+            quelle: SVBEZGRV_2027,
+        },
+        {
+            text: UEBERGANG_LOHNSTEUER_HINWEIS,
+            rechtsstatus: 'geltendes_recht',
+            quelle: BMF_UEBERGANG_LSTABZUG_2027,
+        },
+    ],
+    nichtModelliert: NICHT_IN_2027,
+};
+
+export const RECHTSSTAND_2026: Rechtsstand = {
     id: '2026',
-    bezeichnung: 'Geltendes Recht 2026',
+    bezeichnung: 'Rechtsstand 2026 (bis 31.12.2026)',
     kurz: '2026',
     jahr: 2026,
     rechtsstatus: 'geltendes_recht',
     beschreibung:
-        'Rechtslage zum 1. Januar 2026: amtlicher Programmablaufplan des BMF, ' +
-        'Sozialversicherungsrechengrößen-Verordnung 2026 und die gesetzlichen Beitragssätze.',
+        'Rechtslage 2026: amtlicher Programmablaufplan des BMF, Sozialversicherungsrechengrößen-Verordnung 2026 ' +
+        'und die gesetzlichen Beitragssätze.',
     sv: SV_2026,
     annahmen: [],
     nichtModelliert: [],
 };
 
 // ---------------------------------------------------------------------------
-// S1 - 2027 nach heutiger Beschluss- und Entwurfslage
+// S1 - 2027 mit der beschlossenen Pflegereform
 // ---------------------------------------------------------------------------
 
+/** Die ID `2027-entwurf` bleibt aus Kompatibilität der öffentlichen Schnittstelle. */
 export const RECHTSSTAND_2027: Rechtsstand = {
     id: '2027-entwurf',
-    bezeichnung: '2027 nach heutiger Beschluss- und Entwurfslage',
-    kurz: '2027',
+    bezeichnung: '2027 mit Pflegereform (beschlossen, noch nicht verkündet)',
+    kurz: '2027 + Pflege',
     jahr: 2027,
-    rechtsstatus: 'regierungsentwurf',
+    rechtsstatus: 'beschlossen',
     beschreibung:
-        'Was sich 2027 nach dem Stand vom 10.12.2026 abzeichnet. Die Rechengrößen stammen aus der ' +
-        'Sozialversicherungsrechengrößen-Verordnung 2027 (Bundesrat hat am 20.11.2026 zugestimmt, BGBl.-Verkündung nicht belegt), ' +
-        'der Zusatzbeitrag aus der BMG-Festlegung vom 30.10.2026. Der Pflegezuschlag für Kinderlose folgt dem ' +
-        'Regierungsentwurf zum PNOG, das noch nicht beschlossen ist.',
+        'Rechtsstand 2027 zuzüglich des Pflegeneuordnungsgesetzes (Bundestag 11.12.2026, Bundesrat 18.12.2026, ' +
+        'Verkündung nicht belegt): höherer Zuschlag für Kinderlose und höhere Beitragsbemessungsgrenze der Pflege.',
     sv: SV_2027_ENTWURF,
-    svUeberschreibungen: {
-        rvSatz: 0.186,
-        avSatz: 0.026,
-        // Amtlich festgelegter durchschnittlicher Zusatzbeitrag 2027 (BMG, 30.10.2026).
-        kvZusatz: 0.029,
-        pvSatz: 0.036,
-        // Regierungsentwurf PNOG (Kabinett 30.09.2026); geltendes Recht wäre 0,6 Punkte.
-        pvZuschlagKinderlose: 0.009,
-    },
     annahmen: [
         {
-            text: 'Rentenbeitrag bleibt 2027 bei 18,6 %. Erst 2028 steigt er auf 19,8 % (mittlere Variante).',
-            rechtsstatus: 'amtliche_projektion',
-            quelle: RVB_2025,
+            text: 'Zuschlag für Kinderlose in der Pflegeversicherung steigt von 0,6 auf 0,9 Punkte.',
+            rechtsstatus: 'beschlossen',
+            quelle: PNOG_BESCHLUSS,
         },
         {
-            text: 'Zuschlag für Kinderlose in der Pflegeversicherung steigt von 0,6 auf 0,9 Punkte (Regierungsentwurf PNOG, nicht beschlossen).',
-            rechtsstatus: 'regierungsentwurf',
-            quelle: PNOG_REGIERUNGSENTWURF,
-        },
-        {
-            text: 'Durchschnittlicher Zusatzbeitrag zur Krankenversicherung 2,9 % (BMG-Festlegung vom 30.10.2026).',
-            rechtsstatus: 'geltendes_recht',
-            quelle: {
-                herausgeber: 'Bundesministerium für Gesundheit',
-                titel: 'Durchschnittlicher Zusatzbeitragssatz 2027',
-                fundstelle: 'Pressemitteilung 30.10.2026; § 242a SGB V',
-                url: 'https://www.bundesgesundheitsministerium.de/presse/pressemitteilungen/zusatzbeitragssatz-gkv-2027-festgelegt',
-                stand: '2026-10-30',
-            },
-        },
-        {
-            text: `Sozialversicherungsrechengrößen-Verordnung 2027 (Bundesrat 20.11.2026): Beitragsbemessungsgrenze Rente/Arbeitslosigkeit ${SV_2027_ENTWURF.bbgRvAv.wert.toLocaleString('de-DE')} €/Jahr, Krankenversicherung ${SV_2027_ENTWURF.bbgKv.wert.toLocaleString('de-DE')} €/Jahr; allgemeine Versicherungspflichtgrenze ${SV_2027_ENTWURF.jaeg.wert.toLocaleString('de-DE')} €/Jahr. Die zusätzliche Krankenversicherungs-Anhebung ist bereits enthalten.`,
-            rechtsstatus: 'regierungsentwurf',
-            quelle: SVBEZGRV_2027,
-        },
-        {
-            text: `Pflegeversicherung: Beitragsbemessungsgrenze ${SV_2027_ENTWURF.bbgPv.wert.toLocaleString('de-DE')} €/Jahr nach § 6 Abs. 7 SGB V (hergeleitet, Rechtslage ohne PNOG).`,
-            rechtsstatus: 'regierungsentwurf',
-            quelle: SVBEZGRV_2027,
-        },
-        {
-            text: 'Mindestlohn steigt zum 01.01.2027 auf 14,60 €.',
-            rechtsstatus: 'verkuendet',
-            quelle: {
-                herausgeber: 'BMAS',
-                titel: 'Fünfte Mindestlohnanpassungsverordnung',
-                stand: '2025-10-29',
-            },
+            text: `Pflege-Beitragsbemessungsgrenze ${SV_2027_ENTWURF.bbgPv.wert.toLocaleString('de-DE')} €/Jahr (wie Krankenversicherung).`,
+            rechtsstatus: 'beschlossen',
+            quelle: PNOG_BESCHLUSS,
         },
     ],
-    nichtModelliert: [
-        'Die im PNOG-Regierungsentwurf vorgesehene Anhebung der Pflege-Beitragsbemessungsgrenze (um 300 € monatlich, ' +
-            'angelehnt an die GKV): der Betrag ist nicht belegt, angesetzt wird die Rechtslage ohne PNOG.',
-        'Die Lohnsteuer wird weiterhin mit dem amtlichen Programmablaufplan 2026 berechnet. ' +
-            'Die neuen Beitragsbemessungsgrenzen und Pflegebeiträge sind deshalb in der steuerlichen ' +
-            'Vorsorgepauschale noch nicht berücksichtigt; das Netto ist eine Modellrechnung.',
-        'Die besonderen Versicherungspflichtgrenzen für privat versicherte Bestandsfälle ' +
-            'nach § 6 Abs. 7 und 8 SGB V; angezeigt wird die allgemeine Grenze nach Abs. 6.',
-        'Die im Koalitionsausschuss am 01.07.2026 vereinbarte Einkommensteuerreform zum 01.01.2027. ' +
-            'Nach dem BMF-Schreiben vom 04.12.2026 liegt ein Regierungsentwurf zum Einkommensteuerreformgesetz 2027 ' +
-            'vor, die parlamentarischen Beratungen laufen. Die konkreten Beträge für Grundfreibetrag, Kinderfreibetrag, ' +
-            'Kindergeld und Arbeitnehmer-Pauschbetrag konnten aus keiner Primärquelle belegt werden; jede geschätzte ' +
-            'Zahl wäre frei erfunden. Die tatsächliche Belastung dürfte also niedriger ausfallen als hier gezeigt.',
-        'Die ebenfalls angekündigte Anhebung des Reichensteuersatzes (45 % bereits ab 250.000 €) und ' +
-            'die neue Stufe von 47 % ab 280.000 € zu versteuerndem Einkommen.',
-    ],
+    nichtModelliert: NICHT_IN_2027,
 };
 
 // ---------------------------------------------------------------------------
@@ -234,15 +284,19 @@ function projektion(
             `Über alle neun Modellvarianten reicht die Spanne ${jahr} von ` +
             `${rvVariante.min.toLocaleString('de-DE', { minimumFractionDigits: 1 })} % bis ` +
             `${rvVariante.max.toLocaleString('de-DE', { minimumFractionDigits: 1 })} %.`,
-        sv: fortgeschrieben(SV_2026, jahr, LOHNWACHSTUM_ANNAHME),
+        sv: mitFernWerten(
+            fortgeschrieben(SV_2027, jahr, LOHNWACHSTUM_ANNAHME),
+            { rvSatz: rvVariante.mittel / 100, avSatz: 0.026, kvZusatz: kvZusatz / 100, pvSatz: pvSatz / 100 }
+        ),
         svUeberschreibungen: {
             rvSatz: rvVariante.mittel / 100,
             avSatz: 0.026,
             kvZusatz: kvZusatz / 100,
             pvSatz: pvSatz / 100,
-            pvZuschlagKinderlose: 0.007,
+            pvZuschlagKinderlose: PNOG_ZUSCHLAG,
         },
         annahmen: [
+            ...FERN_ANNAHMEN,
             {
                 text: `Rentenbeitrag ${rvVariante.mittel.toLocaleString('de-DE', { minimumFractionDigits: 1 })} % (mittlere Variante; Spanne ${rvVariante.min.toLocaleString('de-DE', { minimumFractionDigits: 1 })}–${rvVariante.max.toLocaleString('de-DE', { minimumFractionDigits: 1 })} %).`,
                 rechtsstatus: 'amtliche_projektion',
@@ -308,16 +362,17 @@ export const RECHTSSTAND_STRESS: Rechtsstand = {
         'Bewusst pessimistischer Rand: Alle Beitragssätze am oberen Ende oder darüber, ' +
         'zusätzlich ein Steueraufschlag von 10 %. Dieses Szenario ist KEINE Prognose. Der ' +
         'Rentenbeitrag liegt hier oberhalb der gesamten amtlichen Bandbreite.',
-    sv: fortgeschrieben(SV_2026, 2035, 2.5),
+    sv: mitFernWerten(fortgeschrieben(SV_2027, 2035, 2.5), { rvSatz: 0.222, avSatz: 0.03, kvZusatz: 0.07, pvSatz: 0.06 }),
     svUeberschreibungen: {
         rvSatz: 0.222,
         avSatz: 0.03,
         kvZusatz: 0.07,
         pvSatz: 0.06,
-        pvZuschlagKinderlose: 0.008,
+        pvZuschlagKinderlose: PNOG_ZUSCHLAG,
     },
     steuerfaktor: 1.1,
     annahmen: [
+        ...FERN_ANNAHMEN,
         {
             text: 'Rentenbeitrag 22,2 % - oberhalb der amtlichen Spanne von 20,6 bis 21,4 % für 2035.',
             rechtsstatus: 'eigene_annahme',
@@ -347,6 +402,7 @@ export const RECHTSSTAND_STRESS: Rechtsstand = {
 
 export const RECHTSSTAENDE: Rechtsstand[] = [
     RECHTSSTAND_GELTEND,
+    RECHTSSTAND_2026,
     RECHTSSTAND_2027,
     RECHTSSTAND_2030,
     RECHTSSTAND_2035,
@@ -359,20 +415,4 @@ export function rechtsstandFuer(id: string): Rechtsstand {
 }
 
 export const KOALITIONSAUSSCHUSS_QUELLE = KOALITIONSAUSSCHUSS_2026;
-
-/**
- * Übergangsregelung des BMF für den Lohnsteuerabzug ab Januar 2027. Keine Zahl,
- * sondern Rechtsstand: Solange die Programmablaufpläne 2027 nicht bekannt
- * gemacht sind, gilt der PAP 2026 weiter. Primärquelle, abgerufen am 10.12.2026
- * auf der BMF-Seite "Programmablaufplan" (neuester Eintrag dort).
- */
-export const BMF_UEBERGANG_LSTABZUG_2027: Quelle = {
-    herausgeber: 'Bundesministerium der Finanzen',
-    titel: 'Berechnung bzw. Ermittlung der Lohnsteuer ab Januar 2027 (BMF-Schreiben vom 04.12.2026)',
-    fundstelle:
-        'GZ IV C 5 - S 2361/00025/017/034: Arbeitgeber berechnen die Lohnsteuer bis zu einem noch zu bestimmenden ' +
-        'Zeitpunkt nach Bekanntmachung der Programmablaufpläne 2027 nach den Programmablaufplänen 2026; ' +
-        'danach in der Regel Korrektur nach § 41c EStG',
-    url: 'https://www.bundesfinanzministerium.de/Content/DE/Downloads/Steuern/Steuerarten/Lohnsteuer/Programmablaufplan/2026-12-04-berechnung-ermittlung-LSt-ab-Januar-2027.pdf?__blob=publicationFile&v=3',
-    stand: '2026-12-04',
-};
+export { REFORM_2027_QUELLE };

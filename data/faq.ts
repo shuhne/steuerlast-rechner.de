@@ -1,3 +1,11 @@
+import { RECHTSSTAND_GELTEND, SV_GELTEND } from '../lib/tax';
+import { REFORM_2027_QUELLE } from '../lib/tax/parameter/reform2027';
+
+const euro = (v: number) => `${v.toLocaleString('de-DE')} €`;
+const satz = (v: number) => `${(v * 100).toLocaleString('de-DE', { maximumFractionDigits: 1 })} %`;
+const SV = SV_GELTEND;
+const JAHR = RECHTSSTAND_GELTEND.jahr;
+
 export interface FAQItem {
     question: string;
     answer: string;
@@ -31,16 +39,15 @@ export const FAQ_ITEMS: FAQItem[] = [
         category: 'general',
     },
     {
-        question: 'Was gilt 2026 bei den Sozialabgaben?',
+        question: `Was gilt ${JAHR} bei den Sozialabgaben?`,
         answer:
-            'Die Beitragsbemessungsgrenze liegt bei 101.400 € im Jahr für die Renten- und ' +
-            'Arbeitslosenversicherung und bei 69.750 € für die Kranken- und Pflegeversicherung ' +
-            '(Sozialversicherungsrechengrößen-Verordnung 2026). Die Beitragssätze betragen 18,6 % ' +
-            'in der Rentenversicherung, 2,6 % in der Arbeitslosenversicherung, 14,6 % in der ' +
-            'Krankenversicherung und 3,6 % in der Pflegeversicherung. Der durchschnittliche ' +
-            'Zusatzbeitrag zur Krankenversicherung wurde vom Bundesgesundheitsministerium auf 2,9 % ' +
-            'festgelegt. Der tatsächlich gewichtete Kassendurchschnitt lag im Januar 2026 höher, ' +
-            'bei rund 3,1 % — den eigenen Satz kannst du im Rechner eintragen.',
+            `Ab 1. Januar ${JAHR} liegt die Beitragsbemessungsgrenze bei ${euro(SV.bbgRvAv.wert)} im Jahr für die Renten- und ` +
+            `Arbeitslosenversicherung und bei ${euro(SV.bbgKv.wert)} für die Krankenversicherung ` +
+            `(Sozialversicherungsrechengrößen-Verordnung ${JAHR}). Die Beitragssätze betragen ${satz(SV.rvSatz.wert)} ` +
+            `in der Rentenversicherung, ${satz(SV.avSatz.wert)} in der Arbeitslosenversicherung, ${satz(SV.kvAllgemein.wert)} in der ` +
+            `Krankenversicherung und ${satz(SV.pvSatz.wert)} in der Pflegeversicherung. Der durchschnittliche ` +
+            `Zusatzbeitrag zur Krankenversicherung beträgt ${satz(SV.kvZusatzDurchschnitt.wert)} — deine Kasse kann davon abweichen, ` +
+            'den eigenen Satz kannst du im Rechner eintragen.',
         category: 'social',
     },
     {
@@ -71,19 +78,13 @@ export const FAQ_ITEMS: FAQItem[] = [
         category: 'future',
     },
     {
-        question: 'Ist die für 2027 angekündigte Steuerreform eingerechnet?',
+        question: `Ist die für ${JAHR} geplante Steuerreform eingerechnet?`,
         answer:
-            'Nein, und das ist Absicht. Der Koalitionsausschuss hat sich am 1. Juli 2026 auf eine ' +
-            'Einkommensteuerreform zum 1. Januar 2027 verständigt: rund 10 Milliarden Euro ' +
-            'Entlastung durch höheren Grundfreibetrag, höheren Kinderfreibetrag, höheres Kindergeld, ' +
-            'höheren Arbeitnehmer-Pauschbetrag und eine Abflachung der zweiten Progressionszone. ' +
-            'Inzwischen liegt ein Regierungsentwurf vor; laut BMF-Schreiben vom 4. Dezember 2026 ' +
-            'laufen die parlamentarischen Beratungen, beschlossen ist er nicht. Den ' +
-            'Programmablaufplan 2027 hat das BMF noch nicht bekannt gemacht, Arbeitgeber rechnen ' +
-            'vorerst nach dem Plan 2026. Jede Lohnsteuerzahl für 2027 wäre deshalb geschätzt. ' +
-            'Details auf der Seite „Was ändert sich 2027?“. Die 2027er Szenarien zeigen ' +
-            'deshalb nur die Sozialabgaben — die tatsächliche Steuerbelastung dürfte niedriger ' +
-            'ausfallen als dort dargestellt.',
+            `Nein, und das ist Absicht. Die Einkommensteuerreform ${JAHR} ist vom Kabinett beschlossen, ` +
+            `Bundestag und Bundesrat müssen noch zustimmen (Stand ${REFORM_2027_QUELLE.stand.split('-').reverse().join('.')}). ` +
+            `Den Programmablaufplan ${JAHR} hat das BMF noch nicht bekannt gemacht; bis dahin rechnen Arbeitgeber und dieser Rechner ` +
+            'die Lohnsteuer vorläufig nach dem Plan 2026. Kommt die Reform, dürfte die Steuerbelastung niedriger ausfallen ' +
+            'als hier dargestellt. Details auf der Seite „Was ändert sich 2027?“.',
         category: 'future',
     },
     {
@@ -112,7 +113,7 @@ export const FAQ_ITEMS: FAQItem[] = [
     {
         question: 'Warum ist mein Nettogehalt bei einem Midijob höher als erwartet?',
         answer:
-            'Zwischen 603,01 € und 2.000 € Monatsbrutto liegt der Übergangsbereich. Dort sind die ' +
+            `Zwischen ${euro(SV.geringfuegigkeitsgrenze.wert)} und ${euro(SV.uebergangsbereichObergrenze.wert)} Monatsbrutto liegt ${JAHR} der Übergangsbereich. Dort sind die ` +
             'Arbeitnehmerbeiträge zur Sozialversicherung nach § 20 Abs. 2a SGB IV reduziert und ' +
             'steigen erst an der oberen Grenze auf den vollen Satz. Der Versicherungsschutz bleibt ' +
             'vollständig erhalten, und die Rentenanwartschaft richtet sich weiterhin nach dem vollen ' +

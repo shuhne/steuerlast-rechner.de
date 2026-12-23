@@ -5,7 +5,7 @@ import "./globals.css";
 import { RechnerProvider } from "../components/rechner/useRechner";
 import { WebMcpWerkzeug } from "../components/WebMcpWerkzeug";
 import { SEITE } from "../lib/seite";
-import { PAP_META } from "../lib/tax";
+import { RECHTSSTAND_GELTEND } from "../lib/tax";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -17,7 +17,7 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-const JAHR = PAP_META.jahr;
+const JAHR = RECHTSSTAND_GELTEND.jahr;
 
 export const metadata: Metadata = {
   title: {

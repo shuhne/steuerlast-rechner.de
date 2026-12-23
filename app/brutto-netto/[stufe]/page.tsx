@@ -5,7 +5,10 @@ import { notFound } from 'next/navigation';
 import { Calculator, Banknote } from 'lucide-react';
 import { CalculatorLayout } from '../../../components/CalculatorLayout';
 import { StructuredData } from '../../../components/StructuredData';
-import { PAP_META, SV_2026 } from '../../../lib/tax';
+import { Karten } from '../../../components/themen/Bausteine';
+import { Nettobalken } from '../../../components/themen/Nettobalken';
+import { beispielLink } from '../../../lib/themen/rechner-links';
+import { PAP_META, SV_GELTEND, RECHTSSTAND_GELTEND } from '../../../lib/tax';
 import { metadatenFuer } from '../../../lib/seiten';
 import { euro, STEUERKLASSE_ROEMISCH } from '../../../lib/schnittstelle/nettoabfrage';
 import {
@@ -28,7 +31,7 @@ import type { Stufe } from '../../../lib/stufen';
  * Zeichenketten - so geht in JSX kein Leerraum neben Ausdrücken verloren.
  */
 
-const JAHR = PAP_META.jahr;
+const JAHR = RECHTSSTAND_GELTEND.jahr;
 const KARTE = 'rounded-xl border border-slate-800 bg-slate-900 p-5 sm:p-6';
 const LINK = 'text-indigo-300 underline decoration-indigo-400/40 hover:text-white';
 
@@ -58,6 +61,19 @@ function kurz(s: Stufe): string {
     return `${euro(s.brutto, 0)} im ${s.zeitraum === 'monat' ? 'Monat' : 'Jahr'}`;
 }
 
+/** Knopf zum Rechner; `rechnerHref` erlaubt später, Werte mitzugeben. */
+function RechnerKnopf({ rechnerHref = '/' }: { rechnerHref?: string }) {
+    return (
+        <Link
+            href={rechnerHref}
+            className="druck-aus flex min-h-11 items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 text-sm font-semibold text-white hover:bg-indigo-500"
+        >
+            <Calculator className="h-4 w-4" />
+            Mit eigenen Angaben rechnen
+        </Link>
+    );
+}
+
 export default async function Gehaltsstufe({ params }: Props) {
     const stufe = await ladeStufe(params);
     const d = stufenDaten(stufe);
@@ -65,7 +81,7 @@ export default async function Gehaltsstufe({ params }: Props) {
     const monat = (jahresbetrag: number) => euro(jahresbetrag / 12);
     const { zurueck, weiter } = nachbarn(stufe);
     const gegenstueck = entsprechung(stufe);
-    const zusatzQuelle = SV_2026.kvZusatzDurchschnitt.quelle;
+    const zusatzQuelle = SV_GELTEND.kvZusatzDurchschnitt.quelle;
     const standardNetto = e.netto.monat;
 
     const posten: Array<[string, number]> = [
@@ -97,13 +113,8 @@ export default async function Gehaltsstufe({ params }: Props) {
             <p className="leading-relaxed text-slate-400">
                 {`Von 100 € mehr Brutto im Monat bleiben dir in dieser Lage ${euro(d.vonHundert)}.`}
             </p>
-            <Link
-                href="/"
-                className="flex min-h-11 items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 text-sm font-semibold text-white hover:bg-indigo-500"
-            >
-                <Calculator className="h-4 w-4" />
-                Mit eigenen Angaben rechnen
-            </Link>
+            <Nettobalken netto={e.netto.monat} steuern={e.steuern.summe / 12} sozial={e.sozialabgaben.summe / 12} />
+            <RechnerKnopf rechnerHref={beispielLink(d.standard.eingabe, stufe.brutto, stufe.zeitraum)} />
         </section>
     );
 
@@ -113,7 +124,23 @@ export default async function Gehaltsstufe({ params }: Props) {
                 <h2 id="klassen" className="mb-3 text-xl font-semibold text-white">
                     {`Netto bei ${bruttoText(stufe)} nach Steuerklasse`}
                 </h2>
-                <table className="w-full text-right text-xs tabular-nums sm:text-sm">
+                <p className="mb-3 text-xs text-slate-400 sm:hidden">
+                    {`Netto ${JAHR}, kinderlos und ohne Kirchensteuer (Steuerklasse II mit einem Kind)`}
+                </p>
+                <Karten
+                    className="sm:hidden"
+                    kopf={['Steuerklasse', 'Netto im Monat', 'Netto im Jahr', 'Abgabenquote']}
+                    zeilen={d.klassen.map(({ steuerklasse, mitKind, antwort }) => ({
+                        schluessel: String(steuerklasse),
+                        zellen: [
+                            `Steuerklasse ${STEUERKLASSE_ROEMISCH[steuerklasse]}${mitKind ? ' (1 Kind)' : ''}`,
+                            euro(antwort.netto.monat),
+                            euro(antwort.netto.jahr),
+                            `${antwort.ergebnis.quoten.abgabenquote.toLocaleString('de-DE', { maximumFractionDigits: 1 })} %`,
+                        ],
+                    }))}
+                />
+                <table className="hidden w-full text-right text-xs tabular-nums sm:table sm:text-sm">
                     <caption className="mb-2 text-left text-slate-400">
                         {`Netto ${JAHR} nach Steuerklasse bei ${bruttoText(stufe)}, kinderlos und ohne Kirchensteuer (Steuerklasse II mit einem Kind)`}
                     </caption>
@@ -146,7 +173,20 @@ export default async function Gehaltsstufe({ params }: Props) {
 
             <section className={KARTE} aria-labelledby="varianten">
                 <h2 id="varianten" className="mb-3 text-xl font-semibold text-white">Mit Kirchensteuer oder Kind</h2>
-                <table className="w-full text-right text-xs tabular-nums sm:text-sm">
+                <Karten
+                    className="sm:hidden"
+                    kopf={['Variante', 'Netto im Monat', 'Netto im Jahr', 'Unterschied im Monat']}
+                    zeilen={d.varianten.map(({ bezeichnung, antwort }, i) => ({
+                        schluessel: bezeichnung,
+                        zellen: [
+                            bezeichnung,
+                            euro(antwort.netto.monat),
+                            euro(antwort.netto.jahr),
+                            i === 0 ? '–' : euro(antwort.netto.monat - standardNetto),
+                        ],
+                    }))}
+                />
+                <table className="hidden w-full text-right text-xs tabular-nums sm:table sm:text-sm">
                     <caption className="mb-2 text-left text-slate-400">
                         {`Netto ${JAHR} in Steuerklasse I bei ${bruttoText(stufe)}, Varianten im Vergleich`}
                     </caption>
@@ -196,7 +236,7 @@ export default async function Gehaltsstufe({ params }: Props) {
                         </tr>
                         {posten.map(([name, jahresbetrag]) => (
                             <tr key={name} className="border-b border-slate-800/60">
-                                <th scope="row" className="py-2 text-left font-normal">{name}</th>
+                                <th scope="row" className="py-2 pr-2 text-left font-normal hyphens-auto break-words">{name}</th>
                                 <td className="py-2">{monat(jahresbetrag)}</td>
                                 <td className="py-2">{euro(jahresbetrag)}</td>
                             </tr>
@@ -223,13 +263,13 @@ export default async function Gehaltsstufe({ params }: Props) {
                     <tbody className="text-slate-300">
                         {arbeitgeber.map(([name, jahresbetrag]) => (
                             <tr key={name} className="border-b border-slate-800/60">
-                                <th scope="row" className="py-2 text-left font-normal">{name}</th>
+                                <th scope="row" className="py-2 pr-2 text-left font-normal hyphens-auto break-words">{name}</th>
                                 <td className="py-2">{monat(jahresbetrag)}</td>
                                 <td className="py-2">{euro(jahresbetrag)}</td>
                             </tr>
                         ))}
                         <tr>
-                            <th scope="row" className="py-2 text-left font-medium text-white">Arbeitgeberkosten gesamt</th>
+                            <th scope="row" className="py-2 pr-2 text-left font-medium text-white hyphens-auto">Arbeitgeberkosten gesamt</th>
                             <td className="py-2 text-white">{monat(e.arbeitgeber.gesamtkosten)}</td>
                             <td className="py-2 text-white">{euro(e.arbeitgeber.gesamtkosten)}</td>
                         </tr>
@@ -266,7 +306,7 @@ export default async function Gehaltsstufe({ params }: Props) {
                     {d.standard.nichtModelliert.map((h) => <li key={h}>{`Nicht modelliert: ${h}`}</li>)}
                 </ul>
                 <p className="text-sm leading-relaxed text-slate-400">
-                    {`Berechnet nach dem amtlichen Programmablaufplan ${JAHR} des Bundesfinanzministeriums, Version ${PAP_META.version}. Keine Steuerberatung.`}
+                    {`Berechnet nach dem amtlichen Programmablaufplan ${PAP_META.jahr} des Bundesfinanzministeriums, Version ${PAP_META.version}. Keine Steuerberatung.`}
                 </p>
             </section>
         </div>

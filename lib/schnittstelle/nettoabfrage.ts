@@ -7,7 +7,7 @@ import {
     RECHTSSTATUS_LABEL,
     rechtsstandFuer,
     runden,
-    SV_2026,
+    SV_GELTEND,
 } from '../tax';
 import type { RechnerEingabe, RechnerErgebnis, Rechtsstatus } from '../tax';
 import { BUNDESLAENDER, RechnerEingabeSchema } from '../tax/validation';
@@ -32,7 +32,7 @@ import { SEITE, absolut } from '../seite';
  */
 
 /** Durchschnittlicher Zusatzbeitrag nach § 242a SGB V, in Prozent. */
-export const ZUSATZBEITRAG_DURCHSCHNITT_PROZENT = runden(SV_2026.kvZusatzDurchschnitt.wert * 100, 3);
+export const ZUSATZBEITRAG_DURCHSCHNITT_PROZENT = runden(SV_GELTEND.kvZusatzDurchschnitt.wert * 100, 3);
 
 const RECHTSSTAND_IDS = RECHTSSTAENDE.map((r) => r.id) as [string, ...string[]];
 
@@ -74,6 +74,22 @@ export const NettoAbfrageSchema = z
             .describe('Einmalzahlung im Dezember (Bonus, Weihnachtsgeld) in Euro bei ganzjähriger Beschäftigung. Bei Mini- und Midijobs nicht modelliert.'),
         jahresfreibetrag: z.number().min(0).max(1_000_000).default(0)
             .describe('Steuerfreibetrag laut ELStAM in Euro pro Jahr.'),
+        faktor: z.number().gt(0).lt(1).optional()
+            .describe('Faktor laut Finanzamt für das Faktorverfahren (§ 39f EStG), nur mit Steuerklasse 4, höchstens drei Nachkommastellen.'),
+        geldwerterVorteil: z.number().min(0).max(100_000).optional()
+            .describe('Steuer- und beitragspflichtiger geldwerter Vorteil (Sachbezug) laut Lohnzettel in Euro pro Monat. Bei Mini- und Midijobs nicht modelliert.'),
+        rentenversichert: z.boolean().optional()
+            .describe('Rentenversicherungspflichtig. false schaltet die Beiträge und die Vorsorgepauschale ab.'),
+        arbeitslosenversichert: z.boolean().optional()
+            .describe('Pflichtversichert in der Arbeitslosenversicherung.'),
+        regelaltersgrenzeErreicht: z.boolean().optional()
+            .describe('Regelaltersgrenze erreicht.'),
+        vollrente: z.boolean().optional()
+            .describe('Bezug einer Vollrente wegen Alters.'),
+        aktivrente: z.boolean().optional()
+            .describe('Steuerfreibetrag der Aktivrente nutzen (§ 3 Nr. 21 EStG), nur ab Regelaltersgrenze.'),
+        minijobRvBefreiung: z.boolean().optional()
+            .describe('Minijob: von der Rentenversicherungspflicht befreit. Ohne Angabe: ja.'),
         rechtsstand: z.enum(RECHTSSTAND_IDS).default(RECHTSSTAND_GELTEND.id)
             .describe(`Rechtsstand der Berechnung. ${RECHTSSTAND_BESCHREIBUNG}.`),
     })
@@ -97,8 +113,12 @@ export const NETTO_ABFRAGE_JSON_SCHEMA = z.toJSONSchema(NettoAbfrageSchema, { io
 export const ZAHLENFELDER = [
     'bruttoJahr', 'bruttoMonat', 'steuerklasse', 'alter', 'kinderUnter25',
     'kinderfreibetraege', 'kvZusatzProzent', 'pkvMonatsbeitrag', 'bonus', 'jahresfreibetrag',
+    'faktor', 'geldwerterVorteil',
 ] as const;
-export const WAHRHEITSFELDER = ['kirchensteuer', 'hatKinder'] as const;
+export const WAHRHEITSFELDER = [
+    'kirchensteuer', 'hatKinder', 'rentenversichert', 'arbeitslosenversichert',
+    'regelaltersgrenzeErreicht', 'vollrente', 'aktivrente', 'minijobRvBefreiung',
+] as const;
 
 const ZAHLEN = new Set<string>(ZAHLENFELDER);
 const WAHRHEITSWERTE = new Set<string>(WAHRHEITSFELDER);
@@ -179,6 +199,14 @@ export function zuEingabe(a: NettoAbfrage): RechnerEingabe {
         jahresfreibetrag: a.jahresfreibetrag,
         sonstigeBezuege: a.bonus,
         szenarioId: a.rechtsstand,
+        faktor: a.faktor,
+        geldwerterVorteilMonat: a.geldwerterVorteil,
+        rentenversicherungspflichtig: a.rentenversichert,
+        arbeitslosenversicherungspflichtig: a.arbeitslosenversichert,
+        regelaltersgrenzeErreicht: a.regelaltersgrenzeErreicht,
+        vollrente: a.vollrente,
+        aktivrente: a.aktivrente,
+        minijobRvBefreiung: a.minijobRvBefreiung,
     };
 }
 
@@ -259,6 +287,7 @@ export function beantworte(a: NettoAbfrage): NettoAntwort {
     const ergebnis = berechne(eingabe);
     const stand = rechtsstandFuer(ergebnis.rechtsstand.id);
     const geltend = stand.rechtsstatus === 'geltendes_recht';
+    const uebergang = stand.jahr > PAP_META.jahr ? ' Er gilt bis zur Bekanntmachung des neuen Plans vorläufig weiter.' : '';
     const bonus = eingabe.sonstigeBezuege ?? 0;
 
     const rahmen = geltend
@@ -300,7 +329,7 @@ export function beantworte(a: NettoAbfrage): NettoAntwort {
         methode:
             `Lohnsteuer, Solidaritätszuschlag und Kirchensteuer nach dem amtlichen Programmablaufplan ` +
             `${PAP_META.jahr} des Bundesfinanzministeriums (Version ${PAP_META.version}), automatisch ` +
-            `gegen die amtlichen Prüftabellen getestet. Sozialabgaben nach den Rechengrößen des Rechtsstands.`,
+            `gegen die amtlichen Prüftabellen getestet.${uebergang} Sozialabgaben nach den Rechengrößen des Rechtsstands.`,
         quelle: SEITE.url,
     };
 }

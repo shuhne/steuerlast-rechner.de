@@ -50,7 +50,7 @@ describe('Gehaltsstufen-Seiten', () => {
 
     it('Antwortsatz 3500-euro hat die vereinbarte Form', () => {
         const satz = antwortsatz(stufenDaten(stufeAusSlug('3500-euro')!));
-        expect(satz).toMatch(/^Bei 3\.500\s€ brutto im Monat bleiben 2026 in Steuerklasse I [\d.]+,\d\d\s€ netto \(Jahr: [\d.]+,\d\d\s€\)\. Annahmen: .+\.$/);
+        expect(satz).toMatch(/^Bei 3\.500\s€ brutto im Monat bleiben 2027 in Steuerklasse I [\d.]+,\d\d\s€ netto \(Jahr: [\d.]+,\d\d\s€\)\. Annahmen: .+\.$/);
     });
 
     it('Grenzbelastung: 100 € abzüglich Grenzabgabenquote', () => {

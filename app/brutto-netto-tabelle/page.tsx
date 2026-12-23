@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Calculator, Table2 } from 'lucide-react';
 import { CalculatorLayout } from '../../components/CalculatorLayout';
-import { PAP_META, SV_2026 } from '../../lib/tax';
+import { PAP_META, SV_GELTEND, RECHTSSTAND_GELTEND } from '../../lib/tax';
 import { metadatenFuer } from '../../lib/seiten';
 import { stufeFuerMonatsbrutto } from '../../lib/stufen';
 import { StructuredData } from '../../components/StructuredData';
@@ -28,7 +28,7 @@ import {
  * Prüftabellen-Test. Die Seite wird beim Build statisch erzeugt.
  */
 
-const JAHR = PAP_META.jahr;
+const JAHR = RECHTSSTAND_GELTEND.jahr;
 const KARTE = 'rounded-xl border border-slate-800 bg-slate-900 p-5 sm:p-6';
 
 export const metadata: Metadata = metadatenFuer('/brutto-netto-tabelle');
@@ -37,7 +37,7 @@ export const metadata: Metadata = metadatenFuer('/brutto-netto-tabelle');
 function Bruttozelle({ brutto }: { brutto: number }) {
     const stufe = stufeFuerMonatsbrutto(brutto);
     return stufe
-        ? <Link href={stufe.pfad} className="underline decoration-indigo-400/40 hover:text-indigo-300">{euro(brutto, 0)}</Link>
+        ? <Link href={stufe.pfad} className="flex min-h-11 items-center underline decoration-indigo-400/40 hover:text-indigo-300">{euro(brutto, 0)}</Link>
         : <>{euro(brutto, 0)}</>;
 }
 
@@ -49,7 +49,7 @@ export default function BruttoNettoTabelle() {
         klassen: TABELLEN_STEUERKLASSEN.map((k) => musterfall(brutto, k)),
     }));
     const muster = zeilen[0].klassen[0];
-    const zusatzQuelle = SV_2026.kvZusatzDurchschnitt.quelle;
+    const zusatzQuelle = SV_GELTEND.kvZusatzDurchschnitt.quelle;
 
     // Titel und Kurzantworten stehen in der linken Spalte, weil sie auf dem
     // Handy zuerst erscheint - dort soll die Seite mit der Antwort beginnen,
@@ -130,7 +130,7 @@ export default function BruttoNettoTabelle() {
                     <tbody className="text-slate-300">
                         {zeilen.map(({ brutto, klassen }) => (
                             <tr key={brutto} id={`brutto-${brutto}`} className="border-b border-slate-800/60 last:border-0">
-                                <th scope="row" className="py-2 text-left font-medium text-white"><Bruttozelle brutto={brutto} /></th>
+                                <th scope="row" className="p-0 text-left font-medium text-white"><Bruttozelle brutto={brutto} /></th>
                                 {klassen.map((r, i) => (
                                     <td key={TABELLEN_STEUERKLASSEN[i]} className="py-2">{euro(r.netto.monat, 0)}</td>
                                 ))}
@@ -163,7 +163,7 @@ export default function BruttoNettoTabelle() {
                             const e = klassen[0].ergebnis;
                             return (
                                 <tr key={brutto} className="border-b border-slate-800/60 last:border-0">
-                                    <th scope="row" className="py-2 text-left font-medium text-white"><Bruttozelle brutto={brutto} /></th>
+                                    <th scope="row" className="p-0 text-left font-medium text-white"><Bruttozelle brutto={brutto} /></th>
                                     <td className="py-2">{euro(e.steuern.summe / 12, 0)}</td>
                                     <td className="py-2">{euro(e.sozialabgaben.summe / 12, 0)}</td>
                                     <td className="py-2 text-white">{euro(e.netto.monat, 0)}</td>
@@ -195,7 +195,7 @@ export default function BruttoNettoTabelle() {
             </p>
             <p className="mb-4 leading-relaxed text-slate-400">
                 Steuerklasse II setzt ein Kind voraus und fehlt deshalb in dieser Tabelle für Kinderlose. Bis{' '}
-                {euro(SV_2026.uebergangsbereichObergrenze.wert, 0)} brutto im Monat liegt das Gehalt im
+                {euro(SV_GELTEND.uebergangsbereichObergrenze.wert, 0)} brutto im Monat liegt das Gehalt im
                 Übergangsbereich (Midijob) mit ermäßigten Sozialabgaben.
             </p>
             <p className="leading-relaxed text-slate-400">

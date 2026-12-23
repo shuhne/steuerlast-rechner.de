@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { PAP_META } from '../tax';
+import { PAP_META, RECHTSSTAND_GELTEND } from '../tax';
 import { RechenAnfrageSchema } from '../tax/validation';
 import { SEITE, absolut } from '../seite';
 import { beantworte, NETTO_ABFRAGE_JSON_SCHEMA, NettoAbfrageSchema } from './nettoabfrage';
@@ -32,11 +32,11 @@ export function openApiDokument() {
     return {
         openapi: '3.1.0',
         info: {
-            title: `Brutto-Netto-Rechner ${PAP_META.jahr}`,
-            version: `${PAP_META.jahr}.${PAP_META.version}`,
+            title: `Brutto-Netto-Rechner ${RECHTSSTAND_GELTEND.jahr}`,
+            version: `${RECHTSSTAND_GELTEND.jahr}.${PAP_META.version}`,
             description:
                 `Berechnet das Nettogehalt in Deutschland. Die Lohnsteuer folgt dem amtlichen ` +
-                `Programmablaufplan ${PAP_META.jahr} des Bundesfinanzministeriums und wird gegen die ` +
+                `Programmablaufplan ${PAP_META.jahr} des Bundesfinanzministeriums (vorläufig weiter gültig) und wird gegen die ` +
                 `amtlichen Prüftabellen getestet. Kostenlos, ohne Anmeldung. Abgebildet ist der ` +
                 `laufende Lohnsteuerabzug, keine Einkommensteuerveranlagung. Keine Steuerberatung. ` +
                 `Hinweis: Bei GET stehen die Angaben in der URL und können in Zugriffsprotokollen ` +

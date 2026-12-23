@@ -5,7 +5,7 @@
  * aus `generated/` oder `parameter/`.
  */
 
-export { berechne, jaeg } from './rechner';
+export { berechne, jaeg, bonusModellUnterstuetzt, eingabeFehlerFuer, entgeltpunkteFuer } from './rechner';
 export type { RechnerEingabe, RechnerErgebnis } from './rechner';
 
 export {
@@ -13,6 +13,8 @@ export {
     gehaltskurve,
     steuerklassenvergleich,
     stundenlohn,
+    nettoZuBrutto,
+    monatsvergleich,
 } from './analysen';
 export type {
     TeilzeitPunkt,
@@ -20,6 +22,10 @@ export type {
     SteuerklassenVergleich,
     SteuerklassenVariante,
     StundenlohnErgebnis,
+    NettoZuBruttoErgebnis,
+    Monatsvergleich,
+    MonatsvergleichPosition,
+    Abzugsposition,
 } from './analysen';
 
 export {
@@ -32,7 +38,7 @@ export {
 } from './historisch/jahr1958';
 export type { Eingabe1958, Ergebnis1958, Bereinigung, Veranlagung1958 } from './historisch/jahr1958';
 
-export { SV_2026, werte as svWerte } from './parameter/sozialversicherung';
+export { SV_2026, SV_GELTEND, werte as svWerte } from './parameter/sozialversicherung';
 export type { SvParameter } from './parameter/sozialversicherung';
 export { KIRCHENSTEUER } from './parameter/kirchensteuer';
 export {
@@ -48,5 +54,11 @@ export { PAP_META } from './lohnsteuer';
 export { maximalerPkvZuschuss, berechneSozialabgaben } from './sozialabgaben';
 export { euroRunden, runden } from './runden';
 
-export { SV_2027, SVBEZGRV_2027, PNOG_REGIERUNGSENTWURF } from './parameter/sozialversicherung';
-export { RECHTSSTAND_2027, BMF_UEBERGANG_LSTABZUG_2027 } from './parameter/rechtsstaende';
+export { SV_2027, SV_2027_ENTWURF, SVBEZGRV_2027, PNOG_BESCHLUSS } from './parameter/sozialversicherung';
+export {
+    RECHTSSTAND_2026,
+    RECHTSSTAND_2027,
+    BMF_UEBERGANG_LSTABZUG_2027,
+    UEBERGANG_LOHNSTEUER_HINWEIS,
+} from './parameter/rechtsstaende';
+export { REFORM_2027, REFORM_2027_QUELLE } from './parameter/reform2027';

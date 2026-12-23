@@ -1,8 +1,9 @@
 import { ImageResponse } from 'next/og';
+import { RECHTSSTAND_GELTEND } from '../lib/tax';
 
 export const runtime = 'edge';
 
-export const alt = 'Steuerlast Rechner 2026';
+export const alt = `Steuerlast Rechner ${RECHTSSTAND_GELTEND.jahr}`;
 export const size = {
     width: 1200,
     height: 630,
@@ -31,7 +32,7 @@ export default async function Image() {
                     Steuerlast
                 </div>
                 <div style={{ fontSize: 64, marginTop: 20, color: '#818cf8' }}>
-                    Rechner 2026
+                    Rechner {RECHTSSTAND_GELTEND.jahr}
                 </div>
                 <div style={{ fontSize: 32, marginTop: 40, color: '#94a3b8', background: '#1e293b', padding: '10px 40px', borderRadius: '50px' }}>
                     Brutto Netto & Prognose

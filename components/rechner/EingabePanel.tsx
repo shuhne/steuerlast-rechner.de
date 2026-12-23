@@ -2,22 +2,19 @@
 
 import React, { useState } from 'react';
 import { ArrowDown, Calculator, ChevronDown, ChevronUp, Euro, RotateCcw, Settings2, Trash2 } from 'lucide-react';
-import { RECHTSSTAENDE, RECHTSSTAND_GELTEND, RECHTSSTATUS_LABEL, svWerte, SV_2026 } from '../../lib/tax';
-import { formatEuro, parseZahl, useRechner } from './useRechner';
+import { RECHTSSTAENDE, RECHTSSTAND_GELTEND, RECHTSSTATUS_LABEL, svWerte, SV_GELTEND } from '../../lib/tax';
+import { formatEuro, useRechner } from './useRechner';
+import {
+    alsEingabe, BUNDESLAENDER, einheitenHinweis, parseZahl, prozentFuerStunden, RENTENFRAGEN_AB_ALTER,
+} from './zustand';
 import { InfoTooltip } from './InfoTooltip';
-import { cn, JA_NEIN, KARTE, STEUER_HOEHE, Umschalter } from './ui';
-
-const BUNDESLAENDER: Array<[string, string]> = [
-    ['BW', 'Baden-Württemberg'], ['BY', 'Bayern'], ['BE', 'Berlin'], ['BB', 'Brandenburg'],
-    ['HB', 'Bremen'], ['HH', 'Hamburg'], ['HE', 'Hessen'], ['MV', 'Mecklenburg-Vorpommern'],
-    ['NI', 'Niedersachsen'], ['NW', 'Nordrhein-Westfalen'], ['RP', 'Rheinland-Pfalz'],
-    ['SL', 'Saarland'], ['SN', 'Sachsen'], ['ST', 'Sachsen-Anhalt'],
-    ['SH', 'Schleswig-Holstein'], ['TH', 'Thüringen'],
-];
+import { Etikett, Feld, Regler, Auswahlpfeil, ZahlFeld, inputKlasse, auswahlKlasse, ohneSpinner } from './Felder';
+import { cn, JA_NEIN, KARTE, PERIODEN, STEUER_HOEHE, Umschalter } from './ui';
 
 const STATUS_FARBE: Record<string, string> = {
     geltendes_recht: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
     verkuendet: 'bg-teal-500/15 text-teal-300 border-teal-500/30',
+    beschlossen: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30',
     regierungsentwurf: 'bg-sky-500/15 text-sky-300 border-sky-500/30',
     referentenentwurf: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
     politische_ankuendigung: 'bg-orange-500/15 text-orange-300 border-orange-500/30',
@@ -41,203 +38,36 @@ export function RechtsstatusChip({ status, klein }: { status: string; klein?: bo
 
 type Props = ReturnType<typeof useRechner>;
 
-/** Kleines Etikett rechts in der Beschriftungszeile, passt in deren 20 px. */
-function Etikett({ children }: { children: React.ReactNode }) {
-    return (
-        <span className="ml-auto rounded border border-emerald-500/20 bg-emerald-900/20 px-1.5 text-xs leading-5 text-emerald-400">
-            {children}
-        </span>
-    );
-}
-
-/**
- * Beschriftetes Feld. Die Erlaeuterung steckt im Tooltip statt als Dauertext
- * darunter - das haelt das Panel kurz genug, damit es im Fenster bleibt.
- *
- * Die Beschriftungszeile ist mindestens 24 px hoch, mit und ohne Info-Symbol.
- * Bricht eine Beschriftung auf sehr schmalen Geraeten doch einmal um, sorgt
- * `mt-auto` dafuer, dass die Eingabefelder einer Rasterzeile trotzdem auf
- * einer Linie stehen: Das Raster streckt beide Felder auf gleiche Hoehe, das
- * Bedienelement sitzt jeweils unten.
- */
-function Feld({
-    label,
-    hinweis,
-    zusatz,
-    className,
-    children,
-}: {
-    label: string;
-    hinweis?: string;
-    /** Etikett rechts in der Beschriftungszeile, z. B. ein Status. */
-    zusatz?: React.ReactNode;
-    className?: string;
-    children: React.ReactNode;
-}) {
-    return (
-        <div className={cn('flex min-w-0 flex-col gap-1.5', className)}>
-            <span className="flex min-h-6 flex-wrap items-center gap-x-1.5 text-[13px] font-medium leading-5 text-slate-400">
-                <span>
-                    {label}
-                    {hinweis && (
-                        <>
-                            {/* Untrennbar an das letzte Wort gebunden, damit das
-                                Symbol nicht allein in eine neue Zeile rutscht. */}
-                            {'\u00a0'}
-                            <InfoTooltip label={label} text={hinweis} />
-                        </>
-                    )}
-                </span>
-                {zusatz}
-            </span>
-            <div className="mt-auto">{children}</div>
-        </div>
-    );
-}
-
-/** Was-waere-wenn-Regler. */
-function Regler({
-    label,
-    wert,
-    setzen,
-    min,
-    max,
-    schritt,
-    einheit,
-    farbe,
-}: {
-    label: string;
-    wert: number;
-    setzen: (v: number) => void;
-    min: number;
-    max: number;
-    schritt: number;
-    einheit: string;
-    farbe: string;
-}) {
-    return (
-        <div className="space-y-2">
-            <div className="flex items-baseline justify-between">
-                <label className="text-sm text-slate-400">{label}</label>
-                <span className={cn('font-mono text-sm font-semibold', farbe)}>
-                    {wert.toLocaleString('de-DE')} {einheit}
-                </span>
-            </div>
-            <input
-                type="range"
-                min={min}
-                max={max}
-                step={schritt}
-                value={wert}
-                onChange={(e) => setzen(parseFloat(e.target.value))}
-                aria-label={label}
-                className={cn(
-                    'h-2 w-full cursor-pointer appearance-none rounded-lg bg-slate-800',
-                    farbe.replace('text-', 'accent-')
-                )}
-            />
-        </div>
-    );
-}
-
-// Alle regulaeren Bedienelemente sind 48 px hoch. Vorher lagen Textfelder je nach
-// Schriftgroesse bei 42 oder 46 px, Schaltflaechen bei 44 px - nebeneinander
-// sichtbar ungleich.
-const inputKlasse =
-    `${STEUER_HOEHE} w-full rounded-lg border border-slate-800 bg-slate-950 px-3 text-base text-white ` +
-    'focus:outline-none focus:ring-2 focus:ring-indigo-500 sm:text-sm';
-
-const auswahlKlasse = cn(inputKlasse, 'cursor-pointer appearance-none truncate pr-8');
-
-// Zahlenfelder ohne die nativen Spinner des Browsers - die sind je nach
-// Browser unterschiedlich gross und lassen sich nicht gestalten.
-const ohneSpinner =
-    '[appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none ' +
-    '[&::-webkit-inner-spin-button]:appearance-none';
-
-function Auswahlpfeil() {
-    return <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />;
-}
-
-/**
- * Zahlenfeld mit eigenen Plus/Minus-Schaltflaechen.
- *
- * Die nativen Spinner sind auf Touch-Geraeten kaum treffbar und in Firefox gar
- * nicht vorhanden. Eigene Schaltflaechen sind gross genug und ueberall gleich.
- *
- * Die Schaltflaechen sitzen wie vor dem UI-Umbau vom September 2026
- * rechts im Feld. Eine eigene Zeile wuerde das Eingabepanel verlaengern.
- */
-function ZahlFeld({
-    wert,
-    setzen,
-    min,
-    max,
-    schritt = 1,
-    suffix,
-    ariaLabel,
-}: {
-    wert: number;
-    setzen: (v: number) => void;
-    min: number;
-    max: number;
-    schritt?: number;
-    suffix?: string;
-    ariaLabel: string;
-}) {
-    const begrenzen = (v: number) => Math.min(max, Math.max(min, v));
-    const runden = (v: number) => Math.round(v / schritt) * schritt;
-    const basis = Number.isFinite(wert) ? wert : min;
-    return (
-        <div className="group relative">
-            <input
-                type="number"
-                inputMode="decimal"
-                min={min}
-                max={max}
-                step={schritt}
-                value={Number.isFinite(wert) ? wert : ''}
-                onChange={(e) => setzen(parseFloat(e.target.value))}
-                onBlur={(e) => setzen(begrenzen(parseFloat(e.target.value) || min))}
-                aria-label={ariaLabel}
-                className={cn(inputKlasse, suffix ? 'pr-16' : 'pr-12', 'font-mono', ohneSpinner)}
-            />
-            {suffix && (
-                <span className="pointer-events-none absolute right-12 top-1/2 -translate-y-1/2 text-sm text-slate-400">
-                    {suffix}
-                </span>
-            )}
-            <div className="absolute inset-y-0 right-0 flex w-10 flex-col overflow-hidden rounded-r-lg border-l border-slate-800 bg-slate-900/70">
-                <button
-                    type="button"
-                    onClick={() => setzen(begrenzen(runden(basis + schritt)))}
-                    disabled={basis >= max}
-                    aria-label={`${ariaLabel} erhöhen`}
-                    className="flex min-h-6 flex-1 items-center justify-center text-sm font-semibold text-slate-400 transition-colors hover:bg-slate-800 hover:text-white focus-visible:outline-2 focus-visible:outline-indigo-400 disabled:text-slate-600"
-                >
-                    +
-                </button>
-                <button
-                    type="button"
-                    onClick={() => setzen(begrenzen(runden(basis - schritt)))}
-                    disabled={basis <= min}
-                    aria-label={`${ariaLabel} verringern`}
-                    className="flex min-h-6 flex-1 items-center justify-center text-sm font-semibold text-slate-400 transition-colors hover:bg-slate-800 hover:text-white focus-visible:outline-2 focus-visible:outline-indigo-400 disabled:text-slate-600"
-                >
-                    −
-                </button>
-            </div>
-        </div>
-    );
-}
+/** Laienerklaerung je Steuerklasse (§ 38b EStG). */
+const STEUERKLASSEN_TEXT: Record<number, string> = {
+    1: 'Klasse I: ledig, geschieden oder dauernd getrennt lebend – ohne Anspruch auf eine andere Klasse.',
+    2: 'Klasse II: alleinerziehend, mit mindestens einem Kind im Haushalt und ohne weitere erwachsene Person dort. Bringt einen zusätzlichen Entlastungsbetrag.',
+    3: 'Klasse III: verheiratet oder verpartnert, meist für die Person mit dem deutlich höheren Gehalt. Die andere Person hat dann Klasse V. Wenig Abzug im Monat, Steuererklärung ist Pflicht.',
+    4: 'Klasse IV: verheiratet oder verpartnert, beide werden wie Einzelne besteuert. Passt bei ähnlich hohen Gehältern.',
+    5: 'Klasse V: das Gegenstück zu III. Hoher Abzug im Monat; die endgültige Jahressteuer des Paares klärt die Steuererklärung.',
+    6: 'Klasse VI: für den zweiten und jeden weiteren Job. Ohne Freibeträge, deshalb der höchste Abzug.',
+};
 
 export function EingabePanel(p: Props) {
     const [expertenmodus, setExpertenmodus] = useState(false);
-    const sv = svWerte(SV_2026);
+    const sv = svWerte(SV_GELTEND);
     const zusatzUeberschrieben = p.rechtsstand.svUeberschreibungen?.kvZusatz;
+    const einheit = p.bruttoFehler ? null : einheitenHinweis(p.z.bruttoEingabe, p.z.periode);
+
+    // Auswahl der Zielstunden in halben Schritten; ein krummer Wert vom Regler
+    // wird zusaetzlich angeboten, damit Anzeige und Regler uebereinstimmen.
+    const voll = p.z.wochenstunden;
+    const stundenOptionen: number[] = [];
+    if (Number.isFinite(voll) && voll >= 1 && voll <= 80) {
+        for (let h = Math.ceil(voll * 2 - 1) / 2; h >= voll * 0.1 && h > 0; h -= 0.5) stundenOptionen.push(h);
+        if (p.z.arbeitszeitProzent !== 100 && !stundenOptionen.includes(p.wochenstundenEffektiv)) {
+            stundenOptionen.push(p.wochenstundenEffektiv);
+            stundenOptionen.sort((a, b) => b - a);
+        }
+    }
 
     return (
-        <div className={cn(KARTE.standard, 'space-y-4 shadow-xl shadow-slate-950/50')}>
+        <div className={cn(KARTE.standard, 'druck-aus space-y-4 shadow-xl shadow-slate-950/50')}>
             <div className="flex h-6 items-center justify-between">
                 <div className="flex items-center gap-2 text-indigo-400">
                     <Calculator className="h-5 w-5" />
@@ -255,43 +85,49 @@ export function EingabePanel(p: Props) {
                 )}
             </div>
 
-            {/* Der Periodenschalter sitzt wieder rechts im Gehaltsfeld. */}
+            {/* Der Periodenschalter sitzt rechts neben dem Gehaltsfeld. */}
             <Feld label="Bruttogehalt">
-                <div className="group relative">
-                    <Euro className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400 group-focus-within:text-indigo-400" />
-                    <input
-                        type="text"
-                        inputMode="decimal"
-                        value={p.z.bruttoEingabe}
-                        onChange={(e) => p.setzen('bruttoEingabe', e.target.value)}
-                        onBlur={() => {
-                            const v = parseZahl(p.z.bruttoEingabe);
-                            if (v > 0) p.setzen('bruttoEingabe', v.toLocaleString('de-DE'));
-                        }}
-                        placeholder="z. B. 50.000"
-                        className={cn(inputKlasse, 'h-14 pl-10 pr-24 font-mono text-xl sm:text-xl')}
-                        aria-label={`Bruttogehalt ${p.monatlich ? 'pro Monat' : 'pro Jahr'}`}
-                        aria-invalid={!!p.bruttoFehler}
-                        aria-describedby={p.bruttoFehler ? "brutto-fehler" : undefined}
-                    />
-                    <div role="group" aria-label="Bruttogehalt angeben" className="absolute bottom-1 right-1 top-1 flex w-20 flex-col gap-0.5 rounded border border-slate-800 bg-slate-900 p-0.5">
-                        {(['jahr', 'monat'] as const).map((per) => (
-                            <button
-                                key={per}
-                                type="button"
-                                onClick={() => p.setPeriode(per)}
-                                aria-pressed={p.z.periode === per}
-                                className={cn(
-                                    'flex flex-1 items-center justify-center rounded text-xs font-bold uppercase transition-colors focus-visible:outline-2 focus-visible:outline-indigo-400',
-                                    p.z.periode === per ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white'
-                                )}
-                            >
-                                {per === 'jahr' ? 'Jährlich' : 'Monatlich'}
-                            </button>
-                        ))}
+                <div className="flex gap-2">
+                    <div className="group relative min-w-0 flex-1">
+                        <Euro className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400 group-focus-within:text-indigo-400" />
+                        <input
+                            type="text"
+                            inputMode="decimal"
+                            value={p.z.bruttoEingabe}
+                            onChange={(e) => p.setzen('bruttoEingabe', e.target.value)}
+                            onBlur={() => {
+                                const v = parseZahl(p.z.bruttoEingabe);
+                                if (v > 0) p.setzen('bruttoEingabe', alsEingabe(v));
+                            }}
+                            placeholder="50.000"
+                            className={cn(inputKlasse, 'pl-10 font-mono text-xl sm:text-xl')}
+                            aria-label={`Bruttogehalt ${p.monatlich ? 'pro Monat' : 'pro Jahr'}`}
+                            aria-invalid={!!p.bruttoFehler}
+                            aria-describedby={p.bruttoFehler ? 'brutto-fehler' : undefined}
+                        />
                     </div>
+                    <Umschalter
+                        label="Bruttogehalt angeben"
+                        optionen={PERIODEN}
+                        wert={p.monatlich}
+                        setzen={p.setMonatlich}
+                    />
                 </div>
             </Feld>
+
+            {einheit && (
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-sm text-amber-100">
+                    <span>Meintest du {formatEuro(einheit.betrag, Number.isInteger(einheit.betrag) ? 0 : 2)} {einheit.periode === 'monat' ? 'im Monat' : 'im Jahr'}?</span>
+                    {/* Wechselt nur die Einheit, die Zahl bleibt - anders als der Umschalter. */}
+                    <button
+                        type="button"
+                        onClick={() => p.setzen('periode', einheit.periode)}
+                        className="min-h-9 rounded-md border border-amber-400/50 px-3 font-semibold hover:bg-amber-500/20 focus-visible:outline-2 focus-visible:outline-amber-300"
+                    >
+                        Ja, {einheit.periode === 'monat' ? 'pro Monat' : 'pro Jahr'}
+                    </button>
+                </div>
+            )}
 
             {p.bruttoFehler && <p id="brutto-fehler" role="alert" className="text-sm text-rose-300">{p.bruttoFehler}</p>}
 
@@ -324,7 +160,7 @@ export function EingabePanel(p: Props) {
             </Feld>
 
             {/* Steuerklasse */}
-            <Feld label="Steuerklasse">
+            <Feld label="Steuerklasse" hinweis={STEUERKLASSEN_TEXT[p.z.steuerklasse]}>
                 <div className="grid grid-cols-6 gap-1.5" role="group" aria-label="Steuerklasse">
                     {[1, 2, 3, 4, 5, 6].map((k) => (
                         <button
@@ -343,6 +179,11 @@ export function EingabePanel(p: Props) {
                         </button>
                     ))}
                 </div>
+                {p.z.steuerklasse === 2 && !p.z.hatKinder && (
+                    <p role="alert" className="mt-2 text-sm text-amber-200">
+                        Klasse II gibt es nur für Alleinerziehende. Stelle „Elternteil“ auf „Ja“ oder wähle eine andere Klasse.
+                    </p>
+                )}
             </Feld>
 
             {/* Paarweise gruppiert: Ort und Konfession, Person und Umfang,
@@ -374,19 +215,9 @@ export function EingabePanel(p: Props) {
                     />
                 </Feld>
 
-                <Feld label="Alter" zusatz={p.z.alter > 64 && <Etikett>Altersentlastung</Etikett>}>
-                    <ZahlFeld
-                        wert={p.z.alter}
-                        setzen={(v) => p.setzen('alter', v)}
-                        min={14}
-                        max={100}
-                        ariaLabel="Alter"
-                    />
-                </Feld>
-
                 <Feld
                     label="Wochenstunden"
-                    hinweis="Grundlage für den Stundenlohn. Bei reduzierter Arbeitszeit über den Regler unten wird der Wert entsprechend angepasst."
+                    hinweis="Grundlage für den Stundenlohn. Trage hier deine heutige Stundenzahl ein. Weniger Stunden rechnest du im Feld daneben durch."
                 >
                     <ZahlFeld
                         wert={p.z.wochenstunden}
@@ -398,12 +229,39 @@ export function EingabePanel(p: Props) {
                     />
                 </Feld>
 
+                <Feld label="Neue Stunden" hinweis="Rechnet Brutto, Netto und Stundenlohn für weniger Wochenstunden durch. Dein eingegebenes Gehalt bleibt stehen. Derselbe Wert wie der Regler „Arbeitszeit“ unter „Weitere Angaben“.">
+                    <div className="relative">
+                        <select
+                            aria-label="Wochenstunden ändern auf"
+                            value={p.z.arbeitszeitProzent === 100 ? '' : String(p.wochenstundenEffektiv)}
+                            onChange={(e) => p.setzen('arbeitszeitProzent', e.target.value === '' ? 100 : prozentFuerStunden(Number(e.target.value), voll))}
+                            className={auswahlKlasse}
+                        >
+                            <option value="">unverändert</option>
+                            {stundenOptionen.map((h) => (
+                                <option key={h} value={h}>{h.toLocaleString('de-DE')} h</option>
+                            ))}
+                        </select>
+                        <Auswahlpfeil />
+                    </div>
+                </Feld>
+
+                <Feld label="Alter" zusatz={p.z.alter > 64 && <Etikett>Altersentlastung</Etikett>}>
+                    <ZahlFeld
+                        wert={p.z.alter}
+                        setzen={(v) => p.setzen('alter', v)}
+                        min={14}
+                        max={100}
+                        ariaLabel="Alter"
+                    />
+                </Feld>
+
                 <Feld label="Elternteil" hinweis="Für die Pflegeversicherung gilt die Elterneigenschaft lebenslang, auch wenn alle Kinder älter als 25 sind. Steuerliche Kinderfreibeträge sind die separate Angabe daneben.">
                     <Umschalter
                         label="Elterneigenschaft"
                         optionen={JA_NEIN}
                         wert={p.z.hatKinder}
-                        setzen={(v) => p.setzen('hatKinder', v)}
+                        setzen={p.setElternteil}
                         className="w-full"
                     />
                 </Feld>
@@ -411,7 +269,7 @@ export function EingabePanel(p: Props) {
                     <ZahlFeld wert={p.z.kinderfreibetraege} setzen={(v) => p.setzen('kinderfreibetraege', v)} min={0} max={20} schritt={0.5} ariaLabel="Kinderfreibeträge lt. ELStAM" />
                 </Feld>
 
-                {p.z.hatKinder && <Feld label="Kinder unter 25" className="col-span-2" hinweis="Nur ganze Kinder zählen für die Beitragsabschläge der Pflegeversicherung. Sind alle Kinder älter, trage 0 ein; die Elterneigenschaft bleibt bestehen.">
+                {p.z.hatKinder && <Feld label="Kinder unter 25" hinweis="Nur ganze Kinder zählen für die Beitragsabschläge der Pflegeversicherung. Sind alle Kinder älter, trage 0 ein; die Elterneigenschaft bleibt bestehen.">
                     <ZahlFeld wert={p.z.kinderUnter25} setzen={(v) => p.setzen('kinderUnter25', v)} min={0} max={20} ariaLabel="Kinder unter 25" />
                 </Feld>}
 
@@ -420,8 +278,8 @@ export function EingabePanel(p: Props) {
                 <Feld
                     label={'Kranken\u00adversicherung'}
                     className="col-start-1"
-                    hinweis={p.pkvMoeglich ? undefined : `Die allgemeine Jahresarbeitsentgeltgrenze im gewählten Rechtsstand ${p.rechtsstand.jahr} liegt bei ${formatEuro(p.rechtsstand.sv.jaeg.wert, 0)}. Das regelmäßige Jahresarbeitsentgelt muss diese Grenze überschreiten. Sonderregeln für Bestandsfälle sind nicht abgebildet.`}
-                    zusatz={p.pkvMoeglich && <Etikett>Über JAEG</Etikett>}
+                    hinweis={`${p.pkvMoeglich ? 'Dein Gehalt liegt über der' : 'Privat versichern kannst du dich als Angestellte oder Angestellter erst oberhalb der'} Jahresarbeitsentgeltgrenze (JAEG, auch Versicherungspflichtgrenze) von ${formatEuro(p.rechtsstand.sv.jaeg.wert, 0)} im Jahr (Rechtsstand ${p.rechtsstand.jahr}). Ob und ab wann ein Wechsel möglich ist, hängt von deinem Versicherungsstatus ab; Sonderregeln für Bestandsfälle sind nicht abgebildet.`}
+                    zusatz={p.pkvMoeglich && <Etikett>PKV möglich</Etikett>}
                 >
                     <div className="relative">
                         <select
@@ -548,7 +406,7 @@ export function EingabePanel(p: Props) {
                             setzen={(v) => p.setzen('arbeitszeitProzent', v)}
                             min={10}
                             max={100}
-                            schritt={5}
+                            schritt={1}
                             einheit="%"
                             farbe="text-indigo-400"
                         />
@@ -571,6 +429,60 @@ export function EingabePanel(p: Props) {
                             </div>
                         )}
                             </div>
+
+                        {p.z.steuerklasse === 4 && (
+                            <Feld label="Faktor" hinweis="Nur beim Faktorverfahren in Klasse IV. Der Faktor steht im Bescheid des Finanzamts bzw. in deinen ELStAM, drei Nachkommastellen, z. B. 0,957.">
+                                <input
+                                    type="text"
+                                    inputMode="decimal"
+                                    aria-label="Faktor"
+                                    value={p.z.faktor}
+                                    onChange={(e) => p.setzen('faktor', e.target.value)}
+                                    placeholder="ohne Faktor"
+                                    className={cn(inputKlasse, 'font-mono')}
+                                />
+                            </Feld>
+                        )}
+
+                        <Feld label="Geldwerter Vorteil (€ pro Monat)" hinweis="Steht auf dem Lohnzettel, z. B. Dienstwagen. Er erhöht Steuer und Sozialbeiträge, wird aber nicht ausgezahlt.">
+                            <div className="relative">
+                                <Euro className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                                <input
+                                    type="number"
+                                    min={0}
+                                    step={50}
+                                    aria-label="Geldwerter Vorteil pro Monat"
+                                    value={p.z.geldwerterVorteilMonat || ''}
+                                    onChange={(e) => p.setzen('geldwerterVorteilMonat', Math.max(0, parseFloat(e.target.value) || 0))}
+                                    placeholder="0"
+                                    className={cn(inputKlasse, 'pl-9 font-mono', ohneSpinner)}
+                                />
+                            </div>
+                        </Feld>
+
+                        {p.ergebnisMinijob && (
+                            <Feld label="Von der Rentenversicherung befreit" hinweis="Im Minijob kannst du dich von der Rentenversicherungspflicht befreien lassen. Ohne Befreiung zahlst du einen eigenen Beitrag und erwirbst volle Rentenpunkte.">
+                                <Umschalter label="Von der Rentenversicherung befreit" optionen={JA_NEIN} wert={p.z.minijobRvBefreiung} setzen={(v) => p.setzen('minijobRvBefreiung', v)} className="w-full" />
+                            </Feld>
+                        )}
+
+                        {p.z.alter >= RENTENFRAGEN_AB_ALTER && (
+                            <>
+                                <Feld label="Regelaltersgrenze erreicht" hinweis="Das Alter, ab dem du die reguläre Altersrente bekommst. Danach zahlst du keinen Beitrag zur Arbeitslosenversicherung mehr.">
+                                    <Umschalter label="Regelaltersgrenze erreicht" optionen={JA_NEIN} wert={p.z.regelaltersgrenzeErreicht} setzen={(v) => p.setzen('regelaltersgrenzeErreicht', v)} className="w-full" />
+                                </Feld>
+                                {p.z.regelaltersgrenzeErreicht && (
+                                    <>
+                                        <Feld label="Ich beziehe eine volle Altersrente">
+                                            <Umschalter label="Volle Altersrente" optionen={JA_NEIN} wert={p.z.vollrente} setzen={(v) => p.setzen('vollrente', v)} className="w-full" />
+                                        </Feld>
+                                        <Feld label="Aktivrente nutzen" hinweis="Ein Teil deines Lohns bleibt ab der Regelaltersgrenze steuerfrei (§ 3 Nr. 21 EStG), aber nicht beitragsfrei.">
+                                            <Umschalter label="Aktivrente nutzen" optionen={JA_NEIN} wert={p.z.aktivrente} setzen={(v) => p.setzen('aktivrente', v)} className="w-full" />
+                                        </Feld>
+                                    </>
+                                )}
+                            </>
+                        )}
 
                         <Feld
                             label="Bonus im Dezember"

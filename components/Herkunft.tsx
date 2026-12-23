@@ -16,14 +16,14 @@ export function Herkunft() {
             aria-label="Herkunft der Zahlen"
             className="bg-slate-950 px-4 pb-8 sm:px-6 lg:px-8"
         >
-            <p className="mx-auto max-w-7xl border-t border-slate-800/60 pt-4 text-xs leading-relaxed text-slate-500">
+            <p className="mx-auto max-w-7xl border-t border-slate-800/60 pt-4 text-xs leading-relaxed text-slate-400">
                 Lohnsteuer nach dem amtlichen{' '}
                 <a href={h.pap.quelleUrl} target="_blank" rel="noopener noreferrer" className={LINK}>
                     Programmablaufplan {h.jahr} des BMF
                 </a>{' '}
                 (Version {h.pap.version}, Stand {datumDeutsch(h.pap.stand)}), vor jeder Veröffentlichung
                 automatisch gegen {`${h.pruefwerte.toLocaleString('de-DE')} Werte der amtlichen Prüftabelle`}{' '}
-                geprüft, Toleranz 0&nbsp;€. Sozialversicherung nach den Rechengrößen {h.jahr}
+                geprüft, Toleranz 0&nbsp;€. Sozialversicherung nach den Rechengrößen {h.svJahr}
                 {h.sv.url ? (
                     <>
                         {' '}(

@@ -1,4 +1,4 @@
-import { PAP_META, runden } from './tax';
+import { RECHTSSTAND_GELTEND, runden } from './tax';
 import {
     annahmenText,
     beantworte,
@@ -104,7 +104,7 @@ export function stufenDaten(s: Stufe): StufenDaten {
     const standard = fall(s);
     return {
         stufe: s,
-        jahr: PAP_META.jahr,
+        jahr: RECHTSSTAND_GELTEND.jahr,
         brutto: bruttoMonatJahr(s),
         standard,
         klassen: STEUERKLASSEN_ALLE.map((k) => {
@@ -128,7 +128,7 @@ export function bruttoText(s: Stufe): string {
 
 /** Überschrift: „3.500 € brutto in netto (2026)“. */
 export function ueberschrift(s: Stufe): string {
-    return `${euro(s.brutto, 0)} brutto${s.zeitraum === 'jahr' ? ' im Jahr' : ''} in netto (${PAP_META.jahr})`;
+    return `${euro(s.brutto, 0)} brutto${s.zeitraum === 'jahr' ? ' im Jahr' : ''} in netto (${RECHTSSTAND_GELTEND.jahr})`;
 }
 
 /**
@@ -147,7 +147,7 @@ export function antwortsatz(d: StufenDaten): string {
 
 /** Titel für Registerseite und Frage: „3.500 € brutto in netto (2026)“. */
 export function frage(s: Stufe): string {
-    return `Wie viel netto bleibt von ${bruttoText(s)} (${PAP_META.jahr})?`;
+    return `Wie viel netto bleibt von ${bruttoText(s)} (${RECHTSSTAND_GELTEND.jahr})?`;
 }
 
 /** Nachbarstufen gleichen Zeitraums, aufsteigend. */

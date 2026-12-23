@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect } from 'react';
 import { CalculatorLayout } from '../CalculatorLayout';
 import { EingabePanel } from './EingabePanel';
 import { ErgebnisPanel } from './ErgebnisPanel';
@@ -8,13 +8,29 @@ import { Analysen } from './Analysen';
 import { Zeitreise1958 } from './Zeitreise1958';
 import Link from 'next/link';
 import { formatEuro, useRechner } from './useRechner';
-import { PAP_META } from '../../lib/tax';
+import { PAP_META, RECHTSSTAND_GELTEND } from '../../lib/tax';
+import { lesen } from '../../lib/rechner-link';
 
 export function Startseite() {
     const r = useRechner();
+    const { linkAnwenden } = r;
+
+    // Werte aus "/#rechner?…" uebernehmen und danach aus der Adresszeile
+    // nehmen: Das Gehalt soll weder dort noch im Verlauf stehen bleiben.
+    useEffect(() => {
+        const ausAdresse = () => {
+            const link = lesen(window.location.hash);
+            if (!link) return;
+            linkAnwenden(link.werte, link.vollstaendig);
+            window.history.replaceState(null, '', window.location.pathname + window.location.search);
+        };
+        ausAdresse();
+        window.addEventListener('hashchange', ausAdresse);
+        return () => window.removeEventListener('hashchange', ausAdresse);
+    }, [linkAnwenden]);
 
     const inhalt = (
-        <article className="prose prose-invert prose-slate max-w-none">
+        <article className="druck-aus prose prose-invert prose-slate max-w-none">
             <h2 className="mb-6 text-3xl font-bold text-white">Was du hier herausfindest</h2>
             <p className="mb-6 leading-relaxed text-slate-400">
                 Wie viel von deinem Bruttogehalt tatsächlich bei dir ankommt — und warum. Der
@@ -62,7 +78,7 @@ export function Startseite() {
             <p className="mb-6 leading-relaxed text-slate-400">
                 Fertig gerechnete Werte für typische Gehälter stehen in der{' '}
                 <Link href="/brutto-netto-tabelle" className="text-indigo-300 underline decoration-indigo-400/40 hover:text-white">
-                    Brutto-Netto-Tabelle {PAP_META.jahr}
+                    Brutto-Netto-Tabelle {RECHTSSTAND_GELTEND.jahr}
                 </Link>
                 . Software und KI-Agenten können den Rechner über eine{' '}
                 <a href="/llms.txt" className="text-indigo-300 underline decoration-indigo-400/40 hover:text-white">
@@ -73,10 +89,10 @@ export function Startseite() {
             <p className="mb-6 leading-relaxed text-slate-400">
                 Was der Rechner nicht leisten kann: Er bildet den laufenden Lohnsteuerabzug ab.
                 Die endgültige Steuer ergibt sich erst aus deiner Einkommensteuererklärung.
-                Betriebliche Altersvorsorge, Dienstwagen und das Faktorverfahren bleiben außen vor.
+                Betriebliche Altersvorsorge und Mehrfachbeschäftigung bleiben außen vor.
             </p>
 
-            <p className="text-sm text-slate-500">
+            <p className="text-sm text-slate-400">
                 Rechenkern: amtlicher Programmablaufplan {PAP_META.jahr}, Version {PAP_META.version},
                 Stand {PAP_META.stand}. Keine Steuerberatung.
             </p>
@@ -85,12 +101,12 @@ export function Startseite() {
 
     return (
         <>
-        {r.ergebnis && r.ansicht === 'rechner' && <div className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-3 border-t border-slate-700 bg-slate-950/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur lg:hidden">
+        {r.ergebnis && r.ansicht === 'rechner' && <div className="druck-aus fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-3 border-t border-slate-700 bg-slate-950/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur lg:hidden">
             <div aria-live="polite" aria-atomic="true"><p className="text-xs text-slate-300">{r.rechtsstand.rechtsstatus === 'geltendes_recht' ? 'Dein Netto' : 'Szenario-Netto'} / {r.monatlich ? 'Monat' : 'Jahr'}</p><p className="font-mono text-xl font-bold text-white">{formatEuro(r.monatlich ? r.ergebnis.netto.monat : r.ergebnis.netto.jahr)}</p></div>
             <Link href="#ergebnis" className="inline-flex min-h-11 items-center rounded-lg bg-indigo-600 px-3 text-sm font-semibold text-white">Zum Ergebnis</Link>
         </div>}
         <CalculatorLayout
-            ueberschrift={<>Brutto-Netto-Rechner {PAP_META.jahr}: Dein Netto. Deine Arbeitszeit. Dein Blick auf morgen.</>}
+            ueberschrift={<>Brutto-Netto-Rechner {RECHTSSTAND_GELTEND.jahr}: Dein Netto. Deine Arbeitszeit. Dein Blick auf morgen.</>}
             sidebar={<EingabePanel {...r} />}
             results={
                 <div className="space-y-5 sm:space-y-6">
@@ -99,7 +115,7 @@ export function Startseite() {
                     ) : (
                         <>
                             <ErgebnisPanel {...r} />
-                            {r.ergebnis && <nav aria-label="Rechnerbereiche" className="flex flex-wrap gap-4 border-t border-slate-800 pt-2 text-sm text-indigo-300 lg:hidden"><Link className="inline-flex min-h-11 items-center" href="#ergebnis">Ergebnis</Link><Link className="inline-flex min-h-11 items-center" href="#analysen">Analysen & Vergleiche</Link></nav>}
+                            {r.ergebnis && <nav aria-label="Rechnerbereiche" className="druck-aus flex flex-wrap gap-4 border-t border-slate-800 pt-2 text-sm text-indigo-300 lg:hidden"><Link className="inline-flex min-h-11 items-center" href="#ergebnis">Ergebnis</Link><Link className="inline-flex min-h-11 items-center" href="#analysen">Analysen & Vergleiche</Link></nav>}
                             <Analysen {...r} />
                         </>
                     )}

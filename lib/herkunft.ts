@@ -1,4 +1,4 @@
-import { PAP_META, SV_2026 } from './tax';
+import { PAP_META, SV_GELTEND } from './tax';
 import type { Parameter, Quelle } from './tax';
 import pruftabelle2026 from './tax/__tests__/fixtures/pruftabelle-2026.json';
 import { SEITE } from './seite';
@@ -51,7 +51,7 @@ export const PAP_QUELLE = {
 } as const;
 
 /** Sozialversicherungs-Quelle der Rechengrößen (Beitragsbemessungsgrenzen). */
-export const RECHENGROESSEN_QUELLE: Quelle = SV_2026.bbgRvAv.quelle;
+export const RECHENGROESSEN_QUELLE: Quelle = SV_GELTEND.bbgRvAv.quelle;
 
 function istParameter(x: unknown): x is Parameter<unknown> {
     return typeof x === 'object' && x !== null && 'rechtsstatus' in x && 'quelle' in x;
@@ -59,7 +59,7 @@ function istParameter(x: unknown): x is Parameter<unknown> {
 
 /** Alle Parameter des geltenden Rechts der Sozialversicherung. */
 function geltendeParameter(): Parameter<unknown>[] {
-    return Object.values(SV_2026).filter(istParameter).filter((p) => p.rechtsstatus === 'geltendes_recht');
+    return Object.values(SV_GELTEND).filter(istParameter).filter((p) => p.rechtsstatus === 'geltendes_recht');
 }
 
 /**
@@ -90,7 +90,10 @@ export function datumDeutsch(iso: string): string {
 }
 
 export interface Herkunft {
+    /** Jahr des Programmablaufplans. */
     jahr: number;
+    /** Jahr der Sozialversicherungs-Rechengrößen. */
+    svJahr: number;
     pap: { version: string; stand: string; quelleUrl: string };
     pruefwerte: number;
     sv: { titel: string; url: string | undefined };
@@ -101,6 +104,7 @@ export interface Herkunft {
 export function herkunft(): Herkunft {
     return {
         jahr: PAP_META.jahr,
+        svJahr: SV_GELTEND.jahr,
         pap: { version: PAP_META.version, stand: PAP_META.stand.slice(0, 10), quelleUrl: PAP_QUELLE.url },
         pruefwerte: anzahlPruefwerte(),
         sv: { titel: RECHENGROESSEN_QUELLE.titel, url: RECHENGROESSEN_QUELLE.url },
@@ -116,7 +120,7 @@ export function herkunftAbsatz(): string {
         `Die Lohnsteuer folgt dem amtlichen [Programmablaufplan ${h.jahr} des BMF](${h.pap.quelleUrl}) ` +
         `(Version ${h.pap.version}, Stand ${datumDeutsch(h.pap.stand)}) und wird vor jeder Veröffentlichung automatisch ` +
         `gegen ${h.pruefwerte.toLocaleString('de-DE')} Werte der amtlichen Prüftabelle geprüft, Toleranz 0 €. ` +
-        `Die Sozialversicherung folgt den Rechengrößen ${h.jahr}` +
+        `Die Sozialversicherung folgt den Rechengrößen ${h.svJahr}` +
         (h.sv.url ? ` ([${h.sv.titel}](${h.sv.url}))` : ` (${h.sv.titel})`) +
         `. Stand: ${datumDeutsch(h.stand)}. [Quellcode und Tests](${h.quellcode}).`
     );
